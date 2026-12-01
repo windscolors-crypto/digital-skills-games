@@ -29,6 +29,22 @@ nav button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px
 label{display:block;margin:10px 0;font-weight:600}
 input,select{font:inherit;width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;margin-top:4px}
 .note{background:#f3f3f3;border-radius:10px;padding:10px 12px;font-size:15px;color:#333;margin:10px 0}
+.anat{background:#fff;border:1px solid #9aa;border-radius:8px;padding:16px 8px;direction:ltr;text-align:center;font:19px/2 Consolas,"Courier New",monospace;overflow-x:auto}
+.anat .el{display:inline-block;white-space:nowrap;padding:4px;border-radius:8px;cursor:pointer;border:2px dashed transparent}
+.anat .el.on{border-color:#f39c12;background:#fff7e0}
+.anat .el2{margin-top:8px}
+.seg{cursor:pointer;border-radius:6px;padding:2px 4px;color:#0000ff}
+.seg[data-k="content"]{color:#000;unicode-bidi:isolate;direction:rtl}.seg.in{color:#ff0000}
+.seg.on{background:#ffe08a;box-shadow:0 0 0 2px #f39c12}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font:inherit;font-size:15px;border:2px solid #f39c12;background:#fffbe9;border-radius:20px;padding:4px 12px;cursor:pointer}
+.chip.done{border-color:#2e7d32;background:#e7f5ec}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0;min-height:44px;direction:ltr}
+.tagchip{font:700 18px Consolas,monospace;border:2px solid #0000ff33;background:#f3f6ff;color:#0000c0;border-radius:10px;padding:6px 12px;cursor:pointer}
+.tagchip.sel{border-color:#f39c12;background:#fff0c2}.tagchip.ok{pointer-events:none;border-color:#2e7d32;background:#e7f5ec;color:#145a2c}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bin{border:2px dashed #bbb;border-radius:12px;padding:10px;min-height:120px;cursor:pointer;text-align:center;font-size:15px}
+.bin .got{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;direction:ltr}
 /* ---- محرر بشكل Notepad++ ---- */
 .npp{border:1px solid #9aa;border-radius:6px;overflow:hidden;background:#fff;direction:ltr;text-align:left;font-family:Consolas,"Courier New",monospace;margin:10px 0}
 .npp .tb{background:#dfe6ee;font:12px "Segoe UI",Arial;padding:3px 8px;color:#222;display:flex;gap:6px;align-items:center}
@@ -108,6 +124,21 @@ function paint(s){
 /* ================== المحتوى ================== */
 const SCREENS=[
 {type:"names"},
+{type:"anatomy",pg:"١٢٧–١٢٨",tag:"المحطة ٠ · ما هو الوسم؟",title:"الوسم والعنصر",
+ lead:"صفحة الويب تُكتب بـ <b>وسوم</b> تخبر المتصفح كيف يعرض المحتوى. اضغطا على كل جزء ملوّن من هذا العنصر:",
+ parts:[
+  {t:'<p dir="rtl">',k:"open",e:`<b>وسم البداية</b> (الافتتاح): اسم الوسم بين قوسين زاويتين ${C("< >")}. يخبر المتصفح أين يبدأ العنصر.`,p:"١٢٧"},
+  {t:'dir="rtl"',k:"attr",inside:true,e:`<b>السمة</b> (Attribute): معلومة إضافية تُكتب <b>داخل وسم البداية فقط</b> بالشكل ${C('اسم="قيمة"')}. هنا تجعل الاتجاه من اليمين لليسار.`,p:"١٣٤"},
+  {t:'مرحبًا',k:"content",e:"<b>المحتوى</b>: النص الذي يظهر في الصفحة.",p:"١٢٨"},
+  {t:'</p>',k:"close",e:`<b>وسم النهاية</b> (الإغلاق): نفس اسم الوسم لكن قبله شرطة ${C("/")}. يخبر المتصفح أين ينتهي العنصر.`,p:"١٢٨"},
+  {t:"العنصر كاملًا",k:"elem",e:`<b>العنصر</b> = وسم البداية + المحتوى + وسم النهاية.<div class="pre">&lt;tagname&gt; المحتوى &lt;/tagname&gt;</div>`,p:"١٢٨"},
+  {t:"<br>",k:"empty",e:`<b>الوسم الفارغ</b> (Empty Element): ليس له محتوى و<b>ليس له وسم نهاية</b>، مثل ${C("<br>")} لسطر جديد و ${C("<img>")} للصورة.`,p:"١٢٨"}]},
+{type:"sort",pg:"١٢٨",tag:"المحطة ٠ · لعبة",title:"صنّفا الوسوم",
+ lead:"اضغطا على كل وسم ثم اختارا صندوقه.",
+ items:[["<p>",0],["<br>",1],["<h1>",0],["<img>",1],["<title>",0],["<li>",0]],
+ bins:["له وسم بداية ووسم نهاية","وسم فارغ (بلا وسم نهاية)"]},
+{type:"mcq",pg:"١٢٨",tag:"المحطة ٠ · سؤال",q:`في العنصر ${C("<h1>أهلًا</h1>")}، أيّها <b>وسم النهاية</b>؟`,o:[C("</h1>"),C("<h1>"),"أهلًا",C("<h1/>")],a:0,x:`وسم النهاية فيه ${C("/")} قبل اسم الوسم: ${C("</h1>")}.`},
+{type:"mcq",pg:"١٣٤",tag:"المحطة ٠ · سؤال",q:`أين تُكتب <b>السمة</b> مثل ${C('dir="rtl"')}؟`,o:["داخل وسم البداية","داخل وسم النهاية","بعد المحتوى","خارج الوسوم"],a:0,x:`السمة تُكتب داخل وسم البداية فقط: ${C('<p dir="rtl">')}.`},
 {type:"concept",pg:"١٢٧–١٣١",tag:"المحطة ١ · هيكل الصفحة",title:"كل صفحة ويب لها هيكل ثابت",
  lead:"الكود يُكتب في برنامج Notepad++ ويُحفظ بامتداد <b>.html</b> ثم يُفتح في المتصفح.",
  title2:"تمرين", tab:"صحتي",
@@ -218,10 +249,13 @@ const SCREENS=[
 ];
 
 /* ================== الحالة ================== */
-let st={i:0,pts:{},done:{},hint:{},code:{},seen:{},n1:"",n2:"",cls:"",start:Date.now(),end:null,counted:0};
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)st=Object.assign(st,s);}catch(e){}
+let st={v:2,i:0,pts:{},done:{},hint:{},code:{},seen:{},n1:"",n2:"",cls:"",start:Date.now(),end:null,counted:0};
+let OLD=false;try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){OLD=!s.v;st=Object.assign(st,s);}}catch(e){}
+if(OLD){const sh=o=>{const n={};for(const k in (o||{}))n[+k>=1?+k+4:k]=o[k];return n;};
+ ["pts","done","hint","code","seen"].forEach(k=>st[k]=sh(st[k]));if(st.i>=1)st.i+=4;st.v=2;}
+st.v=2;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
-const TOTAL=SCREENS.reduce((t,s)=>t+(s.type==="sim"?2:s.type==="mcq"?1:0),0);
+const TOTAL=SCREENS.reduce((t,s)=>t+(s.type==="sim"||s.type==="sort"?2:s.type==="mcq"?1:0),0);
 const score=()=>Object.values(st.pts).reduce((a,b)=>a+b,0);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
@@ -229,6 +263,7 @@ const main=$("#main");
 function isDone(i){const s=SCREENS[i];
   if(s.type==="names")return !!(st.n1.trim()&&st.cls);
   if(s.type==="concept")return s.lines.filter(l=>l.e).every((l,k)=>(st.seen[i]||[]).includes(s.lines.indexOf(l)));
+  if(s.type==="anatomy")return (st.seen[i]||[]).length>=s.parts.length;
   if(s.type==="final")return true; return !!st.done[i];}
 
 function render(){
@@ -236,7 +271,7 @@ function render(){
   const box=document.createElement("section");box.className="scr cur";main.append(box);
   if(s.tag)box.insertAdjacentHTML("beforeend",`<span class="tag">${s.tag}</span>`);
   if(s.pg)box.insertAdjacentHTML("beforeend",` <span class="tag book">📖 كتاب الطالب ص ${s.pg}</span>`);
-  ({names:rNames,concept:rConcept,sim:rSim,mcq:rMcq,final:rFinal})[s.type](box,s,i);
+  ({names:rNames,concept:rConcept,sim:rSim,mcq:rMcq,final:rFinal,anatomy:rAnat,sort:rSort})[s.type](box,s,i);
   upd();window.scrollTo(0,0);
 }
 function upd(){
@@ -328,6 +363,37 @@ function rMcq(b,s,i){
   b.append(fb);
 }
 
+function rAnat(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+  <div class="anat"><div class="el" data-k="elem"><span class="seg" data-k="open">&lt;p <span class="seg in" data-k="attr">dir="rtl"</span>&gt;</span><span class="seg" data-k="content">مرحبًا</span><span class="seg" data-k="close">&lt;/p&gt;</span></div>
+  <div class="el2"><span class="seg" data-k="empty">&lt;br&gt;</span></div></div>
+  <div class="chips"></div><div class="exp"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[],exp=b.querySelector(".exp"),chips=b.querySelector(".chips");
+  const pick=k=>{const j=s.parts.findIndex(x=>x.k===k),pt=s.parts[j];
+    b.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));
+    b.querySelectorAll(`[data-k="${k}"]`).forEach(x=>x.classList.add("on"));
+    exp.innerHTML=pt.e+` <span class="pgref">📖 ص ${pt.p}</span>`;
+    if(!seen.includes(j)){seen.push(j);save();upd();}
+    chips.querySelectorAll("button").forEach((c,n)=>c.classList.toggle("done",seen.includes(n)));};
+  s.parts.forEach((pt,j)=>{const c=document.createElement("button");c.className="chip"+(seen.includes(j)?" done":"");
+    c.innerHTML=["وسم البداية","السمة","المحتوى","وسم النهاية","العنصر","الوسم الفارغ"][j];c.onclick=()=>pick(pt.k);chips.append(c);});
+  b.querySelectorAll(".seg").forEach(x=>x.onclick=e=>{e.stopPropagation();pick(x.dataset.k);});
+  b.querySelector(".el").onclick=()=>pick("elem");
+}
+function rSort(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="pool"></div>
+  <div class="bins">${s.bins.map((t,n)=>`<div class="bin" data-n="${n}"><b>${t}</b><div class="got"></div></div>`).join("")}</div><div class="fb"></div>`);
+  const pool=b.querySelector(".pool"),fb=b.querySelector(".fb");let sel=null,miss=0,left=s.items.length;
+  const items=shuffle(s.items.map(x=>x.slice()));
+  if(st.done[i]){s.items.forEach(([t,n])=>{const c=document.createElement("span");c.className="tagchip ok";c.textContent=t;b.querySelector(`.bin[data-n="${n}"] .got`).append(c);});fb.className="fb good";fb.textContent="✔ صنّفتما كل الوسوم.";return;}
+  items.forEach(([t,n])=>{const c=document.createElement("button");c.className="tagchip";c.textContent=t;
+    c.onclick=()=>{pool.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));c.classList.add("sel");sel={c,n};};pool.append(c);});
+  b.querySelectorAll(".bin").forEach(bin=>bin.onclick=()=>{if(!sel)return;
+    if(+bin.dataset.n===sel.n){sel.c.classList.remove("sel");sel.c.classList.add("ok");sel.c.disabled=true;bin.querySelector(".got").append(sel.c);sel=null;left--;fb.className="fb good";fb.textContent="✔ صحيح";
+      if(!left){st.done[i]=1;st.pts[i]=miss?1:2;save();upd();fb.textContent="✔ أحسنتما! صنّفتما كل الوسوم.";}}
+    else{miss++;fb.className="fb bad";fb.innerHTML=`ليس هذا الصندوق. هل لهذا الوسم وسم نهاية؟ <span class="pgref">📖 ص ${s.pg}</span>`;}});
+}
+
 function bestRec(){let r={best:-1,secs:0,tries:0};try{r=Object.assign(r,JSON.parse(localStorage.getItem(KEY+":best")||"{}"));}catch(e){}return r;}
 function recordFinish(){if(!st.end||st.counted)return;const r=bestRec(),sc=score(),secs=Math.round((st.end-st.start)/1000);
   r.tries++;if(sc>r.best||(sc===r.best&&secs<r.secs)){r.best=sc;r.secs=secs;}
@@ -349,7 +415,7 @@ function rFinal(b){
   <ol class="steps"><li>اكتبا الكود في Notepad++.</li><li>احفظا من <b>File › Save As</b> باسم <b>index.html</b>.</li><li>افتحا الملف في المتصفح من <b>Run › Launch in Chrome</b> أو بالنقر المزدوج عليه.</li></ol>
   <button class="hintbtn" id="again" style="margin-top:12px">↺ اللعب من جديد</button>`;
   let armed=false;b.querySelector("#again").onclick=e=>{if(!armed){armed=true;e.target.textContent="اضغطا مرة ثانية للتأكيد";return;}
-    const keep={n1:st.n1,n2:st.n2,cls:st.cls};st={i:1,pts:{},done:{},hint:{},code:{},seen:{},...keep,start:Date.now(),end:null,counted:0};save();render();};
+    const keep={n1:st.n1,n2:st.n2,cls:st.cls};st={v:2,i:1,pts:{},done:{},hint:{},code:{},seen:{},...keep,start:Date.now(),end:null,counted:0};save();render();};
 }
 render();
 </script>
