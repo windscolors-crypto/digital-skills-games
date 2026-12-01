@@ -219,6 +219,13 @@ mark.kw{background:#FFE58A;color:inherit;border-radius:4px;padding:0 3px;font-we
 .scsvg{width:100%;max-width:480px;display:block;margin:0 auto;border:1px solid #d6dbe6;border-radius:8px;background:#fff}
 .scrunst{text-align:center;font-size:14px;color:#555;margin-top:4px}
 
+
+.qgate{border:3px solid #f39c12;background:#fff8e6;border-radius:14px;padding:18px 16px;margin:8px 0 12px;animation:qblink 1s ease-in-out 0s 4;}
+.qgate .gq{font-size:21px;font-weight:700;line-height:1.9}
+.qgate .gl{font-size:14px;color:#8a5a00;margin-bottom:6px}
+.qgate button{margin-top:14px;font:inherit;font-weight:700;font-size:17px;background:#1f7a3d;color:#fff;border:0;border-radius:10px;padding:11px 18px;cursor:pointer}
+.qgate button:disabled{background:#9aa;cursor:default}
+@keyframes qblink{0%,100%{box-shadow:0 0 0 0 #f39c1200}50%{box-shadow:0 0 0 8px #f39c1266;border-color:#e67e00}}
 </style>
 </head>
 <body>
@@ -411,19 +418,22 @@ const GC={
  "secret": "jofeh-g9-final",
  "plan": {
   "mcq": {
-   "1": 3,
-   "2": 3,
-   "3": 2
+   "1": 2,
+   "2": 2,
+   "3": 2,
+   "4": 2
   },
   "app": {
    "1": 1,
-   "2": 2,
-   "3": 1
+   "2": 1,
+   "3": 1,
+   "4": 1
   },
   "tf": {
-   "1": 2,
+   "1": 1,
    "2": 2,
-   "3": 1
+   "3": 1,
+   "4": 1
   },
   "match": 2,
   "order": 1,
@@ -434,6 +444,7 @@ const GC={
   "1": "الدرس الأول: المتغيّرات البرمجية في سكراتش",
   "2": "الدرس الثاني: الجمل الشرطية المركّبة",
   "3": "الدرس الثالث: حلقات التكرار المتداخلة",
+  "4": "الدرس الرابع: الدوال البرمجية والروتين الفرعي",
   "9": "🛠️ مشروع المحاكاة"
  },
  "key": "g9finalprac",
@@ -966,6 +977,23 @@ function milestone(em,tx,sub){$("mileEm").textContent=em;$("mileTx").textContent
 function confetti(n){const C=["#F4845F","#FFBF3C","#1B6CA8","#1B8A7A","#8E5BB5","#E0613E"];for(let i=0;i<n;i++){const d=document.createElement("div");d.className="conf";d.style.left=Math.random()*100+"vw";d.style.background=C[i%C.length];d.style.animationDuration=(2+Math.random()*2.5)+"s";d.style.animationDelay=(Math.random()*.8)+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),5000);}}
 function lanes(){$("lnB").parentNode.classList.toggle("hide",S.names.length<2);for(const k of S.names.map((_,i)=>i)){const L=k?"B":"A";const tot=S.seq.filter(x=>x.s===k).length;const done=S.seq.slice(0,S.idx).filter(x=>x.s===k).length;$("ln"+L).textContent=S.names[k].split(" ")[0];$("lb"+L).style.width=(100*done/tot)+"%";$("lc"+L).textContent=AR(done)+"/"+AR(tot);}}
 function renderQ(){
+  renderQ0();
+  if(!S||S.done||S.idx>=S.seq.length)return;
+  const it=S.seq[S.idx],q=BY_ID[it.id];
+  if(q.t==="sim"||S.rev===S.idx)return;
+  const body=$("qBody"),qt=$("qText"),sk=$("btnSkip"),sn=$("skipNote");
+  const g=document.createElement("div");g.className="qgate";
+  const tf=(q.t==="tf"||q.t==="easytf");
+  g.innerHTML='<div class="gl">📖 اقرئي السؤال جيدًا أولًا</div><div class="gq"></div><button type="button" disabled>⏳ اقرئي…</button>';
+  const gq=g.querySelector(".gq");
+  if(tf){gq.textContent="«"+iso(q.q)+"»";hlQ(gq);}else{gq.innerHTML=qt.innerHTML;}
+  body.style.display="none";qt.style.display="none";sk.classList.add("hide");sn.classList.add("hide");
+  body.parentNode.insertBefore(g,body);
+  const b=g.querySelector("button");
+  setTimeout(()=>{b.disabled=false;b.textContent="✔ قرأتُ السؤال، أظهري الخيارات";},2500);
+  b.onclick=()=>{S.rev=S.idx;save();g.remove();body.style.display="";qt.style.display="";sk.classList.remove("hide");sn.classList.remove("hide");};
+}
+function renderQ0(){
   if(S.idx>=S.seq.length){finish(false);return;}
   const it=S.seq[S.idx], q=BY_ID[it.id], who=it.s?"B":"A", name=S.names[it.s];
   const mine=S.seq.filter(x=>x.s===it.s), myN=S.seq.slice(0,S.idx+1).filter(x=>x.s===it.s).length;
@@ -981,6 +1009,7 @@ function renderQ(){
   if(S.qIdx!==S.idx||!S.qt0){S.qIdx=S.idx;S.qt0=NOW();save();}
   const body=$("qBody");body.innerHTML="";
   const btn=$("btnNext");btn.disabled=true;btn.textContent="✔ اعتماد الإجابة والانتقال";$("btnSkip").classList.remove("hide");$("skipNote").classList.remove("hide");
+  document.querySelectorAll('.qgate').forEach(x=>x.remove());$("qBody").style.display="";$("qText").style.display="";
   if(q.t==="sim"){$("tNum").textContent="🛠️ المشروع العملي";$("qTip").textContent="🧩 نفّذي الخطوات بالترتيب، ويمكنك الرجوع لأي خطوة قبل التسليم.";renderSim(body,it,btn);return;}
   if(q.t==="tf"||q.t==="easytf"){
     const st=document.createElement("div");st.className="q";st.style.fontWeight="600";st.textContent="«"+iso(q.q)+"»";hlQ(st);body.appendChild(st);
