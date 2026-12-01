@@ -56,6 +56,8 @@ input,select{font:inherit;width:100%;padding:10px;border:1px solid #ccc;border-r
 .code.fill div{display:flex;gap:6px;align-items:center;padding:4px 10px}
 .blank{font:700 16px Consolas,monospace;min-width:70px;border:2px dashed #f39c12;background:#fffbe9;border-radius:8px;padding:2px 8px;cursor:pointer}
 .blank.cur{box-shadow:0 0 0 3px #f39c1255}.blank.ok{border:2px solid #2e7d32;background:#e7f5ec;color:#145a2c}
+#sendnow{font-size:14px;font-weight:700;background:#ffe08a;color:#5a3c00;border-radius:20px;padding:3px 10px;text-decoration:none;white-space:nowrap}
+#sendnow[hidden]{display:none}
 #tagsbtn{font:inherit;font-size:14px;font-weight:700;background:#fff;color:var(--c);border:0;border-radius:20px;padding:3px 10px;cursor:pointer}
 #ov{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow:auto}
 #ov[hidden]{display:none}
@@ -125,7 +127,7 @@ input,select{font:inherit;width:100%;padding:10px;border:1px solid #ccc;border-r
 </style>
 </head>
 <body>
-<header><h1>أساسيات HTML · العاشر</h1><button id="tagsbtn">📘 الوسوم</button><span id="score">0</span></header>
+<header><h1>أساسيات HTML · العاشر</h1><button id="tagsbtn">📘 الوسوم</button><a id="sendnow" target="_blank" rel="noopener" hidden>📤 أرسلا الآن</a><span id="score">0</span></header>
 <div id="ov" hidden><div class="ovb"><div class="ovh"><b>📘 أهم وسوم HTML</b><button id="ovx">✕ إغلاق</button></div><div id="ovc"></div></div></div>
 <div id="bar"><i></i></div>
 <main id="main"></main>
@@ -355,6 +357,7 @@ function render(){
   upd();window.scrollTo(0,0);
 }
 function upd(){
+  try{updSend();}catch(e){}
   $("#score").textContent=score()+" / "+TOTAL;
   $("#bar i").style.width=(100*st.i/(SCREENS.length-1))+"%";
   $("#prev").style.visibility=st.i>0?"visible":"hidden";
@@ -562,6 +565,13 @@ function rSort(b,s,i){
       if(!left){st.done[i]=1;st.pts[i]=miss?1:2;save();upd();fb.textContent="✔ أحسنتما! صنّفتما كل الوسوم.";}}
     else{miss++;fb.className="fb bad";fb.innerHTML=`ليس هذا الصندوق. هل لهذا الوسم وسم نهاية؟ <span class="pgref">📖 ص ${s.pg}</span>`;}});
 }
+
+function partialHref(){const clean=x=>String(x||"").replace(/[|\n\r]/g," ").trim();
+  const names=clean([st.n1,st.n2].map(clean).filter(Boolean).join(" و ")),cls=clean(st.cls);if(!names||!cls)return null;
+  const r=bestRec(),sc=Math.max(score(),r.best),secs=Math.round((Date.now()-st.start)/1000),tries=Math.max(r.tries,1),max=TOTAL,lvn=1,gnum=parseInt(RESULT_FORM.game.replace(/\D/g,""),10);
+  const chk=(sc*7919+secs*104+tries*31+max*17+lvn*101+gnum*1009+52813)%99991;
+  return RESULT_FORM.url+"&"+RESULT_FORM.field+"="+encodeURIComponent([RESULT_FORM.game,lvn,sc,max,secs,tries,names,cls,names,chk].join("|"));}
+function updSend(){const a=$("#sendnow");const h=st.i>0&&st.i<SCREENS.length-1?partialHref():null;a.hidden=!h;if(h)a.href=h;}
 
 function bestRec(){let r={best:-1,secs:0,tries:0};try{r=Object.assign(r,JSON.parse(localStorage.getItem(KEY+":best")||"{}"));}catch(e){}return r;}
 function recordFinish(){if(!st.end||st.counted)return;const r=bestRec(),sc=score(),secs=Math.round((st.end-st.start)/1000);
