@@ -289,9 +289,9 @@ LC("١٣٢–١٣٤","المحطة ٢ · تعلّما أولًا","كيف نرك
  check:r=>[[r.hat,"البرنامج يبدأ بلبنة «عند نقر العلم» 🏁"],[r.x===30,`القطة وصلت إلى النجمة (عند 30 خطوة، الآن ${r.x})`],[r.saidLast==="وصلت!","القطة قالت «وصلت!» في النهاية"]]},
 {type:"mcq",pg:"١٣٤",tag:"المحطة ٢ · سؤال",q:"وضعنا «تحرّك 10 خطوات» <b>داخل</b> «كرّر 5 مرة». ماذا تسمى هذه الطريقة؟",o:["التداخل Nesting","الإلصاق المتتابع","الاحتواء Embedding","الرسم Paint"],a:0,x:"التداخل: لبنات داخل لبنة تكرار أو شرط."},
 {type:"mcq",pg:"١٤٠",tag:"المحطة ٢ · سؤال",q:"أي فئة فيها لبنة «عند نقر العلم الأخضر»؟",o:["الأحداث","الحركة","الصوت","العمليات"],a:0,x:"لبنات الأحداث الصفراء تبدأ البرنامج عند حدث معيّن."},
-{type:"mcq",pg:"١٣٦",tag:"المحطة ٢ · سؤال",q:"أرادت لما أن يتحرك الكائن <b>ببطء</b> نحو الزاوية بدل القفز إليها فورًا. أي لبنة تستخدم؟",o:["انزلق","اذهب إلى","اختفِ","قل"],a:0,x:"«انزلق» تحرّك الكائن تدريجيًّا، و«اذهب إلى» تنقله فورًا."},
-{type:"mcq",pg:"١٣٣",tag:"المحطة ٢ · سؤال",q:"وضعت ريم لبنة «تحرّك 10 خطوات» دون أن تلصقها تحت «عند نقر العلم». ماذا يحدث عند نقر العلم؟",o:["لا تُنفَّذ اللبنة","يتحرك الكائن 10 خطوات","يتحرك مرتين","تتغيّر الخلفية"],a:0,x:"اللبنة يجب أن تلتصق تحت لبنة الحدث لتُنفَّذ."},
-{type:"mcq",pg:"١٢٤",tag:"المحطة ١ · سؤال",q:"صوت الشخصية في مشروع رهف <b>بطيء جدًّا</b>. ماذا تفعل؟",o:["تضغط «أسرع» في أدوات تحرير الصوت","تحذف الكائن","تغيّر الخلفية","تضغط العلم مرتين"],a:0,x:"بعد إضافة الصوت يمكن تحريره: أسرع، أبطأ، تلاشٍ."},
+{nu:6,type:"mcq",pg:"١٣٦",tag:"المحطة ٢ · سؤال",q:"أرادت لما أن يتحرك الكائن <b>ببطء</b> نحو الزاوية بدل القفز إليها فورًا. أي لبنة تستخدم؟",o:["انزلق","اذهب إلى","اختفِ","قل"],a:0,x:"«انزلق» تحرّك الكائن تدريجيًّا، و«اذهب إلى» تنقله فورًا."},
+{nu:6,type:"mcq",pg:"١٣٣",tag:"المحطة ٢ · سؤال",q:"وضعت ريم لبنة «تحرّك 10 خطوات» دون أن تلصقها تحت «عند نقر العلم». ماذا يحدث عند نقر العلم؟",o:["لا تُنفَّذ اللبنة","يتحرك الكائن 10 خطوات","يتحرك مرتين","تتغيّر الخلفية"],a:0,x:"اللبنة يجب أن تلتصق تحت لبنة الحدث لتُنفَّذ."},
+{nu:6,type:"mcq",pg:"١٢٤",tag:"المحطة ١ · سؤال",q:"صوت الشخصية في مشروع رهف <b>بطيء جدًّا</b>. ماذا تفعل؟",o:["تضغط «أسرع» في أدوات تحرير الصوت","تحذف الكائن","تغيّر الخلفية","تضغط العلم مرتين"],a:0,x:"بعد إضافة الصوت يمكن تحريره: أسرع، أبطأ، تلاشٍ."},
 {type:"final"}];
 
 const P2=[
@@ -432,9 +432,9 @@ const PART=2;
 const SCREENS=PART===1?P1:P2;
 
 /* ================== الحالة ================== */
-let st={v:5,i:0,pts:{},done:{},hint:{},code:{},seen:{},n1:"",n2:"",cls:"",start:Date.now(),end:null,counted:0};
+let st={v:6,i:0,pts:{},done:{},hint:{},code:{},seen:{},n1:"",n2:"",cls:"",start:Date.now(),end:null,counted:0};
 let OLD=false;try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){OLD=!s.v;st=Object.assign(st,s);if(OLD)st.v=0;}}catch(e){}
-{const V=5,sv=OLD?1:(st.v||1);if(sv<V){const old=[];SCREENS.forEach((x,k)=>{if((x.nu||1)<=sv)old.push(k);});const m=k=>{k=+k;return old[k]!==undefined?old[k]:k;};
+{const V=6,sv=OLD?1:(st.v||1);if(sv<V){const old=[];SCREENS.forEach((x,k)=>{if((x.nu||1)<=sv)old.push(k);});const m=k=>{k=+k;return old[k]!==undefined?old[k]:k;};
  const sh=o=>{const n={};for(const k in (o||{}))n[m(k)]=o[k];return n;};["pts","done","hint","code","seen"].forEach(k=>st[k]=sh(st[k]));st.i=m(st.i||0);}
  st.v=V;}
 if(!st.n1){try{const o=JSON.parse(localStorage.getItem("jofeh:g8-u2-l2-5")||"null");if(o){st.n1=o.n1||"";st.n2=o.n2||"";st.cls=o.cls||"";}}catch(e){}}
@@ -702,7 +702,7 @@ function rFinal(b){
   
   <button class="hintbtn" id="again" style="margin-top:12px">↺ اللعب من جديد</button>`;
   let armed=false;b.querySelector("#again").onclick=e=>{if(!armed){armed=true;e.target.textContent="اضغطا مرة ثانية للتأكيد";return;}
-    const keep={n1:st.n1,n2:st.n2,cls:st.cls};st={v:5,i:1,pts:{},done:{},hint:{},code:{},seen:{},...keep,start:Date.now(),end:null,counted:0};save();render();};
+    const keep={n1:st.n1,n2:st.n2,cls:st.cls};st={v:6,i:1,pts:{},done:{},hint:{},code:{},seen:{},...keep,start:Date.now(),end:null,counted:0};save();render();};
 }
 $("#tagsbtn").onclick=()=>{tagCard($("#ovc"));$("#ov").hidden=false;};$("#ovx").onclick=()=>$("#ov").hidden=true;$("#ov").onclick=e=>{if(e.target.id==="ov")$("#ov").hidden=true;};
 /* ===== صندوق التعليق أمام السؤال ===== */

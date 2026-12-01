@@ -384,9 +384,9 @@ function tagCard(host){
 const paintBlock=t=>t.split("\n").map(paint).join("\n");
 
 /* ================== الحالة ================== */
-let st={v:5,i:0,pts:{},done:{},hint:{},code:{},seen:{},n1:"",n2:"",cls:"",start:Date.now(),end:null,counted:0};
+let st={v:6,i:0,pts:{},done:{},hint:{},code:{},seen:{},n1:"",n2:"",cls:"",start:Date.now(),end:null,counted:0};
 let OLD=false;try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){OLD=!s.v;st=Object.assign(st,s);if(OLD)st.v=0;}}catch(e){}
-{const V=5,sv=OLD?1:(st.v||1);if(sv<V){const old=[];(PART===1?ALL:SCREENS).forEach((x,k)=>{if((x.nu||1)<=sv)old.push(k);});const m=k=>{k=+k;return old[k]!==undefined?old[k]:k;};
+{const V=6,sv=OLD?1:(st.v||1);if(sv<V){const old=[];(PART===1?ALL:SCREENS).forEach((x,k)=>{if((x.nu||1)<=sv)old.push(k);});const m=k=>{k=+k;return old[k]!==undefined?old[k]:k;};
  const sh=o=>{const n={};for(const k in (o||{}))n[m(k)]=o[k];return n;};["pts","done","hint","code","seen"].forEach(k=>st[k]=sh(st[k]));st.i=m(st.i||0);}
  st.v=V;}
 if(!st.n1){try{const o=JSON.parse(localStorage.getItem("jofeh:g10-u2-l2-7")||"null");if(o){st.n1=o.n1||"";st.n2=o.n2||"";st.cls=o.cls||"";}}catch(e){}}
@@ -658,7 +658,7 @@ function rFinal(b){
   <ol class="steps"><li>اكتبا الكود في Notepad++.</li><li>احفظا من <b>File › Save As</b> باسم <b>index.html</b>.</li><li>افتحا الملف في المتصفح من <b>Run › Launch in Chrome</b> أو بالنقر المزدوج عليه.</li></ol>
   <button class="hintbtn" id="again" style="margin-top:12px">↺ اللعب من جديد</button>`;
   let armed=false;b.querySelector("#again").onclick=e=>{if(!armed){armed=true;e.target.textContent="اضغطا مرة ثانية للتأكيد";return;}
-    const keep={n1:st.n1,n2:st.n2,cls:st.cls};st={v:5,i:1,pts:{},done:{},hint:{},code:{},seen:{},...keep,start:Date.now(),end:null,counted:0};save();render();};
+    const keep={n1:st.n1,n2:st.n2,cls:st.cls};st={v:6,i:1,pts:{},done:{},hint:{},code:{},seen:{},...keep,start:Date.now(),end:null,counted:0};save();render();};
 }
 $("#tagsbtn").onclick=()=>{tagCard($("#ovc"));$("#ov").hidden=false;};$("#ovx").onclick=()=>$("#ov").hidden=true;$("#ov").onclick=e=>{if(e.target.id==="ov")$("#ov").hidden=true;};
 /* ===== صندوق التعليق أمام السؤال ===== */
