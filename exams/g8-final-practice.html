@@ -216,6 +216,8 @@ select.done{border-color:var(--gd);background:#FFFBEF}
 .simex.on{display:block}.simex .pre{margin-top:6px}
 .simexb,.simchk{margin-top:8px}
 mark.kw{background:#FFE58A;color:inherit;border-radius:4px;padding:0 3px;font-weight:800}
+.scsvg{width:100%;max-width:480px;display:block;margin:0 auto;border:1px solid #d6dbe6;border-radius:8px;background:#fff}
+.scrunst{text-align:center;font-size:14px;color:#555;margin-top:4px}
 
 </style>
 </head>
@@ -638,17 +640,58 @@ function scCondStr(c){if(!c)return "";if(c.t==="cmp")return "("+c.a+" "+c.op+" "
 function scCmp(c,a,op,b){return !!c&&c.t==="cmp"&&simNorm(c.a)===simNorm(a)&&c.op===op&&String(c.b).trim()===String(b);}
 function scTouch(c,x){return !!c&&c.t==="touch"&&simNorm(c.x)===simNorm(x);}
 /* ---------- الواجهة ---------- */
+/* ---------- مشغّل اللبنات على المنصة ---------- */
+function scEvalCond(c,ctx){if(!c)return false;if(c.t==="and")return scEvalCond(c.l,ctx)&&scEvalCond(c.r,ctx);if(c.t==="or")return scEvalCond(c.l,ctx)||scEvalCond(c.r,ctx);
+ if(c.t==="cmp"){const a=Number(ctx.vars[c.a]??0),b=Number(c.b);if(c.op===">")return a>b;if(c.op==="<")return a<b;return a===b;}
+ if(c.t==="touch"){if(simNorm(c.x)===simNorm("الحافة"))return Math.abs(ctx.x)>215||Math.abs(ctx.y)>155;const t=ctx.targets.find(z=>simNorm(z.n)===simNorm(c.x));return !!t&&Math.hypot(ctx.x-t.x,ctx.y-t.y)<45;}return false;}
+const scSleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function scExec(list,ctx,depth){for(const b of list||[]){if(ctx.stop||ctx.n++>600)return;const A=b.a||[],N=i=>Number(A[i])||0;
+ switch(b.op){
+  case"setv":if(A[0]){ctx.vars[A[0]]=isNaN(Number(A[1]))?A[1]:Number(A[1]);}break;
+  case"chgv":if(A[0]){ctx.vars[A[0]]=(Number(ctx.vars[A[0]])||0)+N(1);}break;
+  case"move":{const r=(90-ctx.dir)*Math.PI/180,x2=ctx.x+N(0)*Math.cos(r),y2=ctx.y+N(0)*Math.sin(r);ctx.trail.push([ctx.x,ctx.y,x2,y2]);ctx.x=x2;ctx.y=y2;break;}
+  case"turn":ctx.dir+=N(0);break;
+  case"goto":ctx.x=N(0);ctx.y=N(1);break;
+  case"bounce":if(Math.abs(ctx.x)>215){ctx.dir=-ctx.dir;ctx.x=Math.sign(ctx.x)*215;}break;
+  case"say":case"think":ctx.say=String(A[0]??"");break;
+  case"sayfor":ctx.say=String(A[0]??"");ctx.draw();await scSleep(Math.min(N(1),2)*450);ctx.say=null;break;
+  case"wait":ctx.draw();await scSleep(Math.min(N(0),2)*300);break;
+  case"nextc":ctx.costume=(ctx.costume+1)%2;break;
+  case"hide":ctx.hidden=true;break;case"show":ctx.hidden=false;break;
+  case"repeat":for(let i=0;i<Math.min(N(0),60);i++){await scExec(b.sub,ctx,depth+1);if(ctx.stop)return;}break;
+  case"forever":for(let i=0;i<40;i++){await scExec(b.sub,ctx,depth+1);if(ctx.stop)return;}break;
+  case"if":if(scEvalCond(b.cond,ctx))await scExec(b.sub,ctx,depth+1);break;
+  case"ifelse":await scExec(scEvalCond(b.cond,ctx)?b.sub:b.sub2,ctx,depth+1);break;
+ }
+ if(b.op!=="flag"&&!SC_BLK[b.op].cb){ctx.draw();await scSleep(110);}}}
+function scStageSVG(ctx,opt){const X=x=>240+x,Y=y=>180-y;
+ let h='<svg viewBox="0 0 480 360" class="scsvg"><rect width="480" height="360" fill="#fff"/>';
+ if(ctx.bg)h+='<text x="470" y="350" font-size="16" text-anchor="end" fill="#90a4ae">🖼️ '+esc(ctx.bg)+'</text>';
+ for(const t of ctx.trail)h+='<line x1="'+X(t[0])+'" y1="'+Y(t[1])+'" x2="'+X(t[2])+'" y2="'+Y(t[3])+'" stroke="#855CD6" stroke-width="3" stroke-linecap="round"/>';
+ for(const t of ctx.targets)h+='<text x="'+X(t.x)+'" y="'+(Y(t.y)+14)+'" font-size="40" text-anchor="middle">'+t.e+'</text><text x="'+X(t.x)+'" y="'+(Y(t.y)+34)+'" font-size="13" text-anchor="middle" fill="#555">'+esc(t.n)+'</text>';
+ if(!ctx.hidden){h+='<g transform="translate('+X(ctx.x)+','+Y(ctx.y)+') rotate('+(ctx.dir-90)+')"><text y="16" font-size="46" text-anchor="middle">'+(ctx.costume?"😺":"🐱")+'</text></g>';
+  if(ctx.say)h+='<g transform="translate('+Math.min(400,Math.max(60,X(ctx.x)+40))+','+Math.max(30,Y(ctx.y)-50)+')"><rect x="-70" y="-24" width="140" height="34" rx="12" fill="#fff" stroke="#888"/><text y="0" font-size="16" text-anchor="middle">'+esc(ctx.say)+'</text></g>';}
+ let my=8;for(const k in ctx.vars){h+='<g transform="translate(8,'+my+')"><rect width="150" height="26" rx="6" fill="#eee" stroke="#ccc"/><text x="140" y="18" font-size="14" text-anchor="end">'+esc(k)+'</text><rect x="8" y="4" width="50" height="18" rx="9" fill="#FF8C1A"/><text x="33" y="18" font-size="13" fill="#fff" text-anchor="middle">'+esc(String(ctx.vars[k]))+'</text></g>';my+=30;}
+ return h+'</svg>';}
 function scMount(box,state,persist,opt){
  state.scripts=state.scripts||{};state.vars=state.vars||[];state.sprites=state.sprites||["القطة Cat"];state.backdrops=state.backdrops||[];state.sounds=state.sounds||[];
  if(!state.cur||!state.sprites.includes(state.cur))state.cur=state.sprites[0]||"";
- let tab=state._tab||"code",cat="ev",tgt=null; // tgt = {path,slot}
+ let tab=opt.codeOnly?"code":(state._tab||"code"),cat="ev",tgt=null,RUN=null;
+ const KEYF=()=>opt.key?opt.key():state.cur;
+ const VARS=()=>{const k=KEYF(),ex=opt.extraVars?opt.extraVars(k):[];return [...new Set([...(state.vars||[]),...ex])];}; // tgt = {path,slot}
  box.innerHTML='<div class="scw"><div class="scbar"><span>🐱 Scratch</span><span class="scmenu">ملف&nbsp;&nbsp;تحرير&nbsp;&nbsp;الدروس</span><span class="scflag" title="تشغيل">🏁</span><span class="scstop">⏹</span></div>'+
-  '<div class="sctabs"><button data-t="code">📜 المقاطع البرمجية</button><button data-t="sprites">🐱 الكائنات</button><button data-t="backdrops">🖼️ الخلفيات</button><button data-t="sounds">🔊 الأصوات</button></div><div class="scbody"></div><div class="scstage"></div></div>';
+  '<div class="sctabs"'+(opt.codeOnly?' style="display:none"':'')+'><button data-t="code">📜 المقاطع البرمجية</button><button data-t="sprites">🐱 الكائنات</button><button data-t="backdrops">🖼️ الخلفيات</button><button data-t="sounds">🔊 الأصوات</button></div><div class="scbody"></div><div class="scstage"></div></div>';
  const body=box.querySelector(".scbody"),stage=box.querySelector(".scstage");
  box.querySelectorAll(".sctabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;state._tab=tab;persist();draw();});
- box.querySelector(".scflag").onclick=()=>{stage.classList.add("run");setTimeout(()=>stage.classList.remove("run"),900);drawStage(true);};
- box.querySelector(".scstop").onclick=()=>drawStage(false);
+ box.querySelector(".scflag").onclick=async()=>{if(RUN)RUN.stop=true;const k=KEYF();const scr=state.scripts[k]||[];
+  const ctx={x:0,y:0,dir:90,vars:{},trail:[],say:null,costume:0,hidden:false,n:0,stop:false,actor:opt.actor?opt.actor(k)[0]:"🐱",actorName:opt.actor?opt.actor(k)[1]:"",targets:(opt.targets?opt.targets(k):[]),bg:state.backdrops&&state.backdrops[state.backdrops.length-1]};
+  for(const v of VARS())ctx.vars[v]=0;RUN=ctx;stage.classList.add("run");ctx.draw=()=>{if(RUN===ctx)stage.innerHTML=scStageSVG(ctx,opt)+'<div class="scrunst">▶ يعمل…</div>';};ctx.draw();
+  if(!scr.length||scr[0].op!=="flag"){stage.innerHTML=scStageSVG(ctx,opt)+'<div class="scrunst">⚠️ ابدئي المقطع بلبنة «عند نقر العلم الأخضر» ليعمل.</div>';stage.classList.remove("run");return;}
+  await scExec(scr,ctx,0);if(RUN===ctx){stage.innerHTML=scStageSVG(ctx,opt)+'<div class="scrunst">⏹ انتهى التنفيذ. هذه النتيجة على المنصة.</div>';stage.classList.remove("run");}};
+ box.querySelector(".scstop").onclick=()=>{if(RUN)RUN.stop=true;drawStage(false);};
  function drawStage(run){
+  if(opt.run!==false){RUN=null;const k=KEYF();const ctx={x:0,y:0,dir:90,vars:{},trail:[],say:null,costume:0,hidden:false,actor:opt.actor?opt.actor(k)[0]:"🐱",actorName:opt.actor?opt.actor(k)[1]:"",targets:(opt.targets?opt.targets(k):[]),bg:state.backdrops&&state.backdrops[state.backdrops.length-1]};for(const v of VARS())ctx.vars[v]=0;
+   stage.innerHTML=scStageSVG(ctx,opt)+'<div class="scrunst">اضغطي 🏁 في الشريط البنفسجي أعلى النافذة لتشغيل المقطع ورؤية النتيجة هنا.</div>';return;}
   const scr=scScript(state,state.cur),say=run?scAll(scr).find(b=>b.op==="sayfor"||b.op==="say"):null;
   stage.innerHTML='<div class="scst"><div class="scbd">'+(state.backdrops.length?"🖼️ "+esc(state.backdrops[state.backdrops.length-1]):"خلفية بيضاء")+'</div><div class="scsps">'+
    state.sprites.map(s=>'<span class="scsp'+(s===state.cur?" on":"")+'">'+(say&&s===state.cur?'<i class="bub">'+esc(say.a[0])+'</i>':'')+'🎭 '+esc(s)+'</span>').join("")+'</div></div>';
@@ -670,7 +713,7 @@ function scMount(box,state,persist,opt){
  function inp(b,i,def){
   if(def.n!==undefined||def.s!==undefined){const w=document.createElement("input");w.className="scin"+(def.n!==undefined?" num":"");w.value=b.a[i]??"";w.oninput=()=>{b.a[i]=w.value;persist();};w.onclick=e=>e.stopPropagation();return w;}
   if(def.d){const s=document.createElement("select");s.className="scdd";
-   const opts=def.d==="sound"?state.sounds.map(x=>x.n):def.d==="var"?state.vars:def.d==="key"?SC_KEYS:[];
+   const opts=def.d==="sound"?state.sounds.map(x=>x.n):def.d==="var"?VARS():def.d==="key"?SC_KEYS:[];
    s.innerHTML='<option value="">▾</option>'+opts.map(o=>'<option'+(o===b.a[i]?" selected":"")+'>'+esc(o)+'</option>').join("");s.onchange=()=>{b.a[i]=s.value;persist();};s.onclick=e=>e.stopPropagation();return s;}
   if(def.c){const w=document.createElement("button");w.className="sccond";w.textContent=b.cond?scCondStr(b.cond):"< الشرط >";w.onclick=e=>{e.stopPropagation();condEditor(b);};return w;}
  }
@@ -678,7 +721,7 @@ function scMount(box,state,persist,opt){
   const ov=document.createElement("div");ov.className="scov";
   const touchOpts=["الحافة"].concat(state.sprites.filter(x=>x!==state.cur)).concat(opt.touchExtra||[]);
   const one=(pre,c)=>'<div class="scc1"><select data-k="'+pre+'t"><option value="cmp"'+(c&&c.t==="cmp"?" selected":"")+'>مقارنة (عمليات)</option><option value="touch"'+(c&&c.t==="touch"?" selected":"")+'>ملامس لـ ؟ (استشعار)</option></select> '+
-   '<span data-k="'+pre+'cmp"><select data-k="'+pre+'a"><option></option>'+state.vars.map(v=>'<option'+(c&&c.a===v?" selected":"")+'>'+esc(v)+'</option>').join("")+'</select><select data-k="'+pre+'op">'+[">","<","="].map(o=>'<option'+(c&&c.op===o?" selected":"")+'>'+o+'</option>').join("")+'</select><input data-k="'+pre+'b" class="scin num" value="'+esc(c&&c.b||"")+'"></span>'+
+   '<span data-k="'+pre+'cmp"><select data-k="'+pre+'a"><option></option>'+VARS().map(v=>'<option'+(c&&c.a===v?" selected":"")+'>'+esc(v)+'</option>').join("")+'</select><select data-k="'+pre+'op">'+[">","<","="].map(o=>'<option'+(c&&c.op===o?" selected":"")+'>'+o+'</option>').join("")+'</select><input data-k="'+pre+'b" class="scin num" value="'+esc(c&&c.b||"")+'"></span>'+
    '<span data-k="'+pre+'touch"><select data-k="'+pre+'x">'+touchOpts.map(o=>'<option'+(c&&c.x===o?" selected":"")+'>'+esc(o)+'</option>').join("")+'</select></span></div>';
   const c=b.cond||{},comp=c.t==="and"||c.t==="or";
   ov.innerHTML='<div class="scovb"><div class="sch">🟩 بناء الشرط</div><label'+(opt.compound?'':' style="display:none"')+'><select data-k="mode"><option value="1">شرط واحد</option><option value="and"'+(c.t==="and"?" selected":"")+'>شرطان مربوطان بـ «و» (and)</option><option value="or"'+(c.t==="or"?" selected":"")+'>شرطان مربوطان بـ «أو» (or)</option></select></label>'+
@@ -710,10 +753,12 @@ function scMount(box,state,persist,opt){
   return el;
  }
  function code(){
-  if(!state.cur){body.innerHTML='<div class="note">أضيفي كائنًا أولًا من تبويب «الكائنات».</div>';return;}
-  state.scripts[state.cur]=state.scripts[state.cur]||[];const scr=state.scripts[state.cur];
-  body.innerHTML='<div class="sccode"><div class="scpal"><div class="sccats">'+Object.keys(SC_CAT).filter(k=>opt.cats.includes(k)).map(k=>'<button data-c="'+k+'" style="--bc:'+SC_CAT[k][1]+'" class="'+(k===cat?"on":"")+'"><i></i>'+SC_CAT[k][0]+'</button>').join("")+'</div><div class="scblks"></div></div>'+
-   '<div class="scarea"><div class="sch">منطقة البرمجة — الكائن: <b>'+esc(state.cur)+'</b> '+(state.sprites.length>1?'<select class="scdd" id="scCur">'+state.sprites.map(s=>'<option'+(s===state.cur?" selected":"")+'>'+esc(s)+'</option>').join("")+'</select>':'')+'</div><div class="scstack"></div><div class="scins root'+(tgt?"":" tgt")+'">'+(tgt?"اضغطي هنا لتعود الإضافة إلى آخر المقطع":"⬅ تُضاف اللبنات في آخر المقطع")+'</div></div></div>';
+  const KK=KEYF();
+  if(!KK){body.innerHTML='<div class="note">أضيفي كائنًا أولًا من تبويب «الكائنات».</div>';return;}
+  if(!state.scripts[KK]){state.scripts[KK]=opt.starter?JSON.parse(JSON.stringify(opt.starter(KK))):[];persist();}const scr=state.scripts[KK];
+  const BL=opt.blocksFn?opt.blocksFn(KK):opt.blocks;const CATS=opt.cats.filter(k=>k==="va"&&opt.varBtn||k==="op"&&BL.some(o=>SC_BLK[o].p.some(p=>p.c))||k==="se"&&BL.some(o=>SC_BLK[o].p.some(p=>p.c))||BL.some(o=>SC_BLK[o].c===k));if(!CATS.includes(cat))cat=CATS[0];
+  body.innerHTML='<div class="sccode"><div class="scpal"><div class="sccats">'+Object.keys(SC_CAT).filter(k=>CATS.includes(k)).map(k=>'<button data-c="'+k+'" style="--bc:'+SC_CAT[k][1]+'" class="'+(k===cat?"on":"")+'"><i></i>'+SC_CAT[k][0]+'</button>').join("")+'</div><div class="scblks"></div></div>'+
+   '<div class="scarea"><div class="sch">منطقة البرمجة — الكائن: <b>'+esc(opt.codeOnly?"القطة Cat":state.cur)+'</b> '+(!opt.codeOnly&&state.sprites.length>1?'<select class="scdd" id="scCur">'+state.sprites.map(s=>'<option'+(s===state.cur?" selected":"")+'>'+esc(s)+'</option>').join("")+'</select>':'')+'</div><div class="scstack"></div><div class="scins root'+(tgt?"":" tgt")+'">'+(tgt?"اضغطي هنا لتعود الإضافة إلى آخر المقطع":"⬅ تُضاف اللبنات في آخر المقطع")+'</div></div></div>';
   body.querySelectorAll(".sccats button").forEach(b=>b.onclick=()=>{cat=b.dataset.c;draw();});
   const cur=body.querySelector("#scCur");if(cur)cur.onchange=()=>{state.cur=cur.value;tgt=null;persist();draw();};
   body.querySelector(".scins.root").onclick=()=>{tgt=null;draw();};
@@ -721,12 +766,13 @@ function scMount(box,state,persist,opt){
   if(cat==="va"){const mk=document.createElement("button");mk.className="btn sec sm";mk.textContent="➕ أنشئ متغيّرًا";mk.onclick=()=>{const n=prompt("اسم المتغيّر الجديد:");if(n&&n.trim()&&!state.vars.includes(n.trim())){state.vars.push(n.trim());persist();draw();}};pal.append(mk);
    if(state.vars.length){const v=document.createElement("div");v.className="note";v.textContent="المتغيّرات: "+state.vars.join("، ");pal.append(v);}}
   if(cat==="op"||cat==="se"){const n=document.createElement("div");n.className="note";n.textContent=cat==="op"?"لبنات العمليات (> < = و أو) تُبنى داخل خانة الشرط في لبنة «إذا»: اضغطي على < الشرط >.":"لبنة «ملامس لـ ؟» تُختار داخل خانة الشرط في لبنة «إذا».";pal.append(n);}
-  for(const op of opt.blocks.filter(o=>SC_BLK[o].c===cat)){const D=SC_BLK[op];const b=document.createElement("button");b.className="scpb"+(D.hat?" hat":"");b.style.setProperty("--bc",SC_CAT[D.c][1]);
+  for(const op of BL.filter(o=>SC_BLK[o].c===cat)){const D=SC_BLK[op];const b=document.createElement("button");b.className="scpb"+(D.hat?" hat":"");b.style.setProperty("--bc",SC_CAT[D.c][1]);
    b.textContent=D.p.map(p=>typeof p==="string"?p:p.n!==undefined?"("+p.n+")":p.s!==undefined?"["+p.s+"]":p.c?"< >":"[▾]").join(" ");
    b.onclick=()=>{const nb={op,a:D.p.filter(p=>typeof p!=="string"&&!p.c).map(p=>p.n!==undefined?String(p.n):p.s!==undefined?p.s:"")};(tgt?tgt.l:scr).push(nb);persist();draw();};pal.append(b);}
   const stk=body.querySelector(".scstack");scr.forEach((b,i)=>stk.append(blockEl(b,scr,i)));
   if(!scr.length)stk.innerHTML='<div class="note">اضغطي على لبنة من اللوحة لإضافتها هنا.</div>';
  }
+ box._redraw=()=>{tgt=null;draw();};
  function draw(){box.querySelectorAll(".sctabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
   if(tab==="code")code();else lib(tab,opt.lib[tab]||[]);drawStage(false);}
  draw();
@@ -741,6 +787,7 @@ const G8V=[
  {scene:"القرش والسمكة يسبحان تحت الماء",s1:"القرش Shark 2",s2:"السمكة Fish",bd:"تحت الماء Underwater 1",snd:"فقاعات Bubbles",fx:"أبطأ",say:"أهلًا",sayN:"3",mv:"20",wait:"2"},
  {scene:"الببغاء والدب في القلعة",s1:"الببغاء Parrot",s2:"الدب Bear",bd:"القلعة Castle 1",snd:"تصفيق Clapping",fx:"أعلى",say:"مرحبًا بكم",sayN:"1",mv:"15",wait:"3"}
 ];
+function G8EMO(n){return /Dog/.test(n)?"🐶":/Butterfly/.test(n)?"🦋":/Shark/.test(n)?"🦈":/Fish/.test(n)?"🐟":/Parrot/.test(n)?"🦜":/Bear/.test(n)?"🐻":"🐱";}
 const G8CATQ=[["تحرّك (10) خطوة",1],["قل [مرحبًا!] لمدة (2) ثانية",2],["انتظر (1) ثانية",4]];
 const G8CATS=["— اختاري —","الحركة","الهيئة","الصوت","التحكّم","الأحداث"];
 function g8first(st,spr){const s=scScript(st,spr);return s;}
@@ -765,7 +812,8 @@ const SIM={
  ],
  mount(box,state,v,persist,curStep){
   box.innerHTML='<div class="scmount"></div><div class="g7panel" id="g8cat"></div>';
-  scMount(box.querySelector(".scmount"),state,persist,{lib:G8LIB,cats:["ev","mo","lo","so","co"],blocks:["flag","click","move","turn","goto","bounce","sayfor","say","think","nextc","hide","show","startsnd","playsnd","wait","repeat"]});
+  scMount(box.querySelector(".scmount"),state,persist,{lib:G8LIB,cats:["ev","mo","lo","so","co"],blocks:["flag","click","move","turn","goto","bounce","sayfor","say","think","nextc","hide","show","startsnd","playsnd","wait","repeat"],
+   actor:()=>[G8EMO(state.cur),state.cur],targets:()=>state.sprites.filter(s=>s!==state.cur).map((s,i)=>({n:s,e:G8EMO(s),x:-150+i*110,y:-100}))});
   SIM._p=()=>{const p=box.querySelector("#g8cat");p.innerHTML="";if(curStep()!==4)return;
    G8CATQ.forEach((q,i)=>{const r=document.createElement("div");r.className="g7row";const l=document.createElement("span");l.textContent="لبنة «"+q[0]+"» تنتمي إلى فئة:";const s=document.createElement("select");
     s.innerHTML=G8CATS.map((o,j)=>'<option value="'+j+'"'+(+state.cat[i]===j?" selected":"")+'>'+o+'</option>').join("");s.onchange=()=>{state.cat[i]=+s.value;persist();};r.append(l,s);p.append(r);});};

@@ -216,6 +216,8 @@ select.done{border-color:var(--gd);background:#FFFBEF}
 .simex.on{display:block}.simex .pre{margin-top:6px}
 .simexb,.simchk{margin-top:8px}
 mark.kw{background:#FFE58A;color:inherit;border-radius:4px;padding:0 3px;font-weight:800}
+.scsvg{width:100%;max-width:480px;display:block;margin:0 auto;border:1px solid #d6dbe6;border-radius:8px;background:#fff}
+.scrunst{text-align:center;font-size:14px;color:#555;margin-top:4px}
 
 </style>
 </head>
@@ -638,17 +640,58 @@ function scCondStr(c){if(!c)return "";if(c.t==="cmp")return "("+c.a+" "+c.op+" "
 function scCmp(c,a,op,b){return !!c&&c.t==="cmp"&&simNorm(c.a)===simNorm(a)&&c.op===op&&String(c.b).trim()===String(b);}
 function scTouch(c,x){return !!c&&c.t==="touch"&&simNorm(c.x)===simNorm(x);}
 /* ---------- الواجهة ---------- */
+/* ---------- مشغّل اللبنات على المنصة ---------- */
+function scEvalCond(c,ctx){if(!c)return false;if(c.t==="and")return scEvalCond(c.l,ctx)&&scEvalCond(c.r,ctx);if(c.t==="or")return scEvalCond(c.l,ctx)||scEvalCond(c.r,ctx);
+ if(c.t==="cmp"){const a=Number(ctx.vars[c.a]??0),b=Number(c.b);if(c.op===">")return a>b;if(c.op==="<")return a<b;return a===b;}
+ if(c.t==="touch"){if(simNorm(c.x)===simNorm("الحافة"))return Math.abs(ctx.x)>215||Math.abs(ctx.y)>155;const t=ctx.targets.find(z=>simNorm(z.n)===simNorm(c.x));return !!t&&Math.hypot(ctx.x-t.x,ctx.y-t.y)<45;}return false;}
+const scSleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function scExec(list,ctx,depth){for(const b of list||[]){if(ctx.stop||ctx.n++>600)return;const A=b.a||[],N=i=>Number(A[i])||0;
+ switch(b.op){
+  case"setv":if(A[0]){ctx.vars[A[0]]=isNaN(Number(A[1]))?A[1]:Number(A[1]);}break;
+  case"chgv":if(A[0]){ctx.vars[A[0]]=(Number(ctx.vars[A[0]])||0)+N(1);}break;
+  case"move":{const r=(90-ctx.dir)*Math.PI/180,x2=ctx.x+N(0)*Math.cos(r),y2=ctx.y+N(0)*Math.sin(r);ctx.trail.push([ctx.x,ctx.y,x2,y2]);ctx.x=x2;ctx.y=y2;break;}
+  case"turn":ctx.dir+=N(0);break;
+  case"goto":ctx.x=N(0);ctx.y=N(1);break;
+  case"bounce":if(Math.abs(ctx.x)>215){ctx.dir=-ctx.dir;ctx.x=Math.sign(ctx.x)*215;}break;
+  case"say":case"think":ctx.say=String(A[0]??"");break;
+  case"sayfor":ctx.say=String(A[0]??"");ctx.draw();await scSleep(Math.min(N(1),2)*450);ctx.say=null;break;
+  case"wait":ctx.draw();await scSleep(Math.min(N(0),2)*300);break;
+  case"nextc":ctx.costume=(ctx.costume+1)%2;break;
+  case"hide":ctx.hidden=true;break;case"show":ctx.hidden=false;break;
+  case"repeat":for(let i=0;i<Math.min(N(0),60);i++){await scExec(b.sub,ctx,depth+1);if(ctx.stop)return;}break;
+  case"forever":for(let i=0;i<40;i++){await scExec(b.sub,ctx,depth+1);if(ctx.stop)return;}break;
+  case"if":if(scEvalCond(b.cond,ctx))await scExec(b.sub,ctx,depth+1);break;
+  case"ifelse":await scExec(scEvalCond(b.cond,ctx)?b.sub:b.sub2,ctx,depth+1);break;
+ }
+ if(b.op!=="flag"&&!SC_BLK[b.op].cb){ctx.draw();await scSleep(110);}}}
+function scStageSVG(ctx,opt){const X=x=>240+x,Y=y=>180-y;
+ let h='<svg viewBox="0 0 480 360" class="scsvg"><rect width="480" height="360" fill="#fff"/>';
+ if(ctx.bg)h+='<text x="470" y="350" font-size="16" text-anchor="end" fill="#90a4ae">🖼️ '+esc(ctx.bg)+'</text>';
+ for(const t of ctx.trail)h+='<line x1="'+X(t[0])+'" y1="'+Y(t[1])+'" x2="'+X(t[2])+'" y2="'+Y(t[3])+'" stroke="#855CD6" stroke-width="3" stroke-linecap="round"/>';
+ for(const t of ctx.targets)h+='<text x="'+X(t.x)+'" y="'+(Y(t.y)+14)+'" font-size="40" text-anchor="middle">'+t.e+'</text><text x="'+X(t.x)+'" y="'+(Y(t.y)+34)+'" font-size="13" text-anchor="middle" fill="#555">'+esc(t.n)+'</text>';
+ if(!ctx.hidden){h+='<g transform="translate('+X(ctx.x)+','+Y(ctx.y)+') rotate('+(ctx.dir-90)+')"><text y="16" font-size="46" text-anchor="middle">'+(ctx.costume?"😺":"🐱")+'</text></g>';
+  if(ctx.say)h+='<g transform="translate('+Math.min(400,Math.max(60,X(ctx.x)+40))+','+Math.max(30,Y(ctx.y)-50)+')"><rect x="-70" y="-24" width="140" height="34" rx="12" fill="#fff" stroke="#888"/><text y="0" font-size="16" text-anchor="middle">'+esc(ctx.say)+'</text></g>';}
+ let my=8;for(const k in ctx.vars){h+='<g transform="translate(8,'+my+')"><rect width="150" height="26" rx="6" fill="#eee" stroke="#ccc"/><text x="140" y="18" font-size="14" text-anchor="end">'+esc(k)+'</text><rect x="8" y="4" width="50" height="18" rx="9" fill="#FF8C1A"/><text x="33" y="18" font-size="13" fill="#fff" text-anchor="middle">'+esc(String(ctx.vars[k]))+'</text></g>';my+=30;}
+ return h+'</svg>';}
 function scMount(box,state,persist,opt){
  state.scripts=state.scripts||{};state.vars=state.vars||[];state.sprites=state.sprites||["القطة Cat"];state.backdrops=state.backdrops||[];state.sounds=state.sounds||[];
  if(!state.cur||!state.sprites.includes(state.cur))state.cur=state.sprites[0]||"";
- let tab=state._tab||"code",cat="ev",tgt=null; // tgt = {path,slot}
+ let tab=opt.codeOnly?"code":(state._tab||"code"),cat="ev",tgt=null,RUN=null;
+ const KEYF=()=>opt.key?opt.key():state.cur;
+ const VARS=()=>{const k=KEYF(),ex=opt.extraVars?opt.extraVars(k):[];return [...new Set([...(state.vars||[]),...ex])];}; // tgt = {path,slot}
  box.innerHTML='<div class="scw"><div class="scbar"><span>🐱 Scratch</span><span class="scmenu">ملف&nbsp;&nbsp;تحرير&nbsp;&nbsp;الدروس</span><span class="scflag" title="تشغيل">🏁</span><span class="scstop">⏹</span></div>'+
-  '<div class="sctabs"><button data-t="code">📜 المقاطع البرمجية</button><button data-t="sprites">🐱 الكائنات</button><button data-t="backdrops">🖼️ الخلفيات</button><button data-t="sounds">🔊 الأصوات</button></div><div class="scbody"></div><div class="scstage"></div></div>';
+  '<div class="sctabs"'+(opt.codeOnly?' style="display:none"':'')+'><button data-t="code">📜 المقاطع البرمجية</button><button data-t="sprites">🐱 الكائنات</button><button data-t="backdrops">🖼️ الخلفيات</button><button data-t="sounds">🔊 الأصوات</button></div><div class="scbody"></div><div class="scstage"></div></div>';
  const body=box.querySelector(".scbody"),stage=box.querySelector(".scstage");
  box.querySelectorAll(".sctabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;state._tab=tab;persist();draw();});
- box.querySelector(".scflag").onclick=()=>{stage.classList.add("run");setTimeout(()=>stage.classList.remove("run"),900);drawStage(true);};
- box.querySelector(".scstop").onclick=()=>drawStage(false);
+ box.querySelector(".scflag").onclick=async()=>{if(RUN)RUN.stop=true;const k=KEYF();const scr=state.scripts[k]||[];
+  const ctx={x:0,y:0,dir:90,vars:{},trail:[],say:null,costume:0,hidden:false,n:0,stop:false,actor:opt.actor?opt.actor(k)[0]:"🐱",actorName:opt.actor?opt.actor(k)[1]:"",targets:(opt.targets?opt.targets(k):[]),bg:state.backdrops&&state.backdrops[state.backdrops.length-1]};
+  for(const v of VARS())ctx.vars[v]=0;RUN=ctx;stage.classList.add("run");ctx.draw=()=>{if(RUN===ctx)stage.innerHTML=scStageSVG(ctx,opt)+'<div class="scrunst">▶ يعمل…</div>';};ctx.draw();
+  if(!scr.length||scr[0].op!=="flag"){stage.innerHTML=scStageSVG(ctx,opt)+'<div class="scrunst">⚠️ ابدئي المقطع بلبنة «عند نقر العلم الأخضر» ليعمل.</div>';stage.classList.remove("run");return;}
+  await scExec(scr,ctx,0);if(RUN===ctx){stage.innerHTML=scStageSVG(ctx,opt)+'<div class="scrunst">⏹ انتهى التنفيذ. هذه النتيجة على المنصة.</div>';stage.classList.remove("run");}};
+ box.querySelector(".scstop").onclick=()=>{if(RUN)RUN.stop=true;drawStage(false);};
  function drawStage(run){
+  if(opt.run!==false){RUN=null;const k=KEYF();const ctx={x:0,y:0,dir:90,vars:{},trail:[],say:null,costume:0,hidden:false,actor:opt.actor?opt.actor(k)[0]:"🐱",actorName:opt.actor?opt.actor(k)[1]:"",targets:(opt.targets?opt.targets(k):[]),bg:state.backdrops&&state.backdrops[state.backdrops.length-1]};for(const v of VARS())ctx.vars[v]=0;
+   stage.innerHTML=scStageSVG(ctx,opt)+'<div class="scrunst">اضغطي 🏁 في الشريط البنفسجي أعلى النافذة لتشغيل المقطع ورؤية النتيجة هنا.</div>';return;}
   const scr=scScript(state,state.cur),say=run?scAll(scr).find(b=>b.op==="sayfor"||b.op==="say"):null;
   stage.innerHTML='<div class="scst"><div class="scbd">'+(state.backdrops.length?"🖼️ "+esc(state.backdrops[state.backdrops.length-1]):"خلفية بيضاء")+'</div><div class="scsps">'+
    state.sprites.map(s=>'<span class="scsp'+(s===state.cur?" on":"")+'">'+(say&&s===state.cur?'<i class="bub">'+esc(say.a[0])+'</i>':'')+'🎭 '+esc(s)+'</span>').join("")+'</div></div>';
@@ -670,7 +713,7 @@ function scMount(box,state,persist,opt){
  function inp(b,i,def){
   if(def.n!==undefined||def.s!==undefined){const w=document.createElement("input");w.className="scin"+(def.n!==undefined?" num":"");w.value=b.a[i]??"";w.oninput=()=>{b.a[i]=w.value;persist();};w.onclick=e=>e.stopPropagation();return w;}
   if(def.d){const s=document.createElement("select");s.className="scdd";
-   const opts=def.d==="sound"?state.sounds.map(x=>x.n):def.d==="var"?state.vars:def.d==="key"?SC_KEYS:[];
+   const opts=def.d==="sound"?state.sounds.map(x=>x.n):def.d==="var"?VARS():def.d==="key"?SC_KEYS:[];
    s.innerHTML='<option value="">▾</option>'+opts.map(o=>'<option'+(o===b.a[i]?" selected":"")+'>'+esc(o)+'</option>').join("");s.onchange=()=>{b.a[i]=s.value;persist();};s.onclick=e=>e.stopPropagation();return s;}
   if(def.c){const w=document.createElement("button");w.className="sccond";w.textContent=b.cond?scCondStr(b.cond):"< الشرط >";w.onclick=e=>{e.stopPropagation();condEditor(b);};return w;}
  }
@@ -678,7 +721,7 @@ function scMount(box,state,persist,opt){
   const ov=document.createElement("div");ov.className="scov";
   const touchOpts=["الحافة"].concat(state.sprites.filter(x=>x!==state.cur)).concat(opt.touchExtra||[]);
   const one=(pre,c)=>'<div class="scc1"><select data-k="'+pre+'t"><option value="cmp"'+(c&&c.t==="cmp"?" selected":"")+'>مقارنة (عمليات)</option><option value="touch"'+(c&&c.t==="touch"?" selected":"")+'>ملامس لـ ؟ (استشعار)</option></select> '+
-   '<span data-k="'+pre+'cmp"><select data-k="'+pre+'a"><option></option>'+state.vars.map(v=>'<option'+(c&&c.a===v?" selected":"")+'>'+esc(v)+'</option>').join("")+'</select><select data-k="'+pre+'op">'+[">","<","="].map(o=>'<option'+(c&&c.op===o?" selected":"")+'>'+o+'</option>').join("")+'</select><input data-k="'+pre+'b" class="scin num" value="'+esc(c&&c.b||"")+'"></span>'+
+   '<span data-k="'+pre+'cmp"><select data-k="'+pre+'a"><option></option>'+VARS().map(v=>'<option'+(c&&c.a===v?" selected":"")+'>'+esc(v)+'</option>').join("")+'</select><select data-k="'+pre+'op">'+[">","<","="].map(o=>'<option'+(c&&c.op===o?" selected":"")+'>'+o+'</option>').join("")+'</select><input data-k="'+pre+'b" class="scin num" value="'+esc(c&&c.b||"")+'"></span>'+
    '<span data-k="'+pre+'touch"><select data-k="'+pre+'x">'+touchOpts.map(o=>'<option'+(c&&c.x===o?" selected":"")+'>'+esc(o)+'</option>').join("")+'</select></span></div>';
   const c=b.cond||{},comp=c.t==="and"||c.t==="or";
   ov.innerHTML='<div class="scovb"><div class="sch">🟩 بناء الشرط</div><label'+(opt.compound?'':' style="display:none"')+'><select data-k="mode"><option value="1">شرط واحد</option><option value="and"'+(c.t==="and"?" selected":"")+'>شرطان مربوطان بـ «و» (and)</option><option value="or"'+(c.t==="or"?" selected":"")+'>شرطان مربوطان بـ «أو» (or)</option></select></label>'+
@@ -710,10 +753,12 @@ function scMount(box,state,persist,opt){
   return el;
  }
  function code(){
-  if(!state.cur){body.innerHTML='<div class="note">أضيفي كائنًا أولًا من تبويب «الكائنات».</div>';return;}
-  state.scripts[state.cur]=state.scripts[state.cur]||[];const scr=state.scripts[state.cur];
-  body.innerHTML='<div class="sccode"><div class="scpal"><div class="sccats">'+Object.keys(SC_CAT).filter(k=>opt.cats.includes(k)).map(k=>'<button data-c="'+k+'" style="--bc:'+SC_CAT[k][1]+'" class="'+(k===cat?"on":"")+'"><i></i>'+SC_CAT[k][0]+'</button>').join("")+'</div><div class="scblks"></div></div>'+
-   '<div class="scarea"><div class="sch">منطقة البرمجة — الكائن: <b>'+esc(state.cur)+'</b> '+(state.sprites.length>1?'<select class="scdd" id="scCur">'+state.sprites.map(s=>'<option'+(s===state.cur?" selected":"")+'>'+esc(s)+'</option>').join("")+'</select>':'')+'</div><div class="scstack"></div><div class="scins root'+(tgt?"":" tgt")+'">'+(tgt?"اضغطي هنا لتعود الإضافة إلى آخر المقطع":"⬅ تُضاف اللبنات في آخر المقطع")+'</div></div></div>';
+  const KK=KEYF();
+  if(!KK){body.innerHTML='<div class="note">أضيفي كائنًا أولًا من تبويب «الكائنات».</div>';return;}
+  if(!state.scripts[KK]){state.scripts[KK]=opt.starter?JSON.parse(JSON.stringify(opt.starter(KK))):[];persist();}const scr=state.scripts[KK];
+  const BL=opt.blocksFn?opt.blocksFn(KK):opt.blocks;const CATS=opt.cats.filter(k=>k==="va"&&opt.varBtn||k==="op"&&BL.some(o=>SC_BLK[o].p.some(p=>p.c))||k==="se"&&BL.some(o=>SC_BLK[o].p.some(p=>p.c))||BL.some(o=>SC_BLK[o].c===k));if(!CATS.includes(cat))cat=CATS[0];
+  body.innerHTML='<div class="sccode"><div class="scpal"><div class="sccats">'+Object.keys(SC_CAT).filter(k=>CATS.includes(k)).map(k=>'<button data-c="'+k+'" style="--bc:'+SC_CAT[k][1]+'" class="'+(k===cat?"on":"")+'"><i></i>'+SC_CAT[k][0]+'</button>').join("")+'</div><div class="scblks"></div></div>'+
+   '<div class="scarea"><div class="sch">منطقة البرمجة — الكائن: <b>'+esc(opt.codeOnly?"القطة Cat":state.cur)+'</b> '+(!opt.codeOnly&&state.sprites.length>1?'<select class="scdd" id="scCur">'+state.sprites.map(s=>'<option'+(s===state.cur?" selected":"")+'>'+esc(s)+'</option>').join("")+'</select>':'')+'</div><div class="scstack"></div><div class="scins root'+(tgt?"":" tgt")+'">'+(tgt?"اضغطي هنا لتعود الإضافة إلى آخر المقطع":"⬅ تُضاف اللبنات في آخر المقطع")+'</div></div></div>';
   body.querySelectorAll(".sccats button").forEach(b=>b.onclick=()=>{cat=b.dataset.c;draw();});
   const cur=body.querySelector("#scCur");if(cur)cur.onchange=()=>{state.cur=cur.value;tgt=null;persist();draw();};
   body.querySelector(".scins.root").onclick=()=>{tgt=null;draw();};
@@ -721,56 +766,73 @@ function scMount(box,state,persist,opt){
   if(cat==="va"){const mk=document.createElement("button");mk.className="btn sec sm";mk.textContent="➕ أنشئ متغيّرًا";mk.onclick=()=>{const n=prompt("اسم المتغيّر الجديد:");if(n&&n.trim()&&!state.vars.includes(n.trim())){state.vars.push(n.trim());persist();draw();}};pal.append(mk);
    if(state.vars.length){const v=document.createElement("div");v.className="note";v.textContent="المتغيّرات: "+state.vars.join("، ");pal.append(v);}}
   if(cat==="op"||cat==="se"){const n=document.createElement("div");n.className="note";n.textContent=cat==="op"?"لبنات العمليات (> < = و أو) تُبنى داخل خانة الشرط في لبنة «إذا»: اضغطي على < الشرط >.":"لبنة «ملامس لـ ؟» تُختار داخل خانة الشرط في لبنة «إذا».";pal.append(n);}
-  for(const op of opt.blocks.filter(o=>SC_BLK[o].c===cat)){const D=SC_BLK[op];const b=document.createElement("button");b.className="scpb"+(D.hat?" hat":"");b.style.setProperty("--bc",SC_CAT[D.c][1]);
+  for(const op of BL.filter(o=>SC_BLK[o].c===cat)){const D=SC_BLK[op];const b=document.createElement("button");b.className="scpb"+(D.hat?" hat":"");b.style.setProperty("--bc",SC_CAT[D.c][1]);
    b.textContent=D.p.map(p=>typeof p==="string"?p:p.n!==undefined?"("+p.n+")":p.s!==undefined?"["+p.s+"]":p.c?"< >":"[▾]").join(" ");
    b.onclick=()=>{const nb={op,a:D.p.filter(p=>typeof p!=="string"&&!p.c).map(p=>p.n!==undefined?String(p.n):p.s!==undefined?p.s:"")};(tgt?tgt.l:scr).push(nb);persist();draw();};pal.append(b);}
   const stk=body.querySelector(".scstack");scr.forEach((b,i)=>stk.append(blockEl(b,scr,i)));
   if(!scr.length)stk.innerHTML='<div class="note">اضغطي على لبنة من اللوحة لإضافتها هنا.</div>';
  }
+ box._redraw=()=>{tgt=null;draw();};
  function draw(){box.querySelectorAll(".sctabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===tab));
   if(tab==="code")code();else lib(tab,opt.lib[tab]||[]);drawStage(false);}
  draw();
 }
-
-/* ===== مشروع التاسع: لعبة في سكراتش (متغيّرات، شروط مركّبة، حلقات متداخلة) ===== */
-const G9LIB={sprites:["التفاحة Apple","النجمة Star","الكرة Ball","القطة Cat"],backdrops:["الحديقة Garden Rock","الفضاء Space"],sounds:["فوز Win","بوب Pop"]};
+/* ===== مشروع التاسع: خمسة تمارين قصيرة في سكراتش، لكل تمرين مقطعه ونتيجته على المنصة ===== */
 const G9V=[
- {game:"اصطياد التفاح",v:"النقاط",init:"0",rep:"10",mv:"10",chg:"1",cmpN:"5",cmpOp:">",tch:"التفاحة Apple",win:"فزتِ",outer:"3",inner:"4",mv2:"50",turn:"90",hi:"8",mid:"4",ok:"ممتاز",good:"جيد",bad:"حاولي مرة أخرى"},
- {game:"جمع النجوم",v:"الرصيد",init:"0",rep:"5",mv:"20",chg:"2",cmpN:"8",cmpOp:">",tch:"النجمة Star",win:"ممتاز",outer:"2",inner:"6",mv2:"30",turn:"60",hi:"9",mid:"5",ok:"رائع",good:"أحسنتِ",bad:"استمري"},
- {game:"جمع الكرات",v:"الكرات",init:"0",rep:"4",mv:"25",chg:"3",cmpN:"10",cmpOp:">",tch:"الكرة Ball",win:"بطلة",outer:"2",inner:"3",mv2:"40",turn:"120",hi:"10",mid:"6",ok:"ممتازة",good:"جيد جدًا",bad:"حاولي"}
+ {v:"النقاط",c1:"5",rep:"10",mv:"10",chg:"1",n3:"8",cmp:"5",tch:"التفاحة Apple",te:"🍎",win:"فزتِ",o:"4",i:"4",mv2:"40",turn:"90",oturn:"90",s5:"7",hi:"8",mid:"4",ok:"ممتاز",good:"جيد",bad:"حاولي مرة أخرى"},
+ {v:"الرصيد",c1:"3",rep:"6",mv:"20",chg:"2",n3:"9",cmp:"6",tch:"النجمة Star",te:"⭐",win:"ممتاز",o:"3",i:"3",mv2:"50",turn:"120",oturn:"120",s5:"6",hi:"9",mid:"5",ok:"رائع",good:"أحسنتِ",bad:"استمري"},
+ {v:"الكرات",c1:"4",rep:"5",mv:"20",chg:"3",n3:"12",cmp:"10",tch:"الكرة Ball",te:"⚽",win:"بطلة",o:"6",i:"2",mv2:"40",turn:"60",oturn:"60",s5:"3",hi:"10",mid:"5",ok:"ممتازة",good:"جيد جدًا",bad:"حاولي"}
 ];
-function g9Main(st){return scScript(st,"القطة Cat");}
+const F=()=>({op:"flag",a:[]});
+function g9S(st,i){return scScript(st,"s"+i);}
+function g9say(l,w){return (l||[]).some(x=>(x.op==="say"||x.op==="sayfor")&&simHas(x.a[0],w));}
+const G9START=[
+ v=>[F()],
+ v=>[F(),{op:"setv",a:[G9V[v].v,"0"]}],
+ v=>[F(),{op:"setv",a:[G9V[v].v,G9V[v].n3]},{op:"move",a:["150"]}],
+ v=>[F()],
+ v=>[F(),{op:"setv",a:[G9V[v].v,G9V[v].s5]}],
+];
+const G9BLK=[["setv","chgv","say"],["repeat","move","chgv","turn"],["if","say","move"],["repeat","move","turn"],["ifelse","say","setv"]];
 const SIM={
  max:15,
- title:v=>"🛠️ مشروع عملي: لعبة «"+G9V[v].game+"» في سكراتش",
- intro:v=>'كل الخطوات على الكائن <b>القطة Cat</b> وفي مقطع واحد يبدأ بـ«عند نقر العلم الأخضر». اضغطي على لبنة من اللوحة لتُضاف، ولتضعي لبنات <b>داخل</b> «كرّر» أو «إذا» اضغطي على «＋ اضغطي هنا لإضافة لبنات داخل هذه اللبنة» أولًا.',
- init:v=>({sprites:["القطة Cat",G9V[v].tch],backdrops:[],sounds:[],scripts:{},vars:[],cur:"القطة Cat"}),
+ title:v=>"🛠️ مشروع عملي: خمسة تمارين قصيرة في سكراتش",
+ intro:v=>'في كل خطوة تمرين مستقل ومقطع جاهز جزئيًا. أكملي اللبنات المطلوبة، ثم اضغطي <b>🏁</b> في الشريط البنفسجي لتري النتيجة على المنصة. لوضع لبنة <b>داخل</b> «كرّر» أو «إذا» اضغطي «＋ اضغطي هنا لإضافة لبنات داخل هذه اللبنة» أولًا.',
+ init:v=>({sprites:["القطة Cat"],backdrops:[],sounds:[],scripts:{},vars:[],cur:"القطة Cat"}),
  steps:[
-  {ex:v=>'مثال (بأسماء وقيم مختلفة): أنشئي متغيّرًا «الوقت» ثم:<div class="pre">عند نقر العلم الأخضر 🏁<br>اجعل [الوقت] مساويًا (60)</div>',t:v=>{const d=G9V[v];return '<ol class="stl"><li>من فئة «المتغيّرات» أنشئي متغيّرًا اسمه <b>'+esc(d.v)+'</b>.</li><li>ابدئي المقطع بلبنة «عند نقر العلم الأخضر».</li><li>تحتها: «اجعل ['+esc(d.v)+'] مساويًا ('+d.init+')».</li></ol>';},
-   pts:(st,v)=>{const d=G9V[v],s=g9Main(st);return [[st.vars.some(x=>simNorm(x)===simNorm(d.v)),"var"],[s.length>0&&s[0].op==="flag","flag"],[s.some(b=>b.op==="setv"&&simNorm(b.a[0])===simNorm(d.v)&&String(b.a[1]).trim()===d.init),"set"]];}},
-  {ex:v=>'مثال:<div class="pre">كرّر (7) مرة<br>&nbsp;&nbsp;&nbsp;تحرّك (5) خطوة<br>&nbsp;&nbsp;&nbsp;غيّر [الوقت] بمقدار (-1)</div>(لبنات داخل «كرّر»: اضغطي «＋ اضغطي هنا لإضافة لبنات داخل هذه اللبنة» أولًا)',t:v=>{const d=G9V[v];return '<ol class="stl"><li>أضيفي «كرّر ('+d.rep+') مرة».</li><li>داخلها: «تحرّك ('+d.mv+') خطوة».</li><li>وداخلها أيضًا: «غيّر ['+esc(d.v)+'] بمقدار ('+d.chg+')».</li></ol>';},
-   pts:(st,v)=>{const d=G9V[v],r=scAll(g9Main(st)).find(b=>b.op==="repeat"&&String(b.a[0]).trim()===d.rep);const sub=r?r.sub||[]:[];
+  {ex:v=>'مثال:<div class="pre">أنشئ متغيّرًا «الوقت»<br>عند نقر العلم الأخضر 🏁<br>اجعل [الوقت] مساويًا (60)<br>غيّر [الوقت] بمقدار (-1)</div>النتيجة على المنصة: الوقت = 59',
+   t:v=>{const d=G9V[v];return '<b>المتغيّرات:</b><ol class="stl"><li>من فئة «المتغيّرات» أنشئي متغيّرًا اسمه <b>'+esc(d.v)+'</b>.</li><li>أضيفي «اجعل ['+esc(d.v)+'] مساويًا (0)».</li><li>ثم «غيّر ['+esc(d.v)+'] بمقدار ('+d.c1+')». شغّلي 🏁 وانظري: تصبح القيمة '+d.c1+'.</li></ol>';},
+   pts:(st,v)=>{const d=G9V[v],s=g9S(st,0),iS=s.findIndex(b=>b.op==="setv"&&simNorm(b.a[0])===simNorm(d.v)&&String(b.a[1]).trim()==="0"),iC=s.findIndex(b=>b.op==="chgv"&&simNorm(b.a[0])===simNorm(d.v)&&String(b.a[1]).trim()===d.c1);
+     return [[st.vars.some(x=>simNorm(x)===simNorm(d.v)),"var"],[iS>0,"set"],[iC>iS&&iS>0,"chg"]];}},
+  {ex:v=>'مثال:<div class="pre">كرّر (3) مرة<br>&nbsp;&nbsp;&nbsp;تحرّك (30) خطوة<br>&nbsp;&nbsp;&nbsp;غيّر [الوقت] بمقدار (2)</div>',
+   t:v=>{const d=G9V[v];return '<b>حلقة التكرار:</b> تحت المقطع الجاهز:<ol class="stl"><li>أضيفي «كرّر ('+d.rep+') مرة».</li><li>داخلها «تحرّك ('+d.mv+') خطوة».</li><li>وداخلها «غيّر ['+esc(d.v)+'] بمقدار ('+d.chg+')». شغّلي 🏁: تمشي القطة ويزيد '+esc(d.v)+' حتى '+(+d.rep*+d.chg)+'.</li></ol>';},
+   pts:(st,v)=>{const d=G9V[v],r=scAll(g9S(st,1)).find(b=>b.op==="repeat"&&String(b.a[0]).trim()===d.rep),sub=r?r.sub||[]:[];
      return [[!!r,"rep"],[sub.some(b=>b.op==="move"&&String(b.a[0]).trim()===d.mv),"mv"],[sub.some(b=>b.op==="chgv"&&simNorm(b.a[0])===simNorm(d.v)&&String(b.a[1]).trim()===d.chg),"chg"]];}},
-  {ex:v=>'مثال على شرط داخل شرط:<div class="pre">إذا (الوقت < 10) فإن<br>&nbsp;&nbsp;&nbsp;إذا (ملامس لـ الحافة؟) فإن<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;قل [انتبهي!]</div>',t:v=>{const d=G9V[v];return 'بعد حلقة التكرار أضيفي <b>جملة شرطية مركّبة (متداخلة)</b>:<ol class="stl"><li>شرط خارجي: «إذا ('+esc(d.v)+' '+d.cmpOp+' '+d.cmpN+') فإن».</li><li>داخلها شرط داخلي: «إذا (ملامس لـ '+esc(d.tch)+'؟) فإن».</li><li>داخل الشرط الداخلي: «قل ['+esc(d.win)+'!]».</li></ol>';},
-   pts:(st,v)=>{const d=G9V[v],ifs=scAll(g9Main(st)).filter(b=>b.op==="if"||b.op==="ifelse");
-     const outer=ifs.find(b=>scCmp(b.cond,d.v,d.cmpOp,d.cmpN));
-     const inner=outer?(outer.sub||[]).find(b=>(b.op==="if"||b.op==="ifelse")&&scTouch(b.cond,d.tch)):null;
-     return [[!!outer,"outer"],[!!inner,"inner"],[!!inner&&(inner.sub||[]).some(b=>(b.op==="say"||b.op==="sayfor")&&simHas(b.a[0],d.win)),"say"]];}},
-  {ex:v=>'مثال على حلقتين متداخلتين:<div class="pre">كرّر (5) مرة<br>&nbsp;&nbsp;&nbsp;كرّر (2) مرة<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;تحرّك (10) خطوة<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;استدر ↻ (45) درجة</div>',t:v=>{const d=G9V[v];return 'ارسمي نمطًا بحلقتين متداخلتين:<ol class="stl"><li>أضيفي «كرّر ('+d.outer+') مرة» (الحلقة الخارجية).</li><li>داخلها: «كرّر ('+d.inner+') مرة» (الحلقة الداخلية).</li><li>داخل الحلقة الداخلية: «تحرّك ('+d.mv2+') خطوة» ثم «استدر ↻ ('+d.turn+') درجة».</li></ol>';},
-   pts:(st,v)=>{const d=G9V[v],o=scAll(g9Main(st)).find(b=>b.op==="repeat"&&String(b.a[0]).trim()===d.outer&&(b.sub||[]).some(x=>x.op==="repeat"));
-     const inn=o?(o.sub||[]).find(x=>x.op==="repeat"&&String(x.a[0]).trim()===d.inner):null,s=inn?inn.sub||[]:[];
+  {ex:v=>'مثال على شرط داخل شرط:<div class="pre">إذا (الوقت < 10) فإن<br>&nbsp;&nbsp;&nbsp;إذا (ملامس لـ الحافة؟) فإن<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;قل [انتبهي!]</div>',
+   t:v=>{const d=G9V[v];return '<b>جملة شرطية مركّبة (شرط داخل شرط):</b> القطة تمشي إلى '+esc(d.tch)+'. تحت المقطع:<ol class="stl"><li>«إذا ('+esc(d.v)+' > '+d.cmp+') فإن» (الشرط الخارجي).</li><li>داخلها «إذا (ملامس لـ '+esc(d.tch)+'؟) فإن» (الشرط الداخلي).</li><li>داخل الشرط الداخلي «قل ['+esc(d.win)+'!]». شغّلي 🏁 لتري الفقاعة.</li></ol>';},
+   pts:(st,v)=>{const d=G9V[v],ifs=scAll(g9S(st,2)).filter(b=>b.op==="if"||b.op==="ifelse");
+     const o=ifs.find(b=>scCmp(b.cond,d.v,">",d.cmp));const inn=o?(o.sub||[]).find(b=>(b.op==="if"||b.op==="ifelse")&&scTouch(b.cond,d.tch)):null;
+     return [[!!o,"outer"],[!!inn,"inner"],[!!inn&&g9say(inn.sub,d.win),"say"]];}},
+  {ex:v=>'مثال:<div class="pre">كرّر (2) مرة<br>&nbsp;&nbsp;&nbsp;كرّر (5) مرة<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;تحرّك (20) خطوة<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;استدر ↻ (72) درجة<br>&nbsp;&nbsp;&nbsp;استدر ↻ (180) درجة</div>',
+   t:v=>{const d=G9V[v];return '<b>حلقتان متداخلتان ترسمان شكلًا:</b><ol class="stl"><li>«كرّر ('+d.o+') مرة» (الحلقة الخارجية).</li><li>داخلها «كرّر ('+d.i+') مرة» (الحلقة الداخلية).</li><li>داخل الداخلية: «تحرّك ('+d.mv2+') خطوة» ثم «استدر ↻ ('+d.turn+') درجة». (اختياري: بعد الحلقة الداخلية «استدر ↻ ('+d.oturn+')»). شغّلي 🏁 وشاهدي الرسم.</li></ol>';},
+   pts:(st,v)=>{const d=G9V[v],o=scAll(g9S(st,3)).find(b=>b.op==="repeat"&&String(b.a[0]).trim()===d.o&&(b.sub||[]).some(x=>x.op==="repeat"));
+     const inn=o?(o.sub||[]).find(x=>x.op==="repeat"&&String(x.a[0]).trim()===d.i):null,s=inn?inn.sub||[]:[];
      const iM=s.findIndex(b=>b.op==="move"&&String(b.a[0]).trim()===d.mv2),iT=s.findIndex(b=>b.op==="turn"&&String(b.a[0]).trim()===d.turn);
      return [[!!o,"outer"],[!!inn,"inner"],[iM>=0&&iT>iM,"body"]];}},
-  {ex:v=>'مثال:<div class="pre">إذا (الوقت > 30) فإن<br>&nbsp;&nbsp;&nbsp;قل [مبكر]<br>وإلا<br>&nbsp;&nbsp;&nbsp;إذا (الوقت > 10) فإن<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;قل [متوسط]<br>&nbsp;&nbsp;&nbsp;وإلا<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;قل [متأخر]</div>',t:v=>{const d=G9V[v];return 'في آخر المقطع أضيفي «إذا … فإن / وإلا» متداخلة لتقييم اللاعبة:<ol class="stl"><li>الشرط الخارجي: «إذا ('+esc(d.v)+' > '+d.hi+')» وفي «فإن»: «قل ['+esc(d.ok)+']».</li><li>في «وإلا» ضعي «إذا … فإن / وإلا» داخلية شرطها ('+esc(d.v)+' > '+d.mid+').</li><li>في «فإن» الداخلية: «قل ['+esc(d.good)+']»، وفي «وإلا» الداخلية: «قل ['+esc(d.bad)+']».</li></ol>';},
-   pts:(st,v)=>{const d=G9V[v],o=scAll(g9Main(st)).find(x=>x.op==="ifelse"&&scCmp(x.cond,d.v,">",d.hi));
-     const says=(l,w)=>(l||[]).some(x=>(x.op==="say"||x.op==="sayfor")&&simHas(x.a[0],w));
+  {ex:v=>'مثال:<div class="pre">إذا (الوقت > 30) فإن<br>&nbsp;&nbsp;&nbsp;قل [مبكر]<br>وإلا<br>&nbsp;&nbsp;&nbsp;إذا (الوقت > 10) فإن<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;قل [متوسط]<br>&nbsp;&nbsp;&nbsp;وإلا<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;قل [متأخر]</div>',
+   t:v=>{const d=G9V[v];return '<b>تقييم اللاعبة (إذا… وإلا متداخلة):</b> تحت المقطع:<ol class="stl"><li>«إذا ('+esc(d.v)+' > '+d.hi+') فإن» وفيها «قل ['+esc(d.ok)+']».</li><li>في «وإلا» ضعي «إذا ('+esc(d.v)+' > '+d.mid+') فإن / وإلا».</li><li>في «فإن» الداخلية «قل ['+esc(d.good)+']»، وفي «وإلا» الداخلية «قل ['+esc(d.bad)+']». شغّلي 🏁، ثم غيّري رقم «اجعل» لتري فرعًا آخر.</li></ol>';},
+   pts:(st,v)=>{const d=G9V[v],o=scAll(g9S(st,4)).find(x=>x.op==="ifelse"&&scCmp(x.cond,d.v,">",d.hi));
      const inn=o?(o.sub2||[]).find(x=>x.op==="ifelse"&&scCmp(x.cond,d.v,">",d.mid)):null;
-     return [[!!o&&says(o.sub,d.ok),"outer"],[!!inn,"inner"],[!!inn&&says(inn.sub,d.good)&&says(inn.sub2,d.bad),"says"]];}}
+     return [[!!o&&g9say(o.sub,d.ok),"outer"],[!!inn,"inner"],[!!inn&&g9say(inn.sub,d.good)&&g9say(inn.sub2,d.bad),"says"]];}}
  ],
- mount(box,state,v,persist){
-  box.innerHTML='<div class="scmount"></div>';
-  scMount(box.querySelector(".scmount"),state,persist,{lib:G9LIB,cats:["ev","mo","lo","co","se","op","va"],blocks:["flag","key","move","turn","goto","bounce","sayfor","say","nextc","wait","repeat","forever","if","ifelse","setv","chgv"]});
- }
+ mount(box,state,v,persist,curStep){
+  box.innerHTML='<div class="scmount"></div>';const m=box.querySelector(".scmount");
+  scMount(m,state,persist,{codeOnly:true,varBtn:true,cats:["ev","mo","lo","co","se","op","va"],blocks:[],extraVars:k=>k==="s0"?[]:[G9V[v].v],
+   key:()=>"s"+curStep(),starter:k=>G9START[+k.slice(1)](v),blocksFn:k=>G9BLK[+k.slice(1)],
+   actor:()=>["🐱","القطة"],touchExtra:[G9V[v].tch],targets:k=>k==="s2"?[{n:G9V[v].tch,e:G9V[v].te,x:175,y:0}]:[]});
+  SIM._m=m;
+ },
+ onStep(){if(SIM._m&&SIM._m._redraw)SIM._m._redraw();}
 };
 
 const BY_ID=Object.fromEntries(BANK.map(q=>[q.id,q]));
