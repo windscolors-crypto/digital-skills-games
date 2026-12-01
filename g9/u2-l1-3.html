@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سكراتش المتقدّم (١): المتغيّرات — التاسع</title>
+<style>
+:root{--c:#E56F19;--cd:#a84c0c;--cl:#fdeee2;--ink:#1d1d1f;--mut:#666;--ok:#1f7a3d;--bad:#b3261e;--line:#e3e3e3}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#f6f4f2;color:var(--ink);font-size:17px;line-height:1.6}
+header{background:var(--c);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;flex:1}
+#score{background:#fff;color:var(--c);border-radius:20px;padding:2px 12px;font-weight:700;font-size:15px}
+#bar{height:6px;background:#e9d3cf}#bar i{display:block;height:100%;background:var(--cd);width:0;transition:width .3s}
+main{max-width:860px;margin:0 auto;padding:14px 12px 110px}
+.scr{display:none;background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 4px #0001}
+.scr.cur{display:block;animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.tag.book{background:#fff3d6;color:#7a4b00}
+.pgref{display:inline-block;background:#fff3d6;color:#7a4b00;border-radius:8px;padding:0 8px;font-weight:700;font-size:14px}
+.tag{display:inline-block;background:var(--cl);color:var(--cd);border-radius:8px;padding:1px 10px;font-size:13px;font-weight:700}
+h2{margin:8px 0 6px;font-size:21px}
+p.lead{margin:4px 0 12px;color:#333}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px;display:flex;gap:10px;justify-content:center;z-index:6}
+nav button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 22px;cursor:pointer}
+#prev{background:#eee}#next{background:var(--c);color:#fff}
+#next:disabled{background:#d9b7b2;cursor:not-allowed}
+#next.pulse{animation:pl 1s infinite}@keyframes pl{50%{box-shadow:0 0 0 6px #c8322233}}
+label{display:block;margin:10px 0;font-weight:600}
+input,select{font:inherit;width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;margin-top:4px}
+.note{background:#f3f3f3;border-radius:10px;padding:10px 12px;font-size:15px;color:#333;margin:10px 0}
+.anat{background:#fff;border:1px solid #9aa;border-radius:8px;padding:16px 8px;direction:ltr;text-align:center;font:19px/2 Consolas,"Courier New",monospace;overflow-x:auto}
+.anat .el{display:inline-block;white-space:nowrap;padding:4px;border-radius:8px;cursor:pointer;border:2px dashed transparent}
+.anat .el.on{border-color:#f39c12;background:#fff7e0}
+.anat .el2{margin-top:8px}
+.seg{cursor:pointer;border-radius:6px;padding:2px 4px;color:#0000ff}
+.seg[data-k="content"]{color:#000;unicode-bidi:isolate;direction:rtl}.seg.in{color:#ff0000}
+.seg.on{background:#ffe08a;box-shadow:0 0 0 2px #f39c12}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font:inherit;font-size:15px;border:2px solid #f39c12;background:#fffbe9;border-radius:20px;padding:4px 12px;cursor:pointer}
+.chip.done{border-color:#2e7d32;background:#e7f5ec}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0;min-height:44px;direction:ltr}
+.tagchip{font:700 18px Consolas,monospace;border:2px solid #0000ff33;background:#f3f6ff;color:#0000c0;border-radius:10px;padding:6px 12px;cursor:pointer}
+.tagchip.sel{border-color:#f39c12;background:#fff0c2}.tagchip.ok{pointer-events:none;border-color:#2e7d32;background:#e7f5ec;color:#145a2c}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bin{border:2px dashed #bbb;border-radius:12px;padding:10px;min-height:120px;cursor:pointer;text-align:center;font-size:15px}
+.bin .got{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;direction:ltr}
+.boxbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.boxbtns button{font:inherit;font-weight:700;border:2px solid #ccc;background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer}
+.boxbtns button.on{border-color:var(--c);background:var(--cl);color:var(--cd)}
+.boxwrap{width:220px;margin:12px auto 4px;text-align:center;direction:ltr}
+.boxwrap.pop{animation:pop .45s}@keyframes pop{30%{transform:scale(1.08)}}
+.lid{background:#0000c0;color:#fff;font:700 20px Consolas,monospace;padding:6px;border-radius:10px}
+.boxbody{border:4px solid #0000c0;border-top:0;border-bottom:0;padding:16px 6px;background:#fffbe9;font-size:20px}
+.arrow{text-align:center;color:#555;margin:6px 0}
+.code.fill div{display:flex;gap:6px;align-items:center;padding:4px 10px}
+.blank{font:700 16px Consolas,monospace;min-width:70px;border:2px dashed #f39c12;background:#fffbe9;border-radius:8px;padding:2px 8px;cursor:pointer}
+.blank.cur{box-shadow:0 0 0 3px #f39c1255}.blank.ok{border:2px solid #2e7d32;background:#e7f5ec;color:#145a2c}
+#sendnow{font-size:14px;font-weight:700;background:#ffe08a;color:#5a3c00;border-radius:20px;padding:3px 10px;text-decoration:none;white-space:nowrap}
+#sendnow[hidden]{display:none}
+#tagsbtn{font:inherit;font-size:14px;font-weight:700;background:#fff;color:var(--c);border:0;border-radius:20px;padding:3px 10px;cursor:pointer}
+#ov{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow:auto}
+#ov[hidden]{display:none}
+.ovb{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:12px}
+.ovh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.ovh button{font:inherit;border:0;background:#eee;border-radius:10px;padding:6px 12px;cursor:pointer}
+.tl{display:grid;gap:6px}
+.trow{display:flex;gap:10px;align-items:center;text-align:right;font:inherit;font-size:15px;background:#fafafa;border:1px solid #ddd;border-radius:10px;padding:8px 10px;cursor:pointer}
+.trow code{direction:ltr;unicode-bidi:isolate;font:700 14px Consolas,monospace;color:#0000c0;min-width:110px;text-align:left}
+.trow.on{border-color:#f39c12;background:#fffbe9}
+.tdemo{margin-top:8px}.tdemo .mini{border:1px solid #ccc;border-radius:8px;padding:8px 12px;margin:6px 0;background:#fff}
+.tdemo .pre .k,.rcard .pre .k{color:#0000ff}.tdemo .pre .a,.rcard .pre .a{color:#ff0000}.tdemo .pre .v,.rcard .pre .v{color:#8000ff}
+.rl{display:grid;gap:8px}
+.rcard{border:2px solid #f39c12;background:#fffbe9;border-radius:12px;padding:10px 12px;cursor:pointer}
+.rcard.open{border-color:#2e7d32;background:#fff}
+.rcard .rx{display:none;margin-top:8px}.rcard.open .rx{display:block}
+.rcard .good,.rcard .badx{margin:4px 0;font-weight:700}.rcard .good{color:#1f7a3d}.rcard .badx{color:#b3261e}
+.rcard .pre{display:inline-block;padding:2px 10px;margin:0 6px;vertical-align:middle}
+.broken{display:inline-block;border:1px dashed #999;padding:20px 14px;color:#555;font-size:15px}
+.tbcode div{white-space:pre;padding:0 10px}
+.fbcard.shake{animation:popin .25s,shake .45s .1s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:31;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.3s ease-in forwards}
+@keyframes fall{to{top:105%;transform:rotate(720deg)}}
+.hint{display:inline-block;color:#d35400;font:800 14px "Segoe UI",Tahoma,Arial,sans-serif;animation:blink 1s infinite;white-space:nowrap;direction:rtl;margin-inline:8px;vertical-align:middle}
+.hint.cap{display:block;text-align:center;margin:6px 0}
+@keyframes blink{50%{opacity:.35}}
+.need{animation:needp 1s infinite!important}@keyframes needp{50%{box-shadow:0 0 0 5px #f39c1299;border-color:#f39c12}}
+.ring.need circle{animation:ringp 1s infinite}@keyframes ringp{50%{stroke:#f39c12;stroke-width:5}}
+.seg.need{background:#fff3d6}
+.harrow{display:none}.nd.tap .harrow{display:block;animation:blink 1s infinite}
+#fbpop{position:fixed;inset:0;background:#0006;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+#fbpop[hidden]{display:none}
+.fbcard{background:#fff;border-radius:18px;max-width:460px;width:100%;overflow:hidden;box-shadow:0 10px 40px #0005;animation:popin .25s}
+@keyframes popin{from{transform:scale(.85);opacity:0}}
+.fbtop{font-size:22px;font-weight:800;color:#fff;padding:12px 16px;text-align:center}
+.fbcard.g .fbtop{background:#1f7a3d}.fbcard.r .fbtop{background:#b3261e}
+.fbbody{padding:14px 16px;font-size:18px;line-height:1.8}
+.fbok{display:block;width:calc(100% - 32px);margin:0 16px 16px;font:inherit;font-weight:800;font-size:18px;border:0;border-radius:12px;padding:12px;color:#fff;cursor:pointer}
+.fbcard.g .fbok{background:#1f7a3d}.fbcard.r .fbok{background:#b3261e}
+header h1{font-size:14px!important}
+.stage{position:relative;height:150px;background:linear-gradient(#e3f2fd,#fff 70%,#c8e6c9);border:2px solid #90a4ae;border-radius:12px;overflow:hidden;margin:10px 0;direction:ltr}
+.stage .grid{position:absolute;inset:auto 0 18px 0;height:2px;background:repeating-linear-gradient(90deg,#90a4ae 0 2px,transparent 2px 14%)}
+.cat{position:absolute;bottom:22px;font-size:46px;transition:left .35s;left:8%;transform-origin:center}
+.star{position:absolute;bottom:30px;font-size:34px;animation:blink 1.4s infinite}
+.bubble{position:absolute;bottom:58px;left:30px;background:#fff;border:2px solid #555;border-radius:14px;padding:2px 10px;font:700 16px Tahoma,sans-serif;white-space:nowrap;direction:rtl}
+.mon{position:absolute;top:8px;left:8px;background:#ff8c1a;color:#fff;border-radius:8px;padding:2px 10px;font:700 14px Tahoma,sans-serif;direction:rtl}.mon b{background:#fff;color:#ff8c1a;border-radius:6px;padding:0 6px;margin-inline-start:4px}
+.mon.bump{animation:popin .3s}
+.flagbtn,.stopbtn{position:absolute;top:6px;font-size:26px;background:#fff;border:2px solid #bbb;border-radius:10px;cursor:pointer;padding:0 6px}.flagbtn{right:52px;border-color:#43a047}.stopbtn{right:8px}
+.sc-wrap{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+.pal,.scarea{background:#f7f7f7;border:1px solid #ddd;border-radius:10px;padding:6px;min-height:120px}
+.pt{font-size:13px;color:#555;margin-bottom:4px;font-weight:700}
+.blk{display:flex;align-items:center;gap:4px;width:100%;text-align:right;font:700 14px Tahoma,Arial,sans-serif;color:#fff;border:0;border-radius:6px;padding:7px 8px;margin:3px 0;cursor:pointer;position:relative}
+.blk.hat{border-radius:16px 16px 6px 6px}
+.blk.mo{background:#4c97ff}.blk.lo{background:#9966ff}.blk.ev{background:#ffbf00;color:#3a2a00}.blk.co{background:#ffab19;color:#3a2a00}.blk.va{background:#ff8c1a}
+.blk .bl{flex:1}.blk .del{background:#0003;color:#fff;border:0;border-radius:50%;width:22px;height:22px;cursor:pointer;font-size:12px}
+.num{background:#fff;color:#333;border-radius:10px;padding:0 6px;margin:0 2px}
+.numin{width:46px;padding:1px 4px;border:0;border-radius:10px;font:700 14px Tahoma;margin:0 2px;text-align:center}
+.inner{margin-inline-start:16px;border-inline-start:10px solid #ffab19;padding:2px 4px;min-height:24px}
+.inner.tgton{background:#fff3d6;outline:2px dashed #f39c12}
+.cend{height:10px;padding:0;margin-top:0;width:60%}
+.addin{display:block;width:100%;font:12px Tahoma;background:#fff;border:1px dashed #ffab19;border-radius:6px;padding:3px;cursor:pointer;margin:2px 0}
+.empty{color:#888;font-size:13px;padding:8px}.tgt{font-size:12px;color:#d35400;font-weight:700}
+.scg{display:grid;gap:6px}.scrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.opt2{font:inherit;font-size:15px;background:#fff;border:2px solid #ddd;border-radius:10px;padding:4px 10px;cursor:pointer}.opt2.on{border-color:var(--c);background:var(--cl)}
+.scstage{display:flex;align-items:center;justify-content:center;gap:10px}.scbg{position:absolute;inset:0;font-size:120px;display:flex;align-items:center;justify-content:center;opacity:.35}.scsp{font-size:56px;z-index:1}.scsnd{position:absolute;bottom:6px;right:10px;font:700 14px Tahoma;direction:rtl}
+@media(max-width:520px){.sc-wrap{grid-template-columns:1fr}}
+
+.lgrid{display:grid;gap:8px}
+.lcard{border:2px solid #f39c12;background:#fffbe9;border-radius:12px;padding:10px 12px;cursor:pointer}
+.lcard.open{border-color:#E56F19;background:#fff}
+.lh{display:flex;align-items:center;gap:10px}.li{font-size:26px}.lh b{flex:1}.lt{font-size:18px}
+.lb{display:none;margin-top:8px;line-height:1.8}.lcard.open .lb{display:block}
+.ex{background:#f3f8f7;border-radius:8px;padding:6px 10px;margin-top:6px;font-size:15px}
+.tagchip.ar{font:700 15px "Segoe UI",Tahoma,Arial,sans-serif;direction:rtl}
+.bins .got{direction:rtl}
+.netbox{background:#fff;border:1px solid #cfd8d6;border-radius:12px;margin:10px 0;padding:4px}
+.netsvg{width:100%;height:auto;display:block;touch-action:manipulation}
+.nd{cursor:pointer}.nd .ndc{fill:#f4f8f7;stroke:#d5e0dd;stroke-width:2}.nd .ndl{fill:#263238;font-weight:700}
+.led{fill:#66bb6a}.nd.dead .led{fill:#e53935}.nd.dead>g{opacity:.5}
+.lk.flow{stroke-dasharray:16 6;animation:flow .7s linear infinite}@keyframes flow{to{stroke-dashoffset:-22}}
+.nd.tap .ndc{stroke:#f39c12;stroke-width:3}.nd.seen .ndc{stroke:#2e7d32;stroke-width:3}
+.nd.on .ndc{fill:#fff0c2;stroke:#f39c12;stroke-width:4}
+.nd.sel .ndc{fill:#fff0c2;stroke:#f39c12;stroke-width:5}
+.nd.got .ndc{fill:#e7f5ec;stroke:#2e7d32;stroke-width:4}.nd.no .ndc{fill:#fdecea;stroke:#b3261e;stroke-width:3}
+.nd.ok2 .ndc{fill:#e7f5ec;stroke:#2e7d32;stroke-width:4}.nd.dead .ndc{fill:#fdecea;stroke:#b3261e;stroke-width:4}
+.lk{stroke:#78909c;stroke-width:4;stroke-linecap:round}.lk.wl{stroke-dasharray:6 6}.lk.on{stroke:#f39c12}
+.lk.usr{stroke:#455a64;stroke-width:6;cursor:pointer}.lk.usr.flow{stroke:#1e88e5}.lk.main{stroke:#263238;stroke-width:9;cursor:pointer}.lk.main.flow{stroke:#1e88e5}
+.lk.cut{stroke:#e53935!important;stroke-dasharray:3 9;animation:none}
+.pkt{fill:#f39c12;stroke:#fff;stroke-width:2}
+.ring circle{fill:#e3f3ef;stroke:#288C78;stroke-width:2;cursor:pointer}.ring.seen circle{fill:#d0ebe4}
+.ring.on circle{fill:#fff0c2;stroke:#f39c12;stroke-width:4}.ring text{fill:#1b6152;pointer-events:none}
+.road{height:40px;background:repeating-linear-gradient(90deg,#ccc 0 20px,#eee 20px 40px);border-radius:8px;position:relative;overflow:hidden;margin:10px 0}
+.car{position:absolute;top:4px;font-size:26px;animation:drive 2s linear infinite}@keyframes drive{from{right:-30px}to{right:100%}}
+.meter{height:14px;background:#eee;border-radius:8px;overflow:hidden}.meter i{display:block;height:100%;transition:width .3s}
+input[type=range]{padding:0;border:0}
+.blk.se{background:#5cb1d6}
+.tb{cursor:default;transition:box-shadow .2s,transform .2s}.tb.trun{box-shadow:0 0 0 4px #ffd54f,0 0 14px #ffb300;transform:scale(1.02)}
+.cnd{background:#fff;color:#333;border-radius:12px;padding:0 8px;margin:0 4px;}.cnd.bugc{outline:2px dashed #e53935}
+.res{font-size:13px;background:#0003;border-radius:8px;padding:0 6px}
+.tst .mon{left:auto;right:8px;top:auto;bottom:8px}.tst .bubble{left:40px}
+.trw{display:grid;grid-template-columns:1.2fr 1fr;gap:10px}.tst{height:120px}.tbtns{display:flex;gap:8px;margin:6px 0}.tbtns .opt2{font-size:20px;min-width:60px;direction:ltr}
+.opt2.needme{border-color:#f39c12}.pred .opt2,.fixq .opt2{margin:3px}.tlog .trow{font-size:15px}
+.loops{position:absolute;top:44px;left:8px;background:#ffab19;color:#3a2a00;border-radius:8px;padding:2px 10px;font:700 14px Tahoma,sans-serif;direction:rtl}.loops b{background:#fff;border-radius:6px;padding:0 6px}
+@media(max-width:620px){.trw{grid-template-columns:1fr}}
+
+/* ---- محرر بشكل Notepad++ ---- */
+.npp{border:1px solid #9aa;border-radius:6px;overflow:hidden;background:#fff;direction:ltr;text-align:left;font-family:Consolas,"Courier New",monospace;margin:10px 0}
+.npp .tb{background:#dfe6ee;font:12px "Segoe UI",Arial;padding:3px 8px;color:#222;display:flex;gap:6px;align-items:center}
+.npp .tb img,.npp .tb .ico{width:14px;height:14px;background:#7cb342;border-radius:3px;display:inline-block}
+.npp .menu{background:#f0f0f0;font:12px "Segoe UI",Arial;padding:2px 6px;display:flex;gap:10px;color:#222;border-bottom:1px solid #ccc;flex-wrap:wrap}
+.npp .menu span.run{background:#ffe9a8;border-radius:3px;padding:0 4px}
+.npp .tools{background:#f7f7f7;padding:3px 6px;display:flex;gap:4px;border-bottom:1px solid #ddd}
+.npp .tools i{width:16px;height:16px;border-radius:3px;background:linear-gradient(#cfd8dc,#90a4ae);display:inline-block}
+.npp .tabs{background:#e8e8e8;padding:3px 6px 0;font:12px "Segoe UI",Arial}
+.npp .tabs b{display:inline-block;background:#fff;border:1px solid #bbb;border-bottom:0;border-top:2px solid #f39c12;padding:2px 10px;font-weight:400}
+.npp .ed{display:flex;max-height:300px;min-height:150px}
+.npp .gut{background:#e4e4e4;color:#888;text-align:right;padding:6px 6px;font-size:14px;line-height:21px;white-space:pre;user-select:none;overflow:hidden;min-width:34px}
+.npp textarea{flex:1;border:0;outline:0;resize:none;font:14px/21px Consolas,"Courier New",monospace;padding:6px 8px;white-space:pre;overflow:auto;direction:ltr;text-align:left;color:#000080;min-height:150px;margin:0;border-radius:0;width:auto}
+.npp .st{background:#f0f0f0;border-top:1px solid #ccc;font:11px "Segoe UI",Arial;padding:2px 8px;color:#444;display:flex;justify-content:space-between}
+.keys{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;direction:ltr}
+.keys button{font:700 16px Consolas,monospace;min-width:42px;padding:6px 8px;border:1px solid #ccc;border-radius:8px;background:#fafafa;cursor:pointer}
+.runbtn{font:inherit;font-weight:700;background:#2e7d32;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.hintbtn{font:inherit;background:#fff;border:1px solid #bbb;border-radius:10px;padding:9px 14px;cursor:pointer;margin-inline-start:6px}
+/* ---- متصفح ---- */
+.br{border:1px solid #bbb;border-radius:8px;overflow:hidden;margin:10px 0;background:#fff}
+.br .bt{background:#dee1e6;padding:6px 8px 0;display:flex;direction:ltr}
+.br .bt span{background:#fff;border-radius:8px 8px 0 0;padding:4px 12px;font-size:13px;max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;direction:rtl;transition:box-shadow .2s}
+.br .ad{background:#fff;border-bottom:1px solid #ddd;padding:4px 10px;font:12px Arial;color:#555;direction:ltr;text-align:left}
+.br iframe{width:100%;height:230px;border:0;display:block}
+.br .pg{padding:10px 14px;min-height:120px;transition:box-shadow .2s}
+.hl{box-shadow:0 0 0 3px #f39c12,0 0 0 7px #f39c1240 !important;border-radius:6px;background:#fff7e0 !important}
+/* ---- أسطر الكود القابلة للضغط ---- */
+.code{background:#fff;border:1px solid #9aa;border-radius:6px;direction:ltr;text-align:left;font:15px/1.9 Consolas,"Courier New",monospace;padding:6px 0;overflow-x:auto}
+.code div{padding:0 10px;cursor:pointer;white-space:pre;border-inline-start:4px solid transparent}
+.code div.tap{border-left-color:#f39c12;background:#fffbe9}
+.code div.seen{border-left-color:#2e7d32}
+.code div.on{background:#fff0c2}
+.code .k{color:#0000ff}.code .a{color:#ff0000}.code .v{color:#8000ff}.code .x{color:#000}.code .cm{color:#008000}
+.exp{min-height:52px;background:var(--cl);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:16px}
+.exp:empty::before{content:"👆 اضغطا على كل شيء برتقالي لتريا شرحه هنا.";color:#8a4b44}
+/* ---- أسئلة ---- */
+.opt{display:block;width:100%;text-align:right;font:inherit;background:#fff;border:2px solid #ddd;border-radius:12px;padding:10px 14px;margin:8px 0;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:#e7f5ec}.opt.no{border-color:var(--bad);background:#fdecea;text-decoration:line-through}
+.opt code,.qtext code,.exp code,.note code,.lead code,.fb code{direction:ltr;unicode-bidi:isolate;background:#f1f1f1;border-radius:4px;padding:0 4px;font-family:Consolas,monospace}
+.fb{margin-top:8px;padding:10px 12px;border-radius:10px;font-size:15px}
+.fb.good{background:#e7f5ec;color:#145a2c}.fb.bad{background:#fdecea;color:#7d1a14}
+.checks{list-style:none;padding:0;margin:8px 0}.checks li{padding:3px 0}
+.pre{direction:ltr;text-align:left;background:#f7f7f7;border-radius:8px;padding:8px 10px;font:14px/1.7 Consolas,monospace;white-space:pre;overflow-x:auto}
+.big{font-size:44px;font-weight:800;color:var(--c);text-align:center}
+.send{display:block;text-align:center;background:var(--c);color:#fff;text-decoration:none;font-weight:800;border-radius:14px;padding:14px;margin:12px 0;font-size:19px}
+.steps{background:#f5f5f5;border-radius:10px;padding:8px 14px}
+.steps li{margin:4px 0}
+</style>
+</head>
+<body>
+<header><h1>المتغيّرات · التاسع</h1><button id="tagsbtn">📘 المصطلحات</button><a id="sendnow" target="_blank" rel="noopener" hidden>📤 أرسلا الآن</a><span id="score">0</span></header>
+<div id="ov" hidden><div class="ovb"><div class="ovh"><b>📘 أهم المصطلحات</b><button id="ovx">✕ إغلاق</button></div><div id="ovc"></div></div></div>
+<div id="bar"><i></i></div>
+<main id="main"></main>
+<nav><button id="prev">→ السابق</button><button id="next">التالي ←</button></nav>
+
+<script>
+"use strict";
+const KEY="jofeh:g9-u2-l1-3";
+const RESULT_FORM={url:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=QoWSx2QeIUimYh4GU_yQCXkPYNJN8CJDkPMMgh2Vy6tUQzFUN1k1OEI2S1Y5NlozQ05MMVVGT1JPMy4u",field:"r5fcb6c37d72c494ea4afd2dda3eabe41",game:"G9U2L13"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const C=s=>`<code>${esc(s)}</code>`;
+
+/* صورة الفواكه التي تمثّل الملف fruit.jpg داخل المحاكي */
+const FRUIT="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140" viewBox="0 0 220 140"><rect width="220" height="140" rx="12" fill="#eaf6e3"/><circle cx="70" cy="80" r="34" fill="#e53935"/><path d="M70 46c2-12 10-18 18-20" stroke="#5d4037" stroke-width="4" fill="none"/><ellipse cx="86" cy="40" rx="12" ry="6" fill="#43a047"/><circle cx="140" cy="88" r="28" fill="#fb8c00"/><circle cx="180" cy="62" r="16" fill="#8e24aa"/><circle cx="196" cy="78" r="16" fill="#8e24aa"/><circle cx="176" cy="92" r="16" fill="#8e24aa"/></svg>');
+
+/* أداة تلوين سطر كود بأسلوب Notepad++ */
+function paint(s){
+  let h=esc(s);
+  h=h.replace(/(&lt;!--.*?--&gt;)/g,'<span class="cm">$1</span>');
+  h=h.replace(/(&lt;\/?)([a-zA-Z!][a-zA-Z0-9]*)((?:(?!&gt;).)*?)(&gt;)/g,(m,a,t,rest,b)=>{
+    rest=rest.replace(/([a-z-]+)=(&quot;[^&]*?&quot;)/g,'<span class="a">$1</span>=<span class="v">$2</span>');
+    return `<span class="k">${a}${t}</span>${rest}<span class="k">${b}</span>`;});
+  return h;
+}
+
+/* ================== المحتوى ================== */
+function rLearn(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="lgrid"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[],g=b.querySelector(".lgrid");
+  s.cards.forEach((c,k)=>{const d=document.createElement("div");d.className="lcard"+(seen.includes(k)?" open":"");
+    d.innerHTML=`<div class="lh"><span class="li">${c.i}</span><b>${c.t}</b><span class="lt">${seen.includes(k)?"✔":""}</span></div><div class="lb">${c.e} <span class="pgref">📖 ص ${c.p}</span></div>`;
+    d.onclick=()=>{d.classList.add("open");d.querySelector(".lt").textContent="✔";if(!seen.includes(k)){seen.push(k);save();upd();}};g.append(d);});
+}
+function dLearn(s,i){return (st.seen[i]||[]).length>=s.cards.length;}
+
+/* ===== محتوى التاسع: الوحدة ٢ الدروس ١–٣ (المتغيّرات، الجمل الشرطية المركّبة، الحلقات المتداخلة) ===== */
+const LC=(pg,tag,title,lead,cards)=>({type:"learn",pg,tag,title,lead,cards:cards.map(([i,t,e,p])=>({i,t,e,p}))});
+const P1=[
+{type:"names"},
+LC("٦٩–٧١","المحطة ١ · تعلّما أولًا","كيف نبدأ مشروعًا برمجيًّا؟","سنتابع في اللعبتين مشروع <b>لعبة كرة قدم</b> في سكراتش يُسجَّل فيها هدف للاعب. اضغطا على كل بطاقة.",[
+ ["🧩","تجزئة المشكلة Decomposition","نقسّم المشكلة <b>الكبيرة</b> إلى أجزاء <b>صغيرة</b> يسهل فهمها وبرمجتها، ثم نجمع حلول الأجزاء لنصل إلى الحل الكامل. وهي جزء من <b>التفكير الحاسوبي</b>.<div class='ex'>💡 لعبة كرة القدم = اختيار الشخصيات والخلفية + كتابة الأوامر + حساب الأهداف.</div>","٦٩"],
+ ["⚽","١) الكائنات والخلفية","نختار <b>الكائنات</b> Sprites المناسبة: اللاعب والكرة والمرمى، ونختار <b>خلفية</b> Backdrop مناسبة مثل ملعب كرة القدم.","٧٠"],
+ ["🧱","٢) الأوامر البرمجية","نضيف اللبنات التي تتحكّم في الكائنات وتحرّكها، وتحدّد ما يحدث عند اصطدام بعضها ببعض.<div class='ex'>💡 عند اصطدام الكرة بشباك المرمى تُحسب <b>نقطة</b> للاعب.</div>","٧١"],
+ ["🔢","٣) حفظ الأهداف","لنزيد عدد الأهداف بمقدار 1 ونحفظ القيمة الجديدة نحتاج إلى <b>متغيّر</b>. وهذا موضوع درسنا.","٧٢"]]),
+LC("٧٢–٧٣","المحطة ١ · تعلّما أولًا","المتغيّر Variable","اضغطا على كل بطاقة واقرآها جيدًا: هذه مفاهيم الامتحان.",[
+ ["📦","تعريف المتغيّر","<b>مساحة تخزينية في ذاكرة البرنامج</b> نضع فيها قيمة، ونستعمل <b>اسم</b> المتغيّر للإشارة إلى هذه القيمة. والبيانات التي فيه <b>قد تتغيّر</b> أثناء تنفيذ المشروع.","٧٢"],
+ ["⭐","أهمية المتغيّرات","يمكن <b>إعادة استعمالها</b> أكثر من مرة، واستخدامها في <b>العمليات الحسابية والمنطقية</b> بسهولة.","٧٢"],
+ ["🧩","مكوّنات المتغيّر","لكل متغيّر <b>اسم</b> Name نستدعيه به، و<b>قيمة</b> Value مخزّنة فيه قابلة للتغيير، و<b>نوع بيانات</b> Data type.","٧٣"],
+ ["🏷️","شروط تسمية المتغيّر","• اسم <b>فريد</b> يُعرف به وحده.<br>• يدلّ على <b>الهدف</b> من المتغيّر وموضوع البرنامج.<br>• <b>قصير</b> كي يسهل تذكّره.<br>• نتجنّب الأسماء الافتراضية مثل (س) و(ص).<br>• يمكن أن يحتوي <b>أحرفًا وأرقامًا ورموزًا</b> مثل _ .<br>• كلمة أو جملة قصيرة، بالعربية أو الإنجليزية.<div class='ex'>✔ الساعة، عدد_الأهداف<br>✘ س، المتغيّر_الذي_يحفظ_عدد_المرات_التي_سجّل_فيها_اللاعب</div>","٧٢–٧٣"],
+ ["🔢","العدد الصحيح Integer","يخزّن أعدادًا صحيحة، موجبة أو سالبة.<div class='ex'>4 ، 321 ، 15-</div>","٧٣"],
+ ["🔤","النص String","يخزّن الحروف والكلمات.<div class='ex'>«مرحبًا» ، «علي» ، اسم الطالبة</div>","٧٣"],
+ ["✅","القيمة المنطقية Boolean","تأخذ قيمة واحدة من اثنتين فقط: <b>الصواب</b> أو <b>الخطأ</b>.<div class='ex'>💡 هل أنهت اللاعبة المرحلة؟ صواب / خطأ</div>","٧٣"]]),
+{type:"sort",ar:1,pg:"٧٣",tag:"المحطة ١ · لعبة",title:"ما نوع البيانات؟",lead:"اضغطا على كل قيمة ثم اختارا نوع بياناتها.",
+ items:[["321",0],["15-",0],["4",0],["مرحبًا",1],["علي",1],["اسم الطالبة",1],["الصواب",2],["الخطأ",2]],
+ bins:["عدد صحيح Integer","نص String","منطقية Boolean"]},
+{type:"mcq",pg:"٧٢",tag:"المحطة ١ · سؤال",q:"تريد لينا متغيّرًا يحفظ عدد الأهداف في لعبتها. ما <b>أفضل</b> اسم له؟",o:["عدد_الأهداف","س","المتغيّر_الذي_يحفظ_عدد_المرات_التي_سجّل_فيها_اللاعب","؟؟"],a:0,x:"الاسم يدلّ على الهدف ويكون قصيرًا، ونتجنّب (س) والأسماء الطويلة جدًّا."},
+{type:"mcq",pg:"٧٣",tag:"المحطة ١ · سؤال",q:"تريد جنى متغيّرًا يحفظ: هل أنهت اللاعبة المرحلة أم لا؟ ما نوع بياناته؟",o:["قيمة منطقية Boolean","عدد صحيح Integer","نص String","صورة"],a:0,x:"الجواب صواب أو خطأ، فهو قيمة منطقية."},
+{type:"mcq",pg:"٦٩",tag:"المحطة ١ · سؤال",q:"تقسيم المشكلة الكبيرة إلى أجزاء صغيرة يسهل فهمها وبرمجتها يسمّى:",o:["تجزئة المشكلة Decomposition","تتبّع الكود","التطوير التكراري","البرمجة الثنائية"],a:0,x:"التجزئة جزء من التفكير الحاسوبي: نحلّ كل جزء ثم نجمع الحلول."},
+LC("٧٤–٧٩","المحطة ٢ · تعلّما أولًا","إنشاء المتغيّر واستخدامه","اضغطا على كل بطاقة.",[
+ ["➕","خطوات إنشاء متغيّر","١) تبويب <b>المقاطع البرمجية</b>.<br>٢) فئة <b>المتغيّرات</b> (لونها <b>برتقالي</b>).<br>٣) زر <b>«إنشاء متغيّر»</b>.<br>٤) نكتب <b>اسم المتغيّر</b> في النافذة.<br>٥) نحدّد <b>نطاقه</b>: لجميع الكائنات أو لهذا الكائن فقط.","٧٤"],
+ ["🌍","المتغيّر العامّ Global","نختار <b>«لجميع الكائنات»</b>: يمكن لأيّ كائن في المشروع أن يغيّره أو يصل إليه.<div class='ex'>💡 مثل ملف على Google Drive: تصلين إليه من أي جهاز.</div>","٧٤–٧٥"],
+ ["🏠","المتغيّر المحلّي Local","نختار <b>«لهذا الكائن فقط»</b>: لا يغيّره ولا يصل إليه إلا <b>الكائن الذي أُنشئ عليه</b>.<div class='ex'>💡 مثل ملف محفوظ على قرص حاسوبك الشخصي فقط.</div>","٧٥"],
+ ["☑️","إظهار المتغيّر وإخفاؤه","عند تفعيل <b>المربع ☑</b> بجانب اسم المتغيّر يظهر اسمه وقيمته على المسرح، وعند إزالة العلامة يختفي.","٧٧"],
+ ["✏️","«اجعل … مساويًا»","تضع قيمة جديدة في المتغيّر.<div class='ex'>اجعل النتيجة مساويًا 0 ← النتيجة = 0<br>💡 نضعها بعد «عند نقر العلم» لتبدأ كل لعبة جديدة من الصفر.</div>","٧٥ و٧٧–٧٨"],
+ ["➕","«غيّر … بمقدار»","تزيد القيمة بعدد <b>موجب</b> أو تنقصها بعدد <b>سالب</b>.<div class='ex'>غيّر النتيجة بمقدار 1 ← النتيجة = النتيجة + 1<br>النقاط 4 ثم «غيّر بمقدار 3» ← 7</div>","٧٥ و٧٧"],
+ ["🧮","المتغيّرات في العمليات","• <b>الحسابية</b>: المساحة = الطول × العرض.<br>• <b>المنطقية</b>: &gt; و &lt; و =.<br>• <b>دمج النصوص</b> بلبنة «اربط»: الاسم الأول + اسم العائلة.","٧٨"],
+ ["🔄","دورة حياة تطوير البرمجيات SDLC","١ التخطيط ← ٢ التحليل ← ٣ التصميم ← ٤ التنفيذ ← ٥ الاختبار ← ٦ النشر.","٧٩"]]),
+{type:"sort",ar:1,pg:"٧٤–٧٥",tag:"المحطة ٢ · لعبة",title:"عامّ أم محلّي؟",lead:"اضغطا على كل وصف ثم اختارا نوع المتغيّر.",
+ items:[["أُنشئ باختيار «لجميع الكائنات»",0],["تغيّره الكرة واللاعب والمرمى",0],["أُنشئ باختيار «لهذا الكائن فقط»",1],["لا يغيّره إلا كائن اللاعب الذي أُنشئ عليه",1]],
+ bins:["عامّ 🌍","محلّي 🏠"]},
+{type:"scratch",pg:"٧٦–٧٧",tag:"المحطة ٢ · محاكي سكراتش",title:"نتيجة مباراة كرة القدم ⚽",vn:"النتيجة",
+ lead:"سجّل اللاعب <b>3 أهداف</b>. ركّبا برنامجًا يجعل المتغيّر <b>النتيجة</b> يبدأ من <b>0</b> عند نقر العلم، ثم يزيد بمقدار 1 مع كل هدف حتى يصبح <b>3</b>، ثم يقول اللاعب النتيجة. انظرا إلى شاشة المتغيّر على المسرح.",
+ palette:["flag","set","change","repeat","sayvar"],goal:{},
+ check:r=>[[r.hat,"البرنامج يبدأ بلبنة «عند نقر العلم» 🏁"],[r.setFirst===0,"استخدمتما «اجعل النتيجة مساويًا 0» قبل زيادتها"],[r.score===3,`النتيجة في النهاية 3 (الآن ${r.score})`],[r.saidScore,"اللاعب قال قيمة النتيجة"]]},
+{type:"mcq",pg:"٧٧",tag:"المحطة ٢ · سؤال",q:"النقاط <b>4</b>، ثم نُفِّذت لبنة «غيّر النقاط بمقدار <b>3</b>». كم تصبح النقاط؟",o:["7","3","4","12"],a:0,x:"«غيّر بمقدار» تضيف إلى القيمة الحالية: 4 + 3 = 7."},
+{type:"mcq",pg:"٧٧",tag:"المحطة ٢ · سؤال",q:"في لعبة رهف لا تعود النقاط إلى الصفر عند بدء لعبة جديدة. ما الحل؟",o:["إضافة «اجعل النقاط مساويًا 0» بعد «عند نقر العلم»","حذف المتغيّر","إضافة «غيّر النقاط بمقدار 1» في البداية","تغيير الخلفية"],a:0,x:"«اجعل» تضع قيمة البداية، فنضعها أول البرنامج."},
+{type:"mcq",pg:"٧٥",tag:"المحطة ٢ · سؤال",q:"أنشأت دانة متغيّرًا <b>«لهذا الكائن فقط»</b> على كائن اللاعب. من يستطيع تغييره؟",o:["كائن اللاعب وحده","كل الكائنات في المشروع","الخلفية فقط","لا أحد"],a:0,x:"هذا متغيّر محلّي: لا يغيّره إلا الكائن الذي أُنشئ عليه."},
+{type:"mcq",pg:"٧٧",tag:"المحطة ٢ · سؤال",q:"لإظهار المتغيّر وقيمته على المسرح نفعّل:",o:["المربع ☑ بجانب اسم المتغيّر","العلم الأخضر","لبنة الحركة","زر الحذف"],a:0,x:"العلامة بجانب اسم المتغيّر تُظهره، وإزالتها تخفيه."},
+{type:"mcq",pg:"٧٤",tag:"المحطة ٢ · سؤال",q:"ما لون لبنات فئة <b>المتغيّرات</b> في سكراتش؟",o:["برتقالي","أزرق","بنفسجي","أخضر"],a:0,x:"لبنات المتغيّرات برتقالية."},
+{type:"final"}];
+
+const NUMQ={k:"ask",t:"اسأل «أدخل عددًا» وانتظر"};
+const P2=[
+{type:"names"},
+LC("٨٥–٨٧","المحطة ٣ · تعلّما أولًا","الجمل الشرطية المركّبة","البرنامج يتّخذ <b>قرارًا</b> حسب الشرط. اضغطا على كل بطاقة.",[
+ ["❓","الجمل الشرطية","لبنات تمكّن البرنامج من تنفيذ مجموعة من الأوامر <b>إذا تحقّق</b> شرط معيّن، وتنفيذ مجموعة أخرى <b>إن لم يتحقّق</b>. وهي من أساسيات البرمجة لأنها تتحكّم في تدفّق العمليات.","٨٥"],
+ ["🟧","لبنات التحكّم","• <b>جمل شرطية</b>: «إذا … فإنّ» و«إذا … وإلّا».<br>• <b>حلقات تكرار</b>: «كرّر 10 مرة» و«كرّر باستمرار» و«كرّر حتى».","٨٥"],
+ ["🧱","الكتلة البرمجية","مجموعة من الأوامر والتعليمات تُنفَّذ بوصفها <b>وحدة واحدة</b>.","٨٦"],
+ ["🚀","التحكّم المتقدّم","أوامر تتيح منطقًا أكثر تعقيدًا، مثل <b>الجمل الشرطية المتداخلة</b> و<b>حلقات التكرار المتداخلة</b>.","٨٦"],
+ ["🪆","الجملة الشرطية المركّبة (المتداخلة)","<b>شرط داخل شرط آخر</b>. يُنفَّذ الشرط <b>الداخلي فقط إذا تحقّق الشرط الخارجي</b>.<div class='ex'>إذا (الإجابة أكبر من 0) ← قل موجب<br>وإلّا: إذا (الإجابة أصغر من 0) ← قل سالب<br>&nbsp;&nbsp;&nbsp;&nbsp;وإلّا ← قل صفر</div>","٨٧"]]),
+{type:"trace",pg:"٨٧–٨٨",tag:"المحطة ٣ · محاكي التتبّع",title:"تتبّعا البرنامج: موجب أم سالب أم صفر؟",
+ lead:"هذا برنامج فيه <b>شرط داخل شرط</b>. اختارا عددًا، ثم <b>توقّعا</b> ماذا سيقول القط، وشاهدا كيف يمرّ البرنامج على الشروط. جرّبا الأعداد الثلاثة.",
+ prog:[NUMQ,{k:"if",c:"الإجابة > 0",then:[{k:"say",t:"هذا عدد موجب!"}],else:[{k:"if",c:"الإجابة < 0",then:[{k:"say",t:"هذا عدد سالب!"}],else:[{k:"say",t:"هذا عدد يساوي صفرًا!"}]}]}],
+ tests:[5,-7,0],predict:1},
+LC("٨٩–٩١","المحطة ٤ · تعلّما أولًا","الأخطاء البرمجية وتطوير المشروع","اضغطا على كل بطاقة.",[
+ ["🔍","التتبّع واكتشاف الأخطاء","<b>تتبّع</b> المقطع البرمجي Tracing خطوة خطوة لاكتشاف الأخطاء Bugs <b>وتصحيحها</b> Debugging، وهو جزء من <b>التفكير الحاسوبي</b>، ويحسّن أداء البرنامج وكفاءته.","٨٩"],
+ ["🧪","سيناريوهات الفحص","نجرّب البرنامج بقيم تغطي <b>كل فروع الشروط</b> (موجب، سالب، صفر) لنتأكد أنه يعمل صحيحًا في جميع الحالات.","٨٩ و٩٣"],
+ ["⛔","الخطأ اللغوي Syntax Error","خطأ في <b>تركيب الجملة</b> البرمجية <b>يمنع تشغيل</b> البرنامج.<div class='ex'>💡 لبنة ناقصة جعلت البرنامج لا يعمل أصلًا.</div>","٨٩"],
+ ["🤔","الخطأ المنطقي Logical Error","البرنامج <b>يعمل</b> لكنه يعطي <b>نتائج غير صحيحة</b> بسبب خطأ في المنطق أو الحسابات.<div class='ex'>💡 البرنامج يقول «موجب» للعدد السالب.</div>","٨٩"],
+ ["🔁","التطوير التكراري Iterative Development","نعود إلى المشروع ونضيف <b>تحسينات ومزايا جديدة</b> بمرور الوقت، بعد جمع <b>ردود فعل المستخدمين</b>.<div class='ex'>💡 المرحلة الأولى صعبة؟ نعدّلها ونضيف مستوى جديدًا.</div>","٩٠"],
+ ["©️","الملكية الفكرية","نستخدم <b>موسيقى مرخّصة</b> أو ننشئ مقطوعتنا الخاصة، ونوثّق المصادر.","٩١"],
+ ["🔷","أشكال المخطّط الانسيابي Flowchart","⬭ <b>بيضوي</b>: البداية أو النهاية.<br>▭ <b>مستطيل</b>: عملية معالجة.<br>◆ <b>معيّن</b>: قرار أو شرط.<br>▱ <b>متوازي أضلاع</b>: إدخال أو إخراج.<br>➜ <b>سهم</b>: تدفّق العملية من خطوة إلى أخرى.<br>● <b>دائرة صغيرة</b>: نقطة اتصال أو مرجع.","٩١"]]),
+{type:"trace",pg:"٨٨–٨٩",tag:"المحطة ٤ · اكتشفا الخطأ",title:"برنامج وليد فيه خطأ 🐞",fix:1,
+ lead:"كتب وليد البرنامج نفسه، لكن فيه خطأ. <b>جرّبا الأعداد الثلاثة</b> وقارنا ما يقوله القط بالإجابة الصحيحة، ثم صحّحا الشرط الداخلي.",
+ prog:[NUMQ,{k:"if",c:"الإجابة > 0",then:[{k:"say",t:"هذا عدد موجب!"}],else:[{k:"if",c:"الإجابة = 0",id:"bug",then:[{k:"say",t:"هذا عدد سالب!"}],else:[{k:"say",t:"هذا عدد يساوي صفرًا!"}]}]}],
+ tests:[5,-7,0],fixOpts:["الإجابة < 0","الإجابة > 0","الإجابة = 0"],fixAns:0},
+{type:"sort",ar:1,pg:"٨٩",tag:"المحطة ٤ · لعبة",title:"لغوي أم منطقي؟",lead:"اضغطا على كل موقف ثم اختارا نوع الخطأ.",
+ items:[["لبنة ناقصة جعلت البرنامج لا يعمل أصلًا",0],["خطأ في تركيب الجملة يمنع التشغيل",0],["البرنامج يعمل لكنه يقول «موجب» للعدد السالب",1],["البرنامج يحسب المعدل بنتيجة غير صحيحة",1]],
+ bins:["خطأ لغوي Syntax","خطأ منطقي Logical"]},
+{type:"sort",ar:1,pg:"٩١",tag:"المحطة ٤ · لعبة",title:"أشكال المخطّط الانسيابي",lead:"اضغطا على كل شكل ثم اختارا معناه.",
+ items:[["⬭ بيضوي",0],["▭ مستطيل",1],["◆ معيّن",2],["▱ متوازي أضلاع",3],["➜ سهم",4]],
+ bins:["البداية أو النهاية","عملية معالجة","قرار أو شرط","إدخال أو إخراج","تدفّق العملية"]},
+{type:"mcq",pg:"٨٧",tag:"المحطة ٣ · سؤال",q:"في الجملة الشرطية المتداخلة يُنفَّذ الشرط الداخلي:",o:["فقط إذا تحقّق الشرط الخارجي","دائمًا قبل الشرط الخارجي","فقط إذا لم يتحقّق الشرط الخارجي في كل الحالات","مرة واحدة عند بدء البرنامج فقط"],a:0,x:"الشرط الداخلي يُفحص فقط عندما نصل إليه عبر الشرط الخارجي."},
+{type:"mcq",pg:"٨٩",tag:"المحطة ٤ · سؤال",q:"برنامج يحدّد الفئة العمرية فيه شرط خارجي وشرط داخلي. لاختبار كل الحالات ماذا تفعل لمى؟",o:["تجرّب أعمارًا تغطي كل فرع من الشروط (سيناريوهات فحص)","تجرّب عمرًا واحدًا فقط","لا تجرّب البرنامج","تحذف الشرط الداخلي"],a:0,x:"سيناريوهات الفحص تغطي كل فرع لنتأكد من صحة البرنامج."},
+{type:"mcq",pg:"٩٠",tag:"المحطة ٤ · سؤال",q:"لاحظ مستخدمو لعبة نور صعوبة المرحلة الأولى، فعدّلتها وأضافت مستوى جديدًا. ماذا طبّقت؟",o:["أسلوب التطوير التكراري","التجزئة فقط","الخطأ اللغوي","المتغيّر العامّ"],a:0,x:"التطوير التكراري: تحسين المشروع بمرور الوقت بناءً على ردود الفعل."},
+{type:"mcq",pg:"٩٠",tag:"المحطة ٤ · سؤال",q:"في لعبة كرة القدم: إذا سجّل اللاعب هدفًا وكان مجموع أهدافه <b>10 أو أكثر</b> تُشغَّل نغمة، وإلّا تُشغَّل نغمة أخرى. مجموع أهداف هالة <b>7</b> وسجّلت هدفًا. أيّ نغمة؟",o:["النغمة الأخرى لأن المجموع 8 أقل من 10","النغمة الأولى","لا تُشغَّل أي نغمة","النغمتان معًا"],a:0,x:"7 + 1 = 8، و8 أقل من 10، فيُنفَّذ فرع «وإلّا»."},
+{type:"mcq",pg:"٩١",tag:"المحطة ٤ · سؤال",q:"تريد هالة استخدام أغنية في لعبتها على سكراتش. ما التصرّف الذي يحترم الملكية الفكرية؟",o:["تختار موسيقى مرخّصة أو تنشئ مقطوعتها وتوثّق المصدر","تنسخ أي أغنية وتنسبها لنفسها","تحذف اسم المغنّي من الملف","تنشر الأغنية دون إذن"],a:0,x:"نحترم حقوق الآخرين ونوثّق المصادر."},
+LC("٩٦–٩٨","المحطة ٥ · تعلّما أولًا","حلقات التكرار المتداخلة","الحلقة Loop تكرّر جزءًا من الأوامر. اضغطا على كل بطاقة.",[
+ ["🔁","أنواع لبنات الحلقات","١) <b>كرّر 10 مرة</b>: عدد محدّد.<br>٢) <b>كرّر باستمرار</b>: بلا توقف.<br>٣) <b>كرّر حتى</b>: إلى أن يتحقّق شرط.<div class='ex'>💡 يستمر الكائن في الحركة حتى يلمس الحافة ← «كرّر حتى (ملامس للحافة؟)».</div>","٩٦"],
+ ["🪆","الحلقات المتداخلة Nested Loops","<b>حلقة تكرار داخل حلقة تكرار أخرى</b>. تفيد في <b>رسم الأشكال المركّبة</b> والتعامل مع <b>الجداول</b>.","٩٧"],
+ ["⚙️","كيف تعمل؟","تبدأ الحلقة <b>الخارجية</b> أولًا، ثم تعمل الحلقة <b>الداخلية عدد مراتها كاملًا</b>، ثم تعود الخارجية مرة أخرى… حتى تنتهي الخارجية.<div class='ex'>عدد مرات تنفيذ الأمر الداخلي = <b>مرات الخارجية × مرات الداخلية</b><br>كرّر 3 ← كرّر 2 ← قل مرحبًا = 3 × 2 = <b>6</b> مرات</div>","٩٧–٩٨"],
+ ["👩‍💻👩‍💻","البرمجة الثنائية Pair Programming","اشتغال <b>مبرمجَين اثنين معًا</b> على <b>المشروع نفسه</b> وباستعمال <b>الجهاز نفسه</b>، لتحسين جودة البرمجية وزيادة الإنتاجية. مثلما تلعبان هذه اللعبة الآن!","٩٨"]]),
+{type:"scratch",pg:"٩٧–٩٨",tag:"المحطة ٥ · محاكي سكراتش",title:"حلقة داخل حلقة 🪆",sayText:"مرحبًا",
+ lead:"اجعلا القط يقول «مرحبًا» <b>6 مرات</b> باستخدام <b>حلقتين متداخلتين</b>: حلقة خارجية «كرّر <b>3</b>» وبداخلها حلقة «كرّر <b>2</b>». بعد إضافة «كرّر» الأولى اضغطا «➕ اضغطا هنا» داخلها لتضعا الحلقة الثانية فيها. راقبا العدّادين على المسرح.",
+ palette:["flag","repeat","say","move"],goal:{},
+ check:r=>[[r.hat,"البرنامج يبدأ بلبنة «عند نقر العلم» 🏁"],[r.nested,"وضعتما حلقة «كرّر» داخل حلقة «كرّر» أخرى"],[r.outerN===3&&r.innerN===2,`الخارجية «كرّر 3» والداخلية «كرّر 2» (الآن ${r.outerN||"؟"} و${r.innerN||"؟"})`],[r.sayCount===6,`القط قال «مرحبًا» 6 مرات (الآن ${r.sayCount})`]]},
+{type:"mcq",pg:"٩٧",tag:"المحطة ٥ · سؤال",q:"حلقة خارجية «كرّر 4 مرة» بداخلها «كرّر 5 مرة» بداخلها «تحرّك 10 خطوة». كم مرة يُنفَّذ أمر الحركة؟",o:["20","9","10","4"],a:0,x:"4 × 5 = 20 مرة."},
+{type:"mcq",pg:"٩٨",tag:"المحطة ٥ · سؤال",q:"في الحلقات المتداخلة، في كل مرة تعمل فيها الحلقة الخارجية:",o:["تعمل الحلقة الداخلية عدد مراتها كاملًا","تتوقف الحلقة الداخلية","تعمل الحلقة الداخلية مرة واحدة فقط","يتوقف البرنامج"],a:0,x:"الداخلية تكمل كل تكراراتها في كل دورة من الخارجية."},
+{type:"mcq",pg:"٩٨",tag:"المحطة ٥ · سؤال",q:"تريد هيا أن يقول الكائن «مرحبًا» 3 مرات في كل جولة، ولعبتها 5 جولات. ما الحلقتان المناسبتان؟",o:["خارجية «كرّر 5» وداخلية «كرّر 3»","خارجية «كرّر 3» فقط","«كرّر باستمرار» فقط","«إذا» داخل «إذا»"],a:0,x:"الجولات هي الحلقة الخارجية، و«مرحبًا» في كل جولة هي الداخلية."},
+{type:"mcq",pg:"٩٦",tag:"المحطة ٥ · سؤال",q:"تريد رنا أن يستمر الكائن في الحركة <b>حتى يلمس الحافة</b>. أيّ لبنة تناسب؟",o:["كرّر حتى (ملامس للحافة؟)","كرّر 10 مرة","كرّر باستمرار","انتظر 1 ثانية"],a:0,x:"«كرّر حتى» تكرّر إلى أن يتحقّق الشرط."},
+{type:"mcq",pg:"٩٨",tag:"المحطة ٥ · سؤال",q:"اشتغال مبرمجتين معًا على المشروع نفسه وباستعمال الجهاز نفسه يسمّى:",o:["البرمجة الثنائية Pair Programming","الحلقات المتداخلة","التجزئة","الخطأ المنطقي"],a:0,x:"البرمجة الثنائية تحسّن جودة البرمجية وتزيد الإنتاجية."},
+{type:"final"}];
+
+const TERMS=[
+ ["تجزئة المشكلة","تقسيم المشكلة الكبيرة إلى أجزاء صغيرة","٦٩"],["المتغيّر","مساحة في ذاكرة البرنامج لها اسم تحفظ قيمة قد تتغيّر","٧٢"],
+ ["مكوّنات المتغيّر","الاسم، القيمة، نوع البيانات","٧٣"],["شروط الاسم","فريد، يدلّ على الهدف، قصير، لا (س) ولا (ص)، أحرف وأرقام و _","٧٢–٧٣"],
+ ["أنواع البيانات","عدد صحيح Integer، نص String، منطقية Boolean (صواب/خطأ)","٧٣"],
+ ["عامّ / محلّي","لجميع الكائنات / لهذا الكائن فقط","٧٤–٧٥"],["☑ بجانب المتغيّر","يُظهره على المسرح","٧٧"],
+ ["اجعل / غيّر بمقدار","تضع قيمة / تزيد أو تنقص","٧٥ و٧٧"],["SDLC","تخطيط، تحليل، تصميم، تنفيذ، اختبار، نشر","٧٩"],
+ ["الجملة الشرطية المركّبة","شرط داخل شرط، الداخلي يُنفَّذ إذا تحقّق الخارجي","٨٧"],["الكتلة البرمجية","أوامر تُنفَّذ وحدة واحدة","٨٦"],
+ ["خطأ لغوي / منطقي","يمنع التشغيل / يعمل بنتائج خاطئة","٨٩"],["التطوير التكراري","تحسين المشروع بمرور الوقت","٩٠"],
+ ["المخطّط الانسيابي","بيضوي: بداية/نهاية، مستطيل: معالجة، معيّن: قرار، متوازي أضلاع: إدخال/إخراج، سهم: تدفّق","٩١"],
+ ["أنواع الحلقات","كرّر عددًا، كرّر باستمرار، كرّر حتى","٩٦"],["الحلقات المتداخلة","حلقة داخل حلقة، المرات = الخارجية × الداخلية","٩٧–٩٨"],
+ ["البرمجة الثنائية","مبرمجان، مشروع واحد، جهاز واحد","٩٨"]];
+function tagCard(host){host.innerHTML=`<div class="tl"></div>`;const tl=host.querySelector(".tl");
+  TERMS.forEach(r=>{const b=document.createElement("div");b.className="trow";b.innerHTML=`<b style="min-width:120px">${r[0]}</b><span>${r[1]} <span class="pgref">📖 ص ${r[2]}</span></span>`;tl.append(b);});}
+const paintBlock=t=>esc(t);
+
+/* ---------- محاكي التتبّع (شرط داخل شرط) ---------- */
+const CW=c=>c.replace(" > "," أكبر من ").replace(" < "," أصغر من ").replace(" = "," تساوي ");
+const COND={"الإجابة > 0":n=>n>0,"الإجابة < 0":n=>n<0,"الإجابة = 0":n=>n===0};
+const RIGHT=n=>n>0?"هذا عدد موجب!":n<0?"هذا عدد سالب!":"هذا عدد يساوي صفرًا!";
+function rTrace(b,s,i){
+  const S=st.code[i]?JSON.parse(st.code[i]):{ok:[],miss:0,fixed:false,ran:[]};
+  const sv=()=>{st.code[i]=JSON.stringify(S);save();};
+  let ids=0;const prog=JSON.parse(JSON.stringify(s.prog));
+  const tag=a=>a.forEach(n=>{n.uid="n"+(ids++);if(n.then){tag(n.then);tag(n.else);}});tag(prog);
+  const bugNode=(()=>{let r=null;const f=a=>a.forEach(n=>{if(n.id==="bug")r=n;if(n.then){f(n.then);f(n.else);}});f(prog);return r;})();
+  if(bugNode&&S.fixed)bugNode.c=s.fixOpts[s.fixAns];
+  const html=a=>a.map(n=>n.k==="if"?`<div class="blk co tb" data-u="${n.uid}">إذا <span class="cnd${n.id==="bug"?" bugc":""}">${esc(CW(n.c))}</span> <span class="res"></span></div><div class="inner">${html(n.then)}</div><div class="blk co tb">وإلّا</div><div class="inner">${html(n.else)}</div><div class="blk co cend"></div>`
+    :n.k==="ask"?`<div class="blk se tb" data-u="${n.uid}">${n.t}</div>`:`<div class="blk lo tb" data-u="${n.uid}">قل <span class="num">${esc(n.t)}</span></div>`).join("");
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+   <div class="trw"><div class="scarea tprog"><div class="pt">البرنامج</div><div class="blk ev hat tb">عند نقر 🏁</div><div class="pc"></div></div>
+   <div><div class="stage tst"><div class="cat">🐱<div class="bubble" hidden></div></div><div class="mon">الإجابة <b>؟</b></div></div>
+   <div class="pt">اختارا عددًا للتجربة 👇</div><div class="tbtns">${s.tests.map(t=>`<button class="opt2 tn" data-n="${t}">${t}</button>`).join("")}</div>
+   <div class="pred" hidden><div class="pt">توقّعا: ماذا سيقول القط؟</div>${["هذا عدد موجب!","هذا عدد سالب!","هذا عدد يساوي صفرًا!"].map(o=>`<button class="opt2 pr">${o}</button>`).join("")}</div>
+   <div class="tlog"></div><div class="fixq" hidden></div></div></div><div class="fb"></div>`);
+  const pc=b.querySelector(".pc"),fb=b.querySelector(".fb"),bub=b.querySelector(".bubble"),mon=b.querySelector(".mon b"),pred=b.querySelector(".pred"),log=b.querySelector(".tlog"),fixq=b.querySelector(".fixq");
+  const draw=()=>{pc.innerHTML=html(prog.slice(0));};draw();
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));let busy=false,cur=null;
+  const path=n=>{const steps=[];const ex=a=>{for(const x of a){if(x.k==="if"){const r=COND[x.c](n);steps.push([x.uid,r]);ex(r?x.then:x.else);}else steps.push([x.uid,null,x.t]);}};ex(prog);return steps;};
+  const need=()=>{setTimeout(()=>typeof hintify==="function"&&hintify(),0);b.querySelectorAll(".needme").forEach(x=>x.classList.remove("needme"));if(st.done[i])return;
+    if(!pred.hidden)b.querySelectorAll(".pr").forEach(x=>x.classList.add("needme"));
+    else if(!fixq.hidden)fixq.querySelectorAll(".opt2").forEach(x=>x.classList.add("needme"));
+    else b.querySelectorAll(".tn").forEach(x=>{const n=+x.dataset.n;if(!(s.fix?S.ran:S.ok).includes(n))x.classList.add("needme");});};
+  const mark=()=>b.querySelectorAll(".tn").forEach(x=>x.classList.toggle("on",(s.fix?S.ran:S.ok).includes(+x.dataset.n)));
+  async function run(n,guess){busy=true;b.querySelectorAll(".tb").forEach(x=>{x.classList.remove("trun");const r=x.querySelector(".res");if(r)r.textContent="";});
+    bub.hidden=true;mon.textContent=n;const steps=path(n);let said="";
+    for(const [u,r,t] of steps){const el=pc.querySelector(`[data-u="${u}"]`);el.classList.add("trun");
+      if(r!==null&&r!==undefined){el.querySelector(".res").textContent=r?"✔ صح":"✘ خطأ";tone([r?660:330],.08);}
+      if(t){said=t;bub.textContent=t;bub.hidden=false;}await sleep(650);}
+    busy=false;return said;}
+  b.querySelectorAll(".tn").forEach(x=>x.onclick=async()=>{if(busy)return;cur=+x.dataset.n;
+    if(s.predict){pred.hidden=false;fb.className="fb";fb.innerHTML="";need();return;}
+    const said=await run(cur);const right=said===RIGHT(cur);if(!S.ran.includes(cur))S.ran.push(cur);
+    log.insertAdjacentHTML("beforeend",`<div class="trow">${right?"✅":"❌"} العدد <b>${cur}</b>: قال «${said}»${right?"":` والصحيح «${RIGHT(cur)}»`}</div>`);
+    if(S.fixed){if(S.ran.length>=3)finish();}
+    else if(S.ran.length>=2&&fixq.hidden&&!st.done[i])showFix();
+    mark();sv();need();});
+  b.querySelectorAll(".pr").forEach(x=>x.onclick=async()=>{if(busy||cur===null)return;pred.hidden=true;const guess=x.textContent;const said=await run(cur);
+    if(guess===said){if(!S.ok.includes(cur))S.ok.push(cur);fb.className="fb good";fb.innerHTML=`صحيح! العدد <b>${cur}</b>: ${expl(cur)} <span class="pgref">📖 ص ${s.pg}</span>`;}
+    else{S.miss++;fb.className="fb bad";fb.innerHTML=`توقّعتما «${guess}» لكن القط قال «${said}». ${expl(cur)} جرّبا العدد نفسه مرة أخرى.`;}
+    if(S.ok.length>=s.tests.length&&!st.done[i]){st.done[i]=1;st.pts[i]=S.miss?1:2;fb.className="fb good";fb.innerHTML+=` <br>🎉 أنجزتما <b>سيناريوهات الفحص الثلاثة</b>: جرّبتما كل فرع من فروع الشرط.`;upd();}
+    mark();sv();need();});
+  const expl=n=>n>0?"الشرط الخارجي (الإجابة أكبر من 0) <b>صح</b>، فقال «موجب» ولم يصل إلى الشرط الداخلي أبدًا.":n<0?"الشرط الخارجي <b>خطأ</b> فانتقل إلى «وإلّا»، والشرط الداخلي (الإجابة أصغر من 0) <b>صح</b>، فقال «سالب».":"الشرط الخارجي <b>خطأ</b>، والشرط الداخلي <b>خطأ</b> أيضًا، فنُفِّذ «وإلّا» الداخلية وقال «صفر».";
+  function showFix(){fixq.hidden=false;fixq.innerHTML=`<div class="pt">🐞 البرنامج يعمل لكن نتائجه خاطئة. بأيّ شرط نستبدل الشرط الداخلي «${esc(CW(bugNode.c))}»؟</div>`+s.fixOpts.map((o,k)=>`<button class="opt2" data-k="${k}">${esc(CW(o))}</button>`).join("");
+    fixq.querySelectorAll(".opt2").forEach(x=>x.onclick=()=>{const k=+x.dataset.k;if(k===s.fixAns){S.fixed=true;bugNode.c=s.fixOpts[k];draw();fixq.hidden=true;S.ran=[];log.innerHTML="";
+        fb.className="fb good";fb.innerHTML=`أحسنتما! هذا <b>خطأ منطقي</b>: البرنامج كان يعمل لكن نتائجه غير صحيحة. الآن <b>أعيدا تجربة الأعداد الثلاثة</b> لتتأكدا من التصحيح. <span class="pgref">📖 ص ${s.pg}</span>`;}
+      else{S.miss++;fb.className="fb bad";fb.innerHTML=`ليس هذا. نريد أن يقول «سالب» عندما يكون العدد <b>أصغر من صفر</b>.`;}mark();sv();need();});}
+  function finish(){if(!st.done[i]){st.done[i]=1;st.pts[i]=S.miss?1:2;upd();}fb.className="fb good";fb.innerHTML=`🎉 البرنامج صحيح الآن في <b>جميع سيناريوهات الفحص</b>. هكذا نكتشف الخطأ ونصحّحه (Debugging). <span class="pgref">📖 ص ${s.pg}</span>`;}
+  mark();
+  if(st.done[i]){fb.className="fb good";fb.textContent="✔ أنجزتما هذا التتبّع. جرّبا الأعداد مرة أخرى إن أحببتما.";}
+  else if(s.fix&&!S.fixed&&S.ran.length>=2)showFix();
+  need();
+}
+function dTrace(s,i){return !!st.done[i];}
+
+/* ---------- محاكي سكراتش ---------- */
+const BL={
+ flag:{c:"ev",t:"عند نقر 🏁",hat:1},
+ move:{c:"mo",t:"تحرّك {n} خطوات",n:10},
+ say:{c:"lo",t:"قل {s}"},
+ sayvar:{c:"lo",t:"قل ({v})"},
+ repeat:{c:"co",t:"كرّر {n} مرة",n:2,cblock:1},
+ set:{c:"va",t:"اجعل {v} مساويًا {n}",n:0},
+ change:{c:"va",t:"غيّر {v} بمقدار {n}",n:1}};
+function rScratch(b,s,i){
+  const VN=s.vn||"النقاط",CH=s.vn?"⚽":"🐱";
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+   <div class="stage"><div class="grid"></div><div class="cat">${CH}<div class="bubble" hidden></div></div><div class="mon" ${s.palette.includes("set")?"":"hidden"}>${VN} <b>0</b></div><div class="loops" hidden></div>
+   <button class="flagbtn" title="تشغيل">🏁</button><button class="stopbtn" title="إيقاف">⏹</button></div>
+   <div class="sc-wrap"><div class="pal"><div class="pt">لوحة اللبنات 👇 اضغطا لإضافة</div></div><div class="scarea"><div class="pt">منطقة البرمجة</div><div class="prog"></div><div class="tgt"></div></div></div>
+   <div class="boxbtns"><button class="clr">🗑️ امسحا البرنامج</button></div><div class="fb"></div>`);
+  const S=st.code[i]?JSON.parse(st.code[i]):{prog:[],miss:0};let target=null;const fb=b.querySelector(".fb");
+  const sv=()=>{st.code[i]=JSON.stringify(S);save();};
+  const pal=b.querySelector(".pal");
+  s.palette.forEach(k=>{const d=BL[k];const x=document.createElement("button");x.className="blk "+d.c+(d.hat?" hat":"")+(d.cblock?" cb":"");x.innerHTML=lbl(k,d.n,true);
+    x.onclick=()=>{const node={k};if(d.n!=null)node.n=d.n;if(d.cblock)node.body=[];if(d.hat&&S.prog.some(z=>z.k==="flag")){fb.className="fb bad";fb.innerHTML="لبنة الحدث 🏁 تكون مرة واحدة في أعلى البرنامج.";return;}
+      if(d.hat)S.prog.unshift(node);else (target?target.body:S.prog).push(node);sv();draw();};pal.append(x);});
+  function lbl(k,n,inPal){const d=BL[k];return d.t.replace("{v}",VN).replace("{n}",inPal?`<span class="num">${n}</span>`:`<input type="number" class="numin" value="${n}">`).replace("{s}",`<span class="num">${s.sayText||"مرحبًا"}</span>`);}
+  const progEl=b.querySelector(".prog");
+  function draw(){progEl.innerHTML="";const mk=(arr,host)=>{arr.forEach((node,idx)=>{const d=BL[node.k];const el=document.createElement("div");el.className="blk "+d.c+(d.hat?" hat":"")+(d.cblock?" cb":"");
+      el.innerHTML=`<span class="bl">${lbl(node.k,node.n,false)}</span><button class="del" title="حذف">✕</button>`;
+      const inp=el.querySelector(".numin");if(inp)inp.onchange=()=>{node.n=+inp.value||0;sv();};
+      el.querySelector(".del").onclick=e=>{e.stopPropagation();arr.splice(idx,1);if(target===node)target=null;sv();draw();};
+      host.append(el);
+      if(d.cblock){const inner=document.createElement("div");inner.className="inner"+(target===node?" tgton":"");mk(node.body,inner);
+        const add=document.createElement("button");add.className="addin";add.textContent=target===node?"✔ اللبنات الجديدة تدخل هنا (اضغطا للخروج)":"➕ اضغطا هنا لتضعا لبنات داخل «كرّر»";
+        add.onclick=()=>{target=target===node?null:node;draw();};inner.append(add);host.append(inner);const end=document.createElement("div");end.className="blk co cend";host.append(end);}});};
+    mk(S.prog,progEl);if(!S.prog.length)progEl.innerHTML='<div class="empty">البرنامج فارغ: اضغطا على اللبنات من اللوحة.</div>';
+    b.querySelector(".tgt").textContent=target?"📥 اللبنات الجديدة ستدخل داخل «كرّر»":"";}
+  const cat=b.querySelector(".cat"),bub=b.querySelector(".bubble"),mon=b.querySelector(".mon b"),lp=b.querySelector(".loops");let run=0;
+  const place=x=>{cat.style.left=(8+Math.max(0,Math.min(x,60))*1.2)+"%";};
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  b.querySelector(".flagbtn").onclick=async()=>{const my=++run;const R={x:0,hat:S.prog[0]&&S.prog[0].k==="flag",said:[],score:0,setFirst:null,saidScore:false,usedRepeat:false,sayCount:0,blocks:0,steps:0,nested:false,outerN:null,innerN:null};
+    place(0);bub.hidden=true;mon.textContent="0";lp.hidden=true;
+    const cnt=a=>a.reduce((t,n)=>t+1+(n.body?cnt(n.body):0),0);R.blocks=cnt(S.prog);
+    if(!R.hat){fb.className="fb bad";fb.innerHTML="البرنامج لا يعمل! يجب أن يبدأ بلبنة الحدث <b>«عند نقر 🏁»</b> في الأعلى.";S.miss++;sv();return;}
+    const stack=[];const showL=()=>{lp.hidden=!stack.length;lp.innerHTML=stack.map((c,k)=>`🔁 ${stack.length>1?(k===0?"الخارجية":"الداخلية"):"الحلقة"} <b>${c[0]}/${c[1]}</b>`).join(" · ");};
+    const exec=async arr=>{for(const n of arr){if(run!==my||R.steps>300)return;R.steps++;
+      if(n.k==="move"){R.x+=n.n/5;place(R.x);await sleep(300);}
+      else if(n.k==="say"){const t=s.sayText||"مرحبًا";R.said.push(t);R.sayCount++;bub.textContent=t;bub.hidden=false;tone([660],.08);await sleep(500);bub.hidden=true;await sleep(110);}
+      else if(n.k==="sayvar"){R.said.push(String(R.score));R.saidScore=true;bub.textContent=R.score;bub.hidden=false;await sleep(700);bub.hidden=true;}
+      else if(n.k==="set"){if(R.setFirst===null)R.setFirst=n.n;R.score=n.n;mon.textContent=R.score;await sleep(200);}
+      else if(n.k==="change"){if(R.setFirst===null)R.setFirst="no";R.score+=n.n;mon.textContent=R.score;mon.parentElement.classList.remove("bump");void mon.offsetWidth;mon.parentElement.classList.add("bump");tone([523,784],.1);await sleep(320);}
+      else if(n.k==="repeat"){R.usedRepeat=true;if(stack.length){R.nested=true;R.innerN=n.n;}else R.outerN=n.n;const c=[0,Math.min(n.n,30)];stack.push(c);
+        for(let k=0;k<c[1];k++){c[0]=k+1;showL();await exec(n.body);if(run!==my)return;}stack.pop();showL();}
+    }};
+    await exec(S.prog.slice(1));if(run!==my)return;R.saidLast=R.said[R.said.length-1];
+    const res=s.check(R),ok=res.every(r=>r[0]);
+    fb.className="fb "+(ok?"good":"bad");fb.innerHTML=`<ul class="checks">${res.map(r=>`<li>${r[0]?"✅":"⬜"} ${r[1]}</li>`).join("")}</ul>${ok?"أحسنتما! البرنامج صحيح 🎉":"عدّلا البرنامج ثم اضغطا العلم 🏁 مرة أخرى."} <span class="pgref">📖 ص ${s.pg}</span>`;
+    if(ok&&!st.done[i]){st.done[i]=1;st.pts[i]=S.miss?1:2;upd();}else if(!ok){S.miss++;}sv();};
+  b.querySelector(".stopbtn").onclick=()=>{run++;bub.hidden=true;};
+  b.querySelector(".clr").onclick=()=>{S.prog=[];target=null;sv();draw();place(0);};
+  draw();place(0);if(st.done[i]){fb.className="fb good";fb.textContent="✔ أنجزتما هذا البرنامج. جرّبا تعديله إن أحببتما.";}
+}
+
+const EXTRA_R={learn:rLearn,scratch:rScratch,trace:rTrace};
+const EXTRA_D={learn:dLearn,trace:dTrace};
+
+const PART=1;
+const SCREENS=PART===1?P1:P2;
+
+/* ================== الحالة ================== */
+let st={v:6,i:0,pts:{},done:{},hint:{},code:{},seen:{},n1:"",n2:"",cls:"",start:Date.now(),end:null,counted:0};
+let OLD=false;try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){OLD=!s.v;st=Object.assign(st,s);if(OLD)st.v=0;}}catch(e){}
+{const V=6,sv=OLD?1:(st.v||1);if(sv<V){const old=[];SCREENS.forEach((x,k)=>{if((x.nu||1)<=sv)old.push(k);});const m=k=>{k=+k;return old[k]!==undefined?old[k]:k;};
+ const sh=o=>{const n={};for(const k in (o||{}))n[m(k)]=o[k];return n;};["pts","done","hint","code","seen"].forEach(k=>st[k]=sh(st[k]));st.i=m(st.i||0);}
+ st.v=V;}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const TOTAL=SCREENS.reduce((t,s)=>t+(s.type==="sim"||s.type==="sort"||s.type==="netsim"||s.type==="scratch"||s.type==="scene"||s.type==="trace"?2:s.type==="mcq"?1:0),0);
+const score=()=>Object.values(st.pts).reduce((a,b)=>a+b,0);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+const main=$("#main");
+function isDone(i){const s=SCREENS[i];
+  if(EXTRA_D[s.type])return EXTRA_D[s.type](s,i);
+  if(s.type==="names")return !!(st.n1.trim()&&st.cls);
+  if(s.type==="concept")return s.lines.filter(l=>l.e).every((l,k)=>(st.seen[i]||[]).includes(s.lines.indexOf(l)));
+  if(s.type==="tags")return true;
+  if(s.type==="hsize")return (st.seen[i]||[]).length>=6;
+  if(s.type==="altdemo")return (st.seen[i]||[]).length>=1;
+  if(s.type==="tbuild")return !!st.done[i];
+  if(s.type==="rules")return (st.seen[i]||[]).length>=s.rules.length;
+  if(s.type==="box")return (st.seen[i]||[]).length>=3;
+  if(s.type==="anatomy")return (st.seen[i]||[]).length>=s.parts.length;
+  if(s.type==="final")return true; return !!st.done[i];}
+
+function render(){
+  main.innerHTML="";const i=st.i,s=SCREENS[i];
+  const box=document.createElement("section");box.className="scr cur";main.append(box);
+  if(s.tag)box.insertAdjacentHTML("beforeend",`<span class="tag">${s.tag}</span>`);
+  if(s.pg)box.insertAdjacentHTML("beforeend",` <span class="tag book">📖 كتاب الطالب ص ${s.pg}</span>`);
+  Object.assign({names:rNames,concept:rConcept,sim:rSim,mcq:rMcq,final:rFinal,anatomy:rAnat,sort:rSort,box:rBox,fill:rFill,rules:rRules,tags:rTags,hsize:rH,altdemo:rAlt,tbuild:rTB},EXTRA_R)[s.type](box,s,i);
+  upd();window.scrollTo(0,0);setTimeout(hintify,30);
+}
+function upd(){
+  try{updSend();}catch(e){}
+  $("#score").textContent=score()+" / "+TOTAL;
+  $("#bar i").style.width=(100*st.i/(SCREENS.length-1))+"%";
+  $("#prev").style.visibility=st.i>0?"visible":"hidden";
+  const last=st.i===SCREENS.length-1;$("#next").style.display=last?"none":"";
+  $("#next").disabled=!isDone(st.i);$("#next").classList.toggle("pulse",isDone(st.i)&&SCREENS[st.i].type!=="names");
+}
+$("#prev").onclick=()=>{if(st.i>0){st.i--;save();render();}};
+$("#next").onclick=()=>{if(isDone(st.i)&&st.i<SCREENS.length-1){st.i++;if(st.i===SCREENS.length-1&&!st.end)st.end=Date.now();save();render();}};
+
+function rNames(b){
+  b.innerHTML=`<h2>أهلًا بكما 👋</h2>
+  <p class="lead">اللعبة <b>الأولى</b> من لعبتين على الوحدة الثانية: <b>المتغيّرات البرمجية في سكراتش</b>، وفيها محاكي سكراتش تبرمجان فيه نتيجة مباراة.</p>
+  <div class="note">⭐ <b>علامة هذه اللعبة جزء من علامة الامتحان الأدائي.</b> أرسلا النتيجة في آخر اللعبة، أو من زر «📤 أرسلا الآن» في الأعلى.</div>
+  <label>الاسم الأول<input id="n1" autocomplete="off"></label>
+  <label>الاسم الثاني (إن كنتما زوجًا على جهاز واحد)<input id="n2" autocomplete="off"></label>
+  <label>الشعبة<select id="cls"><option value="">— اختارا الشعبة —</option><option>التاسع أ</option><option>التاسع ب</option><option>التاسع ج</option></select></label>`;
+  ["n1","n2","cls"].forEach(id=>{const e=b.querySelector("#"+id);e.value=st[id]||"";const f=()=>{st[id]=e.value;save();upd();};e.oninput=f;e.onchange=f;});
+}
+
+function browser(tab,inner){return `<div class="br"><div class="bt"><span data-r="t">${esc(tab)}</span></div><div class="ad">file:///C:/website/index.html</div>${inner}</div>`;}
+
+function rConcept(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>`);
+  const code=document.createElement("div");code.className="code";b.append(code);
+  const exp=document.createElement("div");exp.className="exp";b.append(exp);
+  b.insertAdjacentHTML("beforeend",browser(s.tab,`<div class="pg" data-r="all">${s.page}</div>`));
+  const seen=st.seen[i]=st.seen[i]||[];
+  s.lines.forEach((l,k)=>{const d=document.createElement("div");d.innerHTML=paint(l.c);
+    if(l.e)d.classList.add(seen.includes(k)?"seen":"tap");
+    d.onclick=()=>{code.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));d.classList.add("on");
+      b.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl"));
+      if(l.r){const t=b.querySelector(`[data-r="${l.r}"]`);if(t){t.classList.add("hl");}}
+      if(l.e){exp.innerHTML=l.e+(l.p?` <span class="pgref">📖 ص ${l.p}</span>`:"");if(!seen.includes(k)){seen.push(k);d.classList.replace("tap","seen");save();upd();}}
+      else exp.innerHTML="";};
+    code.append(d);});
+}
+
+function rSim(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.task}</p>
+  ${s.line?`<div class="note">✏️ اكتبا في <b>السطر رقم ${s.line}</b> داخل المحرّر (الأرقام على يسار الكود).</div>`:""}
+  ${s.ex?`<div class="note">👀 <b>مثال يشبه المطلوب</b> (غيّرا الكلام بما يناسب السؤال):<div class="pre">${esc(s.ex)}</div></div>`:""}
+  <div class="npp"><div class="tb"><span class="ico"></span>${st.done[i]?"":"*"}C:\\website\\index.html - Notepad++</div>
+  <div class="menu"><span>File</span><span>Edit</span><span>Search</span><span>View</span><span>Encoding</span><span>Language</span><span class="run">Run</span><span>?</span></div>
+  <div class="tools"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="tabs"><b>index.html ✕</b></div>
+  <div class="ed"><div class="gut"></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+  <div class="st"><span>Hyper Text Markup Language file</span><span class="pos">Ln : 1</span></div></div>
+  <div class="keys">${["<",">","/","=",'"',"!"].map(k=>`<button data-k="${esc(k)}">${esc(k)}</button>`).join("")}<button data-k="\n">⏎</button></div>
+  <button class="runbtn">▶ تشغيل (Run › Launch in Chrome)</button><button class="hintbtn">💡 تلميح</button>
+  <div class="fbx"></div>
+  ${browser("",`<iframe sandbox="" title="معاينة"></iframe>`)}`);
+  const ta=b.querySelector("textarea"),gut=b.querySelector(".gut"),fbx=b.querySelector(".fbx"),fr=b.querySelector("iframe"),tab=b.querySelector('.bt [data-r="t"]');
+  ta.value=st.code[i]??s.start;
+  const lines=()=>{const n=ta.value.split("\n").length;gut.textContent=Array.from({length:n},(_,k)=>k+1).join("\n");gut.scrollTop=ta.scrollTop;
+    b.querySelector(".pos").textContent="Ln : "+(ta.value.slice(0,ta.selectionStart).split("\n").length)+"    length : "+ta.value.length;};
+  ta.addEventListener("input",()=>{st.code[i]=ta.value;save();lines();});ta.addEventListener("scroll",lines);ta.addEventListener("click",lines);ta.addEventListener("keyup",lines);
+  ta.addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();ins("  ");}});
+  function ins(t){const a=ta.selectionStart,z=ta.selectionEnd;ta.setRangeText(t,a,z,"end");ta.focus();st.code[i]=ta.value;save();lines();}
+  b.querySelectorAll(".keys button").forEach(k=>{k.onmousedown=e=>e.preventDefault();k.onclick=()=>ins(k.dataset.k);});
+  lines();
+  function run(grade){
+    const src=ta.value, d=new DOMParser().parseFromString(src,"text/html");
+    tab.textContent=d.title||"(بدون عنوان)";
+    fr.srcdoc=src.replace(/(["'])fruit\.jpg\1/gi,'"'+FRUIT+'"').replace(/<body/i,'<body style="font-family:Tahoma,Arial;font-size:16px"');
+    if(!grade)return;
+    const res=s.check(d,src), ok=res.every(r=>r[0]);
+    fbx.innerHTML=`<div class="fb ${ok?"good":"bad"}"><ul class="checks">${res.map(r=>`<li>${r[0]?"✅":"⬜"} ${r[1]}</li>`).join("")}</ul>${ok?"أحسنتما! الكود صحيح 🎉":"عدّلا الكود ثم اضغطا «تشغيل» مرة أخرى."+(s.pg?` <span class="pgref">📖 ارجعا إلى كتاب الطالب ص ${s.pg}</span>`:"")}</div>`;
+    if(ok&&!st.done[i]){st.done[i]=1;st.pts[i]=st.hint[i]?1:2;save();upd();b.querySelector(".tb").lastChild.textContent="C:\\website\\index.html - Notepad++";}
+  }
+  b.querySelector(".runbtn").onclick=()=>run(true);
+  b.querySelector(".hintbtn").onclick=()=>{if(!st.done[i]){st.hint[i]=1;save();}
+    fbx.innerHTML=`<div class="fb" style="background:#fff7e0">💡 اكتبا في المكان المناسب داخل الكود (التلميح يجعل علامة التمرين ١ بدل ٢):<div class="pre">${esc(s.hint)}</div></div>`;};
+  run(false);
+  if(st.done[i])fbx.innerHTML='<div class="fb good">✅ أنجزتما هذا التمرين.</div>';
+}
+
+function rMcq(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2 class="qtext" style="font-size:19px">${s.q}</h2>`);
+  const order=shuffle(s.o.map((_,k)=>k));const fb=document.createElement("div");
+  order.forEach(k=>{const o=document.createElement("button");o.className="opt";o.innerHTML=s.o[k];
+    if(st.done[i]&&k===s.a)o.classList.add("ok");
+    o.onclick=()=>{if(st.done[i])return;
+      if(k===s.a){o.classList.add("ok");if(st.pts[i]===undefined)st.pts[i]=1;st.done[i]=1;fb.className="fb good";fb.innerHTML="✔ "+s.x;}
+      else{o.classList.add("no");st.pts[i]=0;fb.className="fb bad";fb.innerHTML="ليس هذا. "+s.x+" جرّبا مرة أخرى."+(s.pg?` <span class="pgref">📖 ابحثا في كتاب الطالب ص ${s.pg}</span>`:"");}
+      save();upd();};
+    b.append(o);});
+  if(st.done[i]){fb.className="fb good";fb.innerHTML="✔ "+s.x;}
+  b.append(fb);
+}
+
+function rH(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="boxbtns hb"></div>
+  <div class="code"><div class="hcode"></div></div>${browser("العناوين",`<div class="pg hprev" style="min-height:90px"></div>`)}<div class="exp"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[];
+  const show=n=>{b.querySelector(".hcode").innerHTML=paint(`<h${n}>نصائح صحية</h${n}>`);
+    b.querySelector(".hprev").innerHTML=`<h${n} style="margin:4px 0">نصائح صحية</h${n}>`;
+    b.querySelectorAll(".hb button").forEach(x=>x.classList.toggle("on",+x.dataset.n===n));
+    b.querySelector(".exp").innerHTML=`${C("<h"+n+">")} ${n===1?"<b>أكبر</b> عنوان: للعنوان الرئيس في الصفحة.":n===6?"<b>أصغر</b> عنوان.":"عنوان فرعي، أصغر من "+C("<h"+(n-1)+">")+"."} <span class="pgref">📖 ص ${s.pg}</span>`;
+    if(!seen.includes(n)){seen.push(n);save();upd();}};
+  for(let n=1;n<=6;n++){const x=document.createElement("button");x.dataset.n=n;x.textContent="h"+n;x.onclick=()=>show(n);b.querySelector(".hb").append(x);}
+  show(seen.length?seen[seen.length-1]:1);
+}
+function rAlt(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+  <div class="code"><div>${paint('<img src="fruit.jpg" alt="فواكه">')}</div></div>
+  <div class="boxbtns"><button class="tg">🗑️ احذفا ملف الصورة</button></div>
+  ${browser("غذاء صحي",`<div class="pg altpg" style="min-height:150px"></div>`)}<div class="exp"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[];let gone=false;const pgd=b.querySelector(".altpg"),btn=b.querySelector(".tg"),exp=b.querySelector(".exp");
+  const draw=()=>{pgd.innerHTML=gone?`<span class="broken">🖼️ فواكه</span>`:`<img src="${FRUIT}" width="200" alt="فواكه">`;
+    btn.textContent=gone?"↩️ أعيدا ملف الصورة":"🗑️ احذفا ملف الصورة";
+    exp.innerHTML=gone?`الملف fruit.jpg غير موجود، فظهر <b>نص alt</b> مكان الصورة. لهذا نكتب في ${C("alt")} وصفًا واضحًا للصورة. <span class="pgref">📖 ص ${s.pg}</span>`:`المتصفح وجد الملف المكتوب في ${C("src")} فعرض الصورة.`;};
+  btn.onclick=()=>{gone=!gone;draw();if(gone&&!seen.length){seen.push(1);save();upd();}};draw();
+}
+function rTB(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+  <div class="boxbtns"><button class="ar">➕ أضيفا صفًّا &lt;tr&gt;</button><button class="ac">➕ أضيفا خلية &lt;td&gt; للصف الأخير</button><button class="rs">↺ من جديد</button></div>
+  <div class="code tbcode"></div>${browser("جدول",`<div class="pg tbprev" style="min-height:90px"></div>`)}<div class="fb"></div>`);
+  let rows=st.code[i]?JSON.parse(st.code[i]):[];const col=["#e3f2fd","#fce4ec","#e8f5e9","#fff3e0","#ede7f6"],fb=b.querySelector(".fb");
+  const W=["الأحد","مشي","الاثنين","سباحة","الثلاثاء","جري","الأربعاء","رياضة"];let w=0;
+  const draw=()=>{st.code[i]=JSON.stringify(rows);save();
+    let c=`<div>${paint('<table border="1">')}</div>`;rows.forEach((r,k)=>{const bg=`style="background:${col[k%5]}"`;c+=`<div ${bg}>  ${paint("<tr>")}</div>`+r.map(t=>`<div ${bg}>    ${paint("<td>"+t+"</td>")}</div>`).join("")+`<div ${bg}>  ${paint("</tr>")}</div>`;});
+    c+=`<div>${paint("</table>")}</div>`;b.querySelector(".tbcode").innerHTML=c;
+    b.querySelector(".tbprev").innerHTML=rows.length?`<table border="1" style="border-collapse:collapse;text-align:center">${rows.map((r,k)=>`<tr style="background:${col[k%5]}">${r.map(t=>`<td style="padding:4px 12px">${t}</td>`).join("")}</tr>`).join("")}</table>`:`<span style="color:#888">الجدول فارغ: أضيفا صفًّا أولًا.</span>`;
+    const ok=rows.length>=2&&rows.every(r=>r.length>=2);
+    if(ok&&!st.done[i]){st.done[i]=1;save();upd();}
+    fb.className="fb "+(ok||st.done[i]?"good":"");fb.innerHTML=ok?`✔ أحسنتما! ${C("<tr>")} صف، و ${C("<td>")} خلية داخل الصف. كل صف يبدأ بـ ${C("<tr>")} وينتهي بـ ${C("</tr>")}. <span class="pgref">📖 ص ${s.pg}</span>`:`صفوف: ${rows.length} · المطلوب صفّان، وفي كل صف خليتان.`;};
+  b.querySelector(".ar").onclick=()=>{rows.push([]);draw();};
+  b.querySelector(".ac").onclick=()=>{if(!rows.length){fb.className="fb bad";fb.innerHTML=`الخلية تُكتب <b>داخل صف</b>. أضيفا صفًّا ${C("<tr>")} أولًا.`;return;}rows[rows.length-1].push(W[(w++)%W.length]);draw();};
+  b.querySelector(".rs").onclick=()=>{rows=[];draw();};draw();
+}
+
+function rRules(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="rl"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[],rl=b.querySelector(".rl");
+  s.rules.forEach((r,k)=>{const c=document.createElement("div");c.className="rcard"+(seen.includes(k)?" open":"");
+    c.innerHTML=`<div class="rt"><b>${k+1}.</b> ${r.t}</div><div class="rx"><div class="good">✔ <span class="pre">${paint(r.ok)}</span></div><div class="badx">✘ <span class="pre">${paint(r.no)}</span></div><span class="pgref">📖 ص ${r.p}</span></div>`;
+    c.onclick=()=>{c.classList.add("open");if(!seen.includes(k)){seen.push(k);save();upd();}};rl.append(c);});
+}
+function rTags(b,s){b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="tc"></div>`);tagCard(b.querySelector(".tc"));}
+
+function rBox(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+  <div class="boxbtns"><button data-t="p">فقرة p</button><button data-t="h1">عنوان كبير h1</button><button data-t="h3">عنوان أصغر h3</button></div>
+  <div class="boxwrap"><div class="lid top"></div><div class="boxbody"><span class="inside">أهلًا بكم</span></div><div class="lid bot"></div></div>
+  <div class="arrow">⬇️ المتصفح يعرض <b>الكلام فقط</b> ويختفي الغطاءان</div>
+  ${browser("صفحتي",`<div class="pg" style="min-height:70px"><div class="shown">أهلًا بكم</div></div>`)}
+  <div class="exp"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[],exp=b.querySelector(".exp");
+  const info={p:"<b>p</b> = فقرة: الكلام يظهر بحجم عادي.",h1:"<b>h1</b> = أكبر عنوان.",h3:"<b>h3</b> = عنوان أصغر من h1."};
+  const show=t=>{b.querySelector(".top").textContent=`<${t}>`;b.querySelector(".bot").textContent=`</${t}>`;
+    const sh=b.querySelector(".shown");sh.style.fontSize={p:"16px",h1:"32px",h3:"20px"}[t];sh.style.fontWeight=t==="p"?"400":"700";
+    b.querySelectorAll(".boxbtns button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
+    b.querySelector(".boxwrap").classList.remove("pop");void b.querySelector(".boxwrap").offsetWidth;b.querySelector(".boxwrap").classList.add("pop");
+    exp.innerHTML=`${info[t]}<br>غطاء البداية ${C("<"+t+">")} وغطاء النهاية ${C("</"+t+">")}، وفيه شرطة ${C("/")}. <span class="pgref">📖 ص ${s.pg}</span>`;
+    if(!seen.includes(t)){seen.push(t);save();upd();}};
+  b.querySelectorAll(".boxbtns button").forEach(x=>x.onclick=()=>show(x.dataset.t));
+  show(seen[seen.length-1]||"p");
+}
+function rFill(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="code fill"></div>
+  <div class="pool"></div><div class="fb"></div>`);
+  const code=b.querySelector(".fill"),pool=b.querySelector(".pool"),fb=b.querySelector(".fb");let cur=null;const blanks=[];
+  s.lines.forEach((L,li)=>{const row=document.createElement("div");row.style.cursor="default";
+    const ans=L[3];const parts=L[0]===null?[null,L[1],L[2]]:[L[0],L[1],null];
+    parts.forEach(x=>{if(x===null){const bl=document.createElement("button");bl.className="blank";bl.textContent=st.done[i]?ans:"____";bl.dataset.a=ans;
+        bl.onclick=()=>{code.querySelectorAll(".blank").forEach(z=>z.classList.remove("cur"));bl.classList.add("cur");cur=bl;};blanks.push(bl);row.append(bl);}
+      else{const sp=document.createElement("span");sp.innerHTML=paint(x);row.append(sp);}});
+    code.append(row);});
+  if(st.done[i]){blanks.forEach(x=>x.classList.add("ok"));fb.className="fb good";fb.textContent="✔ أكملتما كل الأغطية.";return;}
+  cur=blanks[0];cur.classList.add("cur");
+  s.opts.forEach(o=>{const c=document.createElement("button");c.className="tagchip";c.textContent=o;
+    c.onclick=()=>{if(!cur)return;if(o===cur.dataset.a){cur.textContent=o;cur.classList.remove("cur");cur.classList.add("ok");cur.disabled=true;fb.className="fb good";fb.textContent="✔ صحيح";
+        cur=blanks.find(x=>!x.disabled)||null;if(cur)cur.classList.add("cur");else{st.done[i]=1;save();upd();fb.textContent="✔ أحسنتما! كل علبة لها غطاء بداية وغطاء نهاية بنفس الاسم.";}}
+      else{fb.className="fb bad";fb.innerHTML=`ليس هذا. انظرا إلى اسم الوسم في أول السطر، وهل نحتاج غطاء البداية أم النهاية (فيه ${C("/")})؟ <span class="pgref">📖 ص ${s.pg}</span>`;}};
+    pool.append(c);});
+}
+
+function rAnat(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+  <div class="anat"><div class="el" data-k="elem"><span class="seg" data-k="open">&lt;p <span class="seg in" data-k="attr">dir="rtl"</span>&gt;</span><span class="seg" data-k="content">مرحبًا</span><span class="seg" data-k="close">&lt;/p&gt;</span></div>
+  <div class="el2"><span class="seg" data-k="empty">&lt;br&gt;</span></div></div>
+  <div class="chips"></div><div class="exp"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[],exp=b.querySelector(".exp"),chips=b.querySelector(".chips");
+  const pick=k=>{const j=s.parts.findIndex(x=>x.k===k),pt=s.parts[j];
+    b.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));
+    b.querySelectorAll(`[data-k="${k}"]`).forEach(x=>x.classList.add("on"));
+    exp.innerHTML=pt.e+` <span class="pgref">📖 ص ${pt.p}</span>`;
+    if(!seen.includes(j)){seen.push(j);save();upd();}
+    chips.querySelectorAll("button").forEach((c,n)=>c.classList.toggle("done",seen.includes(n)));};
+  s.parts.forEach((pt,j)=>{const c=document.createElement("button");c.className="chip"+(seen.includes(j)?" done":"");
+    c.innerHTML=["وسم البداية","السمة","المحتوى","وسم النهاية","العنصر","الوسم الفارغ"][j];c.onclick=()=>pick(pt.k);chips.append(c);});
+  b.querySelectorAll(".seg").forEach(x=>x.onclick=e=>{e.stopPropagation();pick(x.dataset.k);});
+  b.querySelector(".el").onclick=()=>pick("elem");
+}
+function rSort(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="pool"></div>
+  <div class="bins">${s.bins.map((t,n)=>`<div class="bin" data-n="${n}"><b>${t}</b><div class="got"></div></div>`).join("")}</div><div class="fb"></div>`);
+  const pool=b.querySelector(".pool"),fb=b.querySelector(".fb");let sel=null,miss=0,left=s.items.length;
+  const items=shuffle(s.items.map(x=>x.slice()));
+  if(st.done[i]){s.items.forEach(([t,n])=>{const c=document.createElement("span");c.className="tagchip ok"+(s.ar?" ar":"");c.textContent=t;b.querySelector(`.bin[data-n="${n}"] .got`).append(c);});fb.className="fb good";fb.textContent="✔ صنّفتما كل الوسوم.";return;}
+  items.forEach(([t,n])=>{const c=document.createElement("button");c.className="tagchip"+(s.ar?" ar":"");c.textContent=t;
+    c.onclick=()=>{pool.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));c.classList.add("sel");sel={c,n};};pool.append(c);});
+  b.querySelectorAll(".bin").forEach(bin=>bin.onclick=()=>{if(!sel)return;
+    if(+bin.dataset.n===sel.n){sel.c.classList.remove("sel");sel.c.classList.add("ok");sel.c.disabled=true;bin.querySelector(".got").append(sel.c);sel=null;left--;fb.className="fb good";fb.textContent="✔ صحيح";
+      if(!left){st.done[i]=1;st.pts[i]=miss?1:2;save();upd();fb.textContent="✔ أحسنتما! صنّفتما كل الوسوم.";}}
+    else{miss++;fb.className="fb bad";fb.innerHTML=`ليس هذا الصندوق. هل لهذا الوسم وسم نهاية؟ <span class="pgref">📖 ص ${s.pg}</span>`;}});
+}
+
+function partialHref(){const clean=x=>String(x||"").replace(/[|\n\r]/g," ").trim();
+  const names=clean([st.n1,st.n2].map(clean).filter(Boolean).join(" و ")),cls=clean(st.cls);if(!names||!cls)return null;
+  const r=bestRec(),sc=Math.max(score(),r.best),secs=Math.round((Date.now()-st.start)/1000),tries=Math.max(r.tries,1),max=TOTAL,lvn=PART,gnum=parseInt(RESULT_FORM.game.replace(/\D/g,""),10);
+  const chk=(sc*7919+secs*104+tries*31+max*17+lvn*101+gnum*1009+52813)%99991;
+  return RESULT_FORM.url+"&"+RESULT_FORM.field+"="+encodeURIComponent([RESULT_FORM.game,lvn,sc,max,secs,tries,names,cls,names,chk].join("|"));}
+function updSend(){const a=$("#sendnow");const h=st.i>0&&st.i<SCREENS.length-1?partialHref():null;a.hidden=!h;if(h)a.href=h;}
+
+function bestRec(){let r={best:-1,secs:0,tries:0};try{r=Object.assign(r,JSON.parse(localStorage.getItem(KEY+":best")||"{}"));}catch(e){}return r;}
+function recordFinish(){if(!st.end||st.counted)return;const r=bestRec(),sc=score(),secs=Math.round((st.end-st.start)/1000);
+  r.tries++;if(sc>r.best||(sc===r.best&&secs<r.secs)){r.best=sc;r.secs=secs;}
+  try{localStorage.setItem(KEY+":best",JSON.stringify(r));}catch(e){}st.counted=1;save();}
+function rFinal(b){
+  recordFinish();
+  const sc=score(),mins=Math.max(1,Math.round((st.end-st.start)/60000));
+  const clean=x=>String(x||"").replace(/[|\n\r]/g," ").trim();
+  const names=clean([st.n1,st.n2].map(clean).filter(Boolean).join(" و ")),cls=clean(st.cls);
+  const r=bestRec(),max=TOTAL,lvn=PART,gnum=parseInt(RESULT_FORM.game.replace(/\D/g,""),10);
+  const chk=(r.best*7919+r.secs*104+r.tries*31+max*17+lvn*101+gnum*1009+52813)%99991;
+  const code=[RESULT_FORM.game,lvn,r.best,max,r.secs,r.tries,names,cls,names,chk].join("|");
+  const href=RESULT_FORM.url+"&"+RESULT_FORM.field+"="+encodeURIComponent(code);
+  b.innerHTML=`<h2>انتهت اللعبة 🎉</h2><div class="big">${sc} / ${TOTAL}</div>
+  <p style="text-align:center">${esc(names)} · ${esc(cls)} · مدّة الإنجاز ${mins} دقيقة</p>
+  <a class="send" id="sendbtn" target="_blank" rel="noopener" href="${href}">📤 إرسال النتيجة</a>
+  <p class="note" style="text-align:center">أفضل نتيجة لكما ${r.best} من ${max} · عدد المحاولات ${r.tries}.<br>يفتح النموذج والرمز جاهز: اضغطا «إرسال» / Submit فقط.</p>
+  <a class="send" style="background:#1b6152" href="u2-l1-3b.html">▶ انتقلا إلى اللعبة الثانية: الشروط والحلقات</a>
+  <button class="hintbtn" id="again" style="margin-top:12px">↺ اللعب من جديد</button>`;
+  let armed=false;b.querySelector("#again").onclick=e=>{if(!armed){armed=true;e.target.textContent="اضغطا مرة ثانية للتأكيد";return;}
+    const keep={n1:st.n1,n2:st.n2,cls:st.cls};st={v:6,i:1,pts:{},done:{},hint:{},code:{},seen:{},...keep,start:Date.now(),end:null,counted:0};save();render();};
+}
+$("#tagsbtn").onclick=()=>{tagCard($("#ovc"));$("#ov").hidden=false;};$("#ovx").onclick=()=>$("#ov").hidden=true;$("#ov").onclick=e=>{if(e.target.id==="ov")$("#ov").hidden=true;};
+/* ===== صندوق التعليق أمام السؤال ===== */
+let USER_ACT=0;document.addEventListener("pointerdown",()=>{USER_ACT=Date.now();},true);
+function popFB(good,html){let o=$("#fbpop");if(!o){o=document.createElement("div");o.id="fbpop";document.body.append(o);}
+  o.innerHTML=`<div class="fbcard ${good?"g":"r"}"><div class="fbtop">${good?"✔ إجابة صحيحة":"✘ انتبها!"}</div><div class="fbbody">${html}</div><button class="fbok">${good?"فهمنا، نتابع ✔":"فهمنا، سنحاول مرة أخرى"}</button></div>`;
+  o.hidden=false;o.querySelector(".fbok").onclick=()=>{o.hidden=true;};fx(good);}
+let AC=null;function tone(fs,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;fs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d);t+=d*.8;});}catch(e){}}
+function fx(good){const c=document.querySelector("#fbpop .fbcard");
+  if(good){tone([523,659,784],.16);const box=document.createElement("div");box.className="confetti";
+    for(let k=0;k<40;k++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=["#f39c12","#2e7d32","#1e88e5","#e91e63","#ffd600"][k%5];p.style.animationDelay=(Math.random()*.3)+"s";p.style.transform=`rotate(${Math.random()*360}deg)`;box.append(p);}
+    document.body.append(box);setTimeout(()=>box.remove(),1600);}
+  else{tone([220,180],.2);c&&c.classList.add("shake");}}
+new MutationObserver(ms=>{if(Date.now()-USER_ACT>1500)return;
+  for(const m of ms){const el=m.target.nodeType===1?m.target.closest&&m.target.closest(".fb"):m.target.parentElement&&m.target.parentElement.closest(".fb");
+    if(!el)continue;const bad=el.classList.contains("bad"),good=el.classList.contains("good");if(!bad&&!good)continue;
+    const t=el.textContent.trim();if(!t||/^✔ صحيح$/.test(t))continue;
+    const ty=SCREENS[st.i]&&SCREENS[st.i].type;if(good&&!["mcq","sim","netsim"].includes(ty)&&!/أحسنتما/.test(t))continue;
+    if(el.dataset.shown===t)continue;el.dataset.shown=t;popFB(good,el.innerHTML.replace(/<ul class="checks">/,'<ul class="checks" style="text-align:right">'));break;}
+}).observe(document.getElementById("main"),{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["class"]});
+
+/* ===== سهم وامض بجانب كل ما يجب الضغط عليه ===== */
+function hintify(){
+  document.querySelectorAll("#main .hint").forEach(h=>h.remove());
+  document.querySelectorAll("#main .need").forEach(h=>h.classList.remove("need"));
+  const s=SCREENS[st.i];if(!s)return;const seen=st.seen[st.i]||[];
+  const add=(el,ar)=>{const h=document.createElement("span");h.className="hint";h.textContent=ar+" اضغطا هنا للشرح";el.append(h);};
+  const cap=(before)=>{if(!before||before.previousElementSibling&&before.previousElementSibling.classList.contains("hint"))return;const h=document.createElement("div");h.className="hint cap";h.textContent="👇 اضغطا هنا للشرح";before.before(h);};
+  const need=(els)=>{els=[...els];els.forEach(e=>e.classList.add("need"));if(els.length)cap(els[0].parentElement);};
+  document.querySelectorAll("#main .code div.tap").forEach(d=>add(d,"👈"));
+  document.querySelectorAll("#main .lcard:not(.open) .lh, #main .rcard:not(.open) .rt").forEach(d=>add(d,"👉"));
+  need(document.querySelectorAll("#main .chips .chip:not(.done)"));
+  const t=s.type;
+  if(t==="box")need([...document.querySelectorAll("#main .boxbtns [data-t]")].filter(x=>!seen.includes(x.dataset.t)));
+  if(t==="hsize")need([...document.querySelectorAll("#main .hb button")].filter(x=>!seen.includes(+x.dataset.n)));
+  if(t==="altdemo"&&!seen.length)need(document.querySelectorAll("#main .tg"));
+  if(t==="hubsw"){const m=[...document.querySelectorAll("#main [data-m]")].filter(x=>!seen.includes(x.dataset.m));need(m.length?m:[]);if(document.querySelector("#main [data-m].on")&&!seen.includes((document.querySelector("#main [data-m].on")||{}).dataset.m))need(document.querySelectorAll("#main .go"));}
+  if(t==="email")need([...document.querySelectorAll("#main .seg")].filter(x=>!seen.includes(+x.dataset.k)));
+  if(t==="anatomy")need([...document.querySelectorAll("#main .chips .chip:not(.done)")]);
+  if(t==="tbuild"&&!st.done[st.i])need(document.querySelectorAll("#main .ar,#main .ac"));
+  if(t==="scale"){const r=[...document.querySelectorAll("#main .ring")].filter(x=>!seen.includes(+x.dataset.k));r.forEach(x=>x.classList.add("need"));if(r.length)cap(document.querySelector("#main .netbox"));}
+  if(t==="diag"&&document.querySelector("#main .nd.tap"))cap(document.querySelector("#main .netbox"));
+  if(t==="perf"&&!isDone(st.i))cap(document.querySelector("#main label"));
+  if(t==="scratch"&&!st.done[st.i]){if(document.querySelector("#main .prog .empty"))need([document.querySelector("#main .pal .blk")]);else need(document.querySelectorAll("#main .flagbtn"));}
+  need(document.querySelectorAll("#main .needme"));
+  if(t==="scene"&&!st.done[st.i])need([...document.querySelectorAll("#main .scrow")].filter(r=>!r.querySelector(".opt2.on")).map(r=>r.querySelector(".opt2")).slice(0,1));
+}
+document.addEventListener("click",()=>setTimeout(hintify,40),true);
+document.addEventListener("input",()=>setTimeout(hintify,40),true);
+
+render();
+</script>
+</body>
+</html>
