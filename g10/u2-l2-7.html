@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أساسيات HTML — العاشر، الوحدة ٢ (الدروس ٢–٧)</title>
+<title>أساسيات HTML (١): الوسم والصفحة والنصوص — العاشر</title>
 <style>
 :root{--c:#C83222;--cd:#8f2015;--cl:#fbeae7;--ink:#1d1d1f;--mut:#666;--ok:#1f7a3d;--bad:#b3261e;--line:#e3e3e3}
 *{box-sizing:border-box}
@@ -127,7 +127,7 @@ input,select{font:inherit;width:100%;padding:10px;border:1px solid #ccc;border-r
 </style>
 </head>
 <body>
-<header><h1>أساسيات HTML · العاشر</h1><button id="tagsbtn">📘 الوسوم</button><a id="sendnow" target="_blank" rel="noopener" hidden>📤 أرسلا الآن</a><span id="score">0</span></header>
+<header><h1>أساسيات HTML ١ · العاشر</h1><button id="tagsbtn">📘 الوسوم</button><a id="sendnow" target="_blank" rel="noopener" hidden>📤 أرسلا الآن</a><span id="score">0</span></header>
 <div id="ov" hidden><div class="ovb"><div class="ovh"><b>📘 أهم وسوم HTML</b><button id="ovx">✕ إغلاق</button></div><div id="ovc"></div></div></div>
 <div id="bar"><i></i></div>
 <main id="main"></main>
@@ -155,7 +155,7 @@ function paint(s){
 }
 
 /* ================== المحتوى ================== */
-const SCREENS=[
+const ALL=[
 {type:"names"},
 {nu:3,type:"box",pg:"١٢٧–١٢٨",tag:"المحطة ٠ · فكرة الوسم",title:"الوسم مثل العلبة 📦",
  lead:"كل كلام نريده في الصفحة نضعه داخل <b>علبة</b>. للعلبة غطاء في أولها وغطاء في آخرها. اسم العلبة يخبر المتصفح <b>كيف يعرض الكلام</b>. جرّبا الأزرار الثلاثة:"},
@@ -301,6 +301,9 @@ const SCREENS=[
 {type:"mcq",pg:"١٨٩–١٩٥",tag:"المحطة ٥ · سؤال",q:"كم <b>صفًّا</b> في هذا الجدول؟<div class='pre'>&lt;table&gt;\n  &lt;tr&gt;&lt;th&gt;الاسم&lt;/th&gt;&lt;th&gt;العمر&lt;/th&gt;&lt;/tr&gt;\n  &lt;tr&gt;&lt;td&gt;سارة&lt;/td&gt;&lt;td&gt;15&lt;/td&gt;&lt;/tr&gt;\n  &lt;tr&gt;&lt;td&gt;علي&lt;/td&gt;&lt;td&gt;16&lt;/td&gt;&lt;/tr&gt;\n&lt;/table&gt;</div>",o:["2","3","6","4"],a:1,x:`نعدّ الوسوم ${C("<tr>")}: ثلاثة صفوف (صف عناوين + صفّا بيانات).`},
 {type:"final"}
 ];
+const PART=1;
+const CUT=ALL.findIndex(x=>x.tag&&x.tag.startsWith("المحطة ٣"));
+const SCREENS=PART===1?ALL.slice(0,CUT).concat([ALL[ALL.length-1]]):[ALL[0]].concat(ALL.slice(CUT));
 const TAGLIST=[
  ["<!DOCTYPE html>","يخبر المتصفح أن الملف مكتوب بلغة HTML","<!DOCTYPE html>","","١٢٧"],
  ["<html>","الوعاء الذي يضم الصفحة كلها","<html> … </html>","","١٢٧"],
@@ -327,9 +330,11 @@ const paintBlock=t=>t.split("\n").map(paint).join("\n");
 /* ================== الحالة ================== */
 let st={v:4,i:0,pts:{},done:{},hint:{},code:{},seen:{},n1:"",n2:"",cls:"",start:Date.now(),end:null,counted:0};
 let OLD=false;try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){OLD=!s.v;st=Object.assign(st,s);if(OLD)st.v=0;}}catch(e){}
-{const V=4,sv=OLD?1:(st.v||1);if(sv<V){const old=[];SCREENS.forEach((x,k)=>{if((x.nu||1)<=sv)old.push(k);});const m=k=>{k=+k;return old[k]!==undefined?old[k]:k;};
+{const V=4,sv=OLD?1:(st.v||1);if(sv<V){const old=[];ALL.forEach((x,k)=>{if((x.nu||1)<=sv)old.push(k);});const m=k=>{k=+k;return old[k]!==undefined?old[k]:k;};
  const sh=o=>{const n={};for(const k in (o||{}))n[m(k)]=o[k];return n;};["pts","done","hint","code","seen"].forEach(k=>st[k]=sh(st[k]));st.i=m(st.i||0);}
  st.v=V;}
+if(PART===1&&st.v===4&&!st.p1){["pts","done","hint","code","seen"].forEach(k=>{for(const x in (st[k]||{}))if(+x>=CUT)delete st[k][x];});
+ if(st.i>=CUT){st.i=SCREENS.length-1;if(!st.end)st.end=Date.now();st.counted=0;}st.p1=1;}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
 const TOTAL=SCREENS.reduce((t,s)=>t+(s.type==="sim"||s.type==="sort"?2:s.type==="mcq"?1:0),0);
 const score=()=>Object.values(st.pts).reduce((a,b)=>a+b,0);
@@ -369,7 +374,8 @@ $("#next").onclick=()=>{if(isDone(st.i)&&st.i<SCREENS.length-1){st.i++;if(st.i==
 
 function rNames(b){
   b.innerHTML=`<h2>أهلًا بكما 👋</h2>
-  <p class="lead">لعبة قصيرة على <b>أساسيات</b> ما تبقّى من الوحدة الثانية: هيكل الصفحة، النصوص، القوائم، الصورة والرابط، الجداول.</p>
+  <p class="lead">اللعبة <b>الأولى</b> من لعبتين على أساسيات الوحدة الثانية: <b>الوسم وقواعده، هيكل الصفحة، العناوين والفقرات</b>.</p>
+  <div class="note">⭐ <b>علامة هذه اللعبة جزء من علامة الامتحان الأدائي.</b> أرسلا النتيجة في آخر اللعبة.</div>
   <div class="note">💻 لا نحتاج إلى تنزيل أي برنامج: في الصفحة <b>محرّر يشبه Notepad++</b> تكتبان فيه الكود وتريان النتيجة فورًا.</div>
   <label>الاسم الأول<input id="n1" autocomplete="off"></label>
   <label>الاسم الثاني (إن كنتما زوجًا على جهاز واحد)<input id="n2" autocomplete="off"></label>
@@ -568,7 +574,7 @@ function rSort(b,s,i){
 
 function partialHref(){const clean=x=>String(x||"").replace(/[|\n\r]/g," ").trim();
   const names=clean([st.n1,st.n2].map(clean).filter(Boolean).join(" و ")),cls=clean(st.cls);if(!names||!cls)return null;
-  const r=bestRec(),sc=Math.max(score(),r.best),secs=Math.round((Date.now()-st.start)/1000),tries=Math.max(r.tries,1),max=TOTAL,lvn=1,gnum=parseInt(RESULT_FORM.game.replace(/\D/g,""),10);
+  const r=bestRec(),sc=Math.max(score(),r.best),secs=Math.round((Date.now()-st.start)/1000),tries=Math.max(r.tries,1),max=TOTAL,lvn=PART,gnum=parseInt(RESULT_FORM.game.replace(/\D/g,""),10);
   const chk=(sc*7919+secs*104+tries*31+max*17+lvn*101+gnum*1009+52813)%99991;
   return RESULT_FORM.url+"&"+RESULT_FORM.field+"="+encodeURIComponent([RESULT_FORM.game,lvn,sc,max,secs,tries,names,cls,names,chk].join("|"));}
 function updSend(){const a=$("#sendnow");const h=st.i>0&&st.i<SCREENS.length-1?partialHref():null;a.hidden=!h;if(h)a.href=h;}
@@ -582,7 +588,7 @@ function rFinal(b){
   const sc=score(),mins=Math.max(1,Math.round((st.end-st.start)/60000));
   const clean=x=>String(x||"").replace(/[|\n\r]/g," ").trim();
   const names=clean([st.n1,st.n2].map(clean).filter(Boolean).join(" و ")),cls=clean(st.cls);
-  const r=bestRec(),max=TOTAL,lvn=1,gnum=parseInt(RESULT_FORM.game.replace(/\D/g,""),10);
+  const r=bestRec(),max=TOTAL,lvn=PART,gnum=parseInt(RESULT_FORM.game.replace(/\D/g,""),10);
   const chk=(r.best*7919+r.secs*104+r.tries*31+max*17+lvn*101+gnum*1009+52813)%99991;
   const code=[RESULT_FORM.game,lvn,r.best,max,r.secs,r.tries,names,cls,names,chk].join("|");
   const href=RESULT_FORM.url+"&"+RESULT_FORM.field+"="+encodeURIComponent(code);
@@ -590,6 +596,7 @@ function rFinal(b){
   <p style="text-align:center">${esc(names)} · ${esc(cls)} · مدّة الإنجاز ${mins} دقيقة</p>
   <a class="send" id="sendbtn" target="_blank" rel="noopener" href="${href}">📤 إرسال النتيجة</a>
   <p class="note" style="text-align:center">أفضل نتيجة لكما ${r.best} من ${max} · عدد المحاولات ${r.tries}.<br>يفتح النموذج والرمز جاهز: اضغطا «إرسال» / Submit فقط.</p>
+  <a class="send" style="background:#2e7d32" href="u2-l2-7b.html">▶ انتقلا إلى اللعبة الثانية: القوائم والصورة والرابط والجداول</a>
   <h3>تذكّرا في Notepad++ الحقيقي</h3>
   <ol class="steps"><li>اكتبا الكود في Notepad++.</li><li>احفظا من <b>File › Save As</b> باسم <b>index.html</b>.</li><li>افتحا الملف في المتصفح من <b>Run › Launch in Chrome</b> أو بالنقر المزدوج عليه.</li></ol>
   <button class="hintbtn" id="again" style="margin-top:12px">↺ اللعب من جديد</button>`;
