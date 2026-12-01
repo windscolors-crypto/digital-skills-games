@@ -45,6 +45,34 @@ input,select{font:inherit;width:100%;padding:10px;border:1px solid #ccc;border-r
 .bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bin{border:2px dashed #bbb;border-radius:12px;padding:10px;min-height:120px;cursor:pointer;text-align:center;font-size:15px}
 .bin .got{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;direction:ltr}
+.boxbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.boxbtns button{font:inherit;font-weight:700;border:2px solid #ccc;background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer}
+.boxbtns button.on{border-color:var(--c);background:var(--cl);color:var(--cd)}
+.boxwrap{width:220px;margin:12px auto 4px;text-align:center;direction:ltr}
+.boxwrap.pop{animation:pop .45s}@keyframes pop{30%{transform:scale(1.08)}}
+.lid{background:#0000c0;color:#fff;font:700 20px Consolas,monospace;padding:6px;border-radius:10px}
+.boxbody{border:4px solid #0000c0;border-top:0;border-bottom:0;padding:16px 6px;background:#fffbe9;font-size:20px}
+.arrow{text-align:center;color:#555;margin:6px 0}
+.code.fill div{display:flex;gap:6px;align-items:center;padding:4px 10px}
+.blank{font:700 16px Consolas,monospace;min-width:70px;border:2px dashed #f39c12;background:#fffbe9;border-radius:8px;padding:2px 8px;cursor:pointer}
+.blank.cur{box-shadow:0 0 0 3px #f39c1255}.blank.ok{border:2px solid #2e7d32;background:#e7f5ec;color:#145a2c}
+#tagsbtn{font:inherit;font-size:14px;font-weight:700;background:#fff;color:var(--c);border:0;border-radius:20px;padding:3px 10px;cursor:pointer}
+#ov{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow:auto}
+#ov[hidden]{display:none}
+.ovb{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:12px}
+.ovh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.ovh button{font:inherit;border:0;background:#eee;border-radius:10px;padding:6px 12px;cursor:pointer}
+.tl{display:grid;gap:6px}
+.trow{display:flex;gap:10px;align-items:center;text-align:right;font:inherit;font-size:15px;background:#fafafa;border:1px solid #ddd;border-radius:10px;padding:8px 10px;cursor:pointer}
+.trow code{direction:ltr;unicode-bidi:isolate;font:700 14px Consolas,monospace;color:#0000c0;min-width:110px;text-align:left}
+.trow.on{border-color:#f39c12;background:#fffbe9}
+.tdemo{margin-top:8px}.tdemo .mini{border:1px solid #ccc;border-radius:8px;padding:8px 12px;margin:6px 0;background:#fff}
+.tdemo .pre .k,.rcard .pre .k{color:#0000ff}.tdemo .pre .a,.rcard .pre .a{color:#ff0000}.tdemo .pre .v,.rcard .pre .v{color:#8000ff}
+.rl{display:grid;gap:8px}
+.rcard{border:2px solid #f39c12;background:#fffbe9;border-radius:12px;padding:10px 12px;cursor:pointer}
+.rcard.open{border-color:#2e7d32;background:#fff}
+.rcard .rx{display:none;margin-top:8px}.rcard.open .rx{display:block}
+.rcard .good,.rcard .badx{margin:4px 0;font-weight:700}.rcard .good{color:#1f7a3d}.rcard .badx{color:#b3261e}
+.rcard .pre{display:inline-block;padding:2px 10px;margin:0 6px;vertical-align:middle}
 /* ---- محرر بشكل Notepad++ ---- */
 .npp{border:1px solid #9aa;border-radius:6px;overflow:hidden;background:#fff;direction:ltr;text-align:left;font-family:Consolas,"Courier New",monospace;margin:10px 0}
 .npp .tb{background:#dfe6ee;font:12px "Segoe UI",Arial;padding:3px 8px;color:#222;display:flex;gap:6px;align-items:center}
@@ -95,7 +123,8 @@ input,select{font:inherit;width:100%;padding:10px;border:1px solid #ccc;border-r
 </style>
 </head>
 <body>
-<header><h1>أساسيات HTML · العاشر</h1><span id="score">0</span></header>
+<header><h1>أساسيات HTML · العاشر</h1><button id="tagsbtn">📘 الوسوم</button><span id="score">0</span></header>
+<div id="ov" hidden><div class="ovb"><div class="ovh"><b>📘 أهم وسوم HTML</b><button id="ovx">✕ إغلاق</button></div><div id="ovc"></div></div></div>
 <div id="bar"><i></i></div>
 <main id="main"></main>
 <nav><button id="prev">→ السابق</button><button id="next">التالي ←</button></nav>
@@ -124,6 +153,8 @@ function paint(s){
 /* ================== المحتوى ================== */
 const SCREENS=[
 {type:"names"},
+{type:"box",pg:"١٢٧–١٢٨",tag:"المحطة ٠ · فكرة الوسم",title:"الوسم مثل العلبة 📦",
+ lead:"كل كلام نريده في الصفحة نضعه داخل <b>علبة</b>. للعلبة غطاء في أولها وغطاء في آخرها. اسم العلبة يخبر المتصفح <b>كيف يعرض الكلام</b>. جرّبا الأزرار الثلاثة:"},
 {type:"anatomy",pg:"١٢٧–١٢٨",tag:"المحطة ٠ · ما هو الوسم؟",title:"الوسم والعنصر",
  lead:"صفحة الويب تُكتب بـ <b>وسوم</b> تخبر المتصفح كيف يعرض المحتوى. اضغطا على كل جزء ملوّن من هذا العنصر:",
  parts:[
@@ -133,10 +164,25 @@ const SCREENS=[
   {t:'</p>',k:"close",e:`<b>وسم النهاية</b> (الإغلاق): نفس اسم الوسم لكن قبله شرطة ${C("/")}. يخبر المتصفح أين ينتهي العنصر.`,p:"١٢٨"},
   {t:"العنصر كاملًا",k:"elem",e:`<b>العنصر</b> = وسم البداية + المحتوى + وسم النهاية.<div class="pre">&lt;tagname&gt; المحتوى &lt;/tagname&gt;</div>`,p:"١٢٨"},
   {t:"<br>",k:"empty",e:`<b>الوسم الفارغ</b> (Empty Element): ليس له محتوى و<b>ليس له وسم نهاية</b>، مثل ${C("<br>")} لسطر جديد و ${C("<img>")} للصورة.`,p:"١٢٨"}]},
+{type:"rules",pg:"١٢٧–١٢٨",tag:"المحطة ٠ · قواعد",title:"قواعد كتابة الوسم",
+ lead:"اضغطا على كل قاعدة لتريا مثالًا <b>صحيحًا ✔</b> ومثالًا <b>خاطئًا ✘</b>.",
+ rules:[
+  {t:"الوسم يُكتب بين قوسين زاويتين &lt; &gt;",ok:"<p>",no:"p",p:"١٢٧"},
+  {t:"وسم النهاية = نفس اسم وسم البداية + شرطة / قبل الاسم",ok:"<h1>أهلًا</h1>",no:"<h1>أهلًا<h1>",p:"١٢٨"},
+  {t:"اسم وسم النهاية يطابق اسم وسم البداية",ok:"<h2>أهلًا</h2>",no:"<h2>أهلًا</h3>",p:"١٢٨"},
+  {t:"المحتوى يُكتب بين وسم البداية ووسم النهاية",ok:"<p>مرحبًا</p>",no:"<p></p>مرحبًا",p:"١٢٨"},
+  {t:"الوسم الفارغ ليس له وسم نهاية",ok:"<br>",no:"<br></br>",p:"١٢٨"},
+  {t:"السمة تُكتب داخل وسم البداية، وقيمتها بين علامتي اقتباس \" \"",ok:'<p dir="rtl">',no:'<p dir=rtl>',p:"١٢٨"}]},
+{type:"tags",pg:"١٢٧–١٩٠",tag:"المحطة ٠ · أهم الوسوم",title:"أهم وسوم HTML",
+ lead:"اضغطا على أي وسم لتريا مثاله وشكله في المتصفح. هذه القائمة موجودة دائمًا من زر <b>📘 الوسوم</b> في الأعلى."},
 {type:"sort",pg:"١٢٨",tag:"المحطة ٠ · لعبة",title:"صنّفا الوسوم",
  lead:"اضغطا على كل وسم ثم اختارا صندوقه.",
  items:[["<p>",0],["<br>",1],["<h1>",0],["<img>",1],["<title>",0],["<li>",0]],
  bins:["له وسم بداية ووسم نهاية","وسم فارغ (بلا وسم نهاية)"]},
+{type:"fill",pg:"١٢٨",tag:"المحطة ٠ · تدريب",title:"أكملا الغطاء الناقص",
+ lead:"اضغطا على الفراغ ثم اختارا الوسم المناسب. تذكّرا: غطاء النهاية فيه شرطة <code>/</code>.",
+ lines:[["<h1>","أهلًا",null,"</h1>"],["<p>","أحب الحاسوب",null,"</p>"],[null,"قلعة عجلون","</li>","<li>"]],
+ opts:["</h1>","<h1>","</p>","<p/>","<li>","</li>"]},
 {type:"mcq",pg:"١٢٨",tag:"المحطة ٠ · سؤال",q:`في العنصر ${C("<h1>أهلًا</h1>")}، أيّها <b>وسم النهاية</b>؟`,o:[C("</h1>"),C("<h1>"),"أهلًا",C("<h1/>")],a:0,x:`وسم النهاية فيه ${C("/")} قبل اسم الوسم: ${C("</h1>")}.`},
 {type:"mcq",pg:"١٣٤",tag:"المحطة ٠ · سؤال",q:`أين تُكتب <b>السمة</b> مثل ${C('dir="rtl"')}؟`,o:["داخل وسم البداية","داخل وسم النهاية","بعد المحتوى","خارج الوسوم"],a:0,x:`السمة تُكتب داخل وسم البداية فقط: ${C('<p dir="rtl">')}.`},
 {type:"concept",pg:"١٢٧–١٣١",tag:"المحطة ١ · هيكل الصفحة",title:"كل صفحة ويب لها هيكل ثابت",
@@ -154,7 +200,7 @@ const SCREENS=[
   {p:"١٢٨",c:'</body>',r:"b",e:`وسم النهاية مثل ${C("</body>")} فيه شرطة ${C("/")} قبل اسم الوسم.`},
   {c:'</html>',r:"all"}]},
 {type:"sim",pg:"١٢٧–١٣١",tag:"المحطة ١ · تمرين في المحرّر",title:"اكتبا عنوان التبويب",
- task:`اكتبا <b>موقعي الصحي</b> بين ${C("<title>")} و ${C("</title>")} ثم اضغطا «تشغيل» وانظرا إلى التبويب.`,
+ ex:'<title>مدرستي</title>',line:4,task:`اكتبا <b>موقعي الصحي</b> بين ${C("<title>")} و ${C("</title>")} ثم اضغطا «تشغيل» وانظرا إلى التبويب.`,
  start:'<!DOCTYPE html>\n<html dir="rtl">\n<head>\n  <title></title>\n</head>\n<body>\n  <p>أهلًا بكم</p>\n</body>\n</html>',
  hint:'  <title>موقعي الصحي</title>',
  check:(d,s)=>[
@@ -179,7 +225,7 @@ const SCREENS=[
   {p:"١٢٩",c:'<p>اشرب الماء<br>كل يوم</p>',r:"p",e:`${C("<p>")} فقرة نصية.`},
   {c:'<br>',r:"br",e:`${C("<br>")} ينزل إلى سطر جديد. هو <b>وسم فارغ</b>: ليس له محتوى ولا وسم نهاية.`,p:"١٢٨"}]},
 {type:"sim",pg:"١٢٨–١٢٩ و١٤٠–١٤١",tag:"المحطة ٢ · تمرين في المحرّر",title:"عنوان وفقرة",
- task:`داخل ${C("<body>")} أضيفا <b>عنوانًا رئيسًا</b> بالوسم ${C("<h1>")} و<b>فقرة</b> بالوسم ${C("<p>")} عن نمط الحياة الصحي.`,
+ ex:'<h1>الرياضة</h1>\n<p>الرياضة مفيدة للجسم.</p>',line:7,task:`داخل ${C("<body>")} أضيفا <b>عنوانًا رئيسًا</b> بالوسم ${C("<h1>")} و<b>فقرة</b> بالوسم ${C("<p>")} عن نمط الحياة الصحي.`,
  start:'<!DOCTYPE html>\n<html dir="rtl">\n<head>\n  <title>موقعي الصحي</title>\n</head>\n<body>\n\n</body>\n</html>',
  hint:'  <h1>نمط حياة صحي</h1>\n  <p>النوم المبكر يمنحنا طاقة.</p>',
  check:(d,s)=>[
@@ -200,7 +246,7 @@ const SCREENS=[
   {c:'  <li>أتناول الفطور</li>',r:"ol"},
   {c:'</ol>',r:"ol"}]},
 {type:"sim",pg:"١٦١–١٦٥",tag:"المحطة ٣ · تمرين في المحرّر",title:"قائمة من ثلاثة عناصر",
- task:`أكملا القائمة النقطية ${C("<ul>")} لتصبح فيها <b>ثلاثة</b> عناصر ${C("<li>")} من العادات الصحية.`,
+ ex:'<li>قلعة الكرك</li>',line:10,task:`أكملا القائمة النقطية ${C("<ul>")} لتصبح فيها <b>ثلاثة</b> عناصر ${C("<li>")} من العادات الصحية.`,
  start:'<!DOCTYPE html>\n<html dir="rtl">\n<head>\n  <title>عادات صحية</title>\n</head>\n<body>\n  <h1>عادات صحية</h1>\n  <ul>\n    <li>شرب الماء</li>\n\n  </ul>\n</body>\n</html>',
  hint:'    <li>النوم المبكر</li>\n    <li>المشي يوميًا</li>',
  check:(d,s)=>{const ul=d.body.querySelector("ul");const n=ul?[...ul.querySelectorAll("li")].filter(l=>l.textContent.trim()).length:0;
@@ -215,7 +261,7 @@ const SCREENS=[
   {p:"١٧٨–١٧٩",c:'<a href="https://www.moe.gov.jo">',r:"a",e:`${C("<a>")} ينشئ <b>رابطًا</b>. السمة ${C("href")} فيها عنوان الصفحة التي ننتقل إليها.`},
   {p:"١٧٩",c:'وزارة التربية والتعليم الأردنية</a>',r:"a",e:"النص بين الوسمين هو ما نضغط عليه في الصفحة."}]},
 {type:"sim",pg:"١٦٨–١٧٢ و١٧٨–١٧٩",tag:"المحطة ٤ · تمرين في المحرّر",title:"صورة + رابط",
- task:`أضيفا <b>صورة</b> ملفها fruit.jpg ومعها وصف في السمة ${C("alt")}، ثم <b>رابطًا</b> إلى موقع الوزارة https://www.moe.gov.jo نصّه «وزارة التربية».`,
+ ex:'<img src="photo.jpg" alt="وصف الصورة">\n<a href="https://www.google.com">نص الرابط</a>',line:8,task:`أضيفا <b>صورة</b> ملفها fruit.jpg ومعها وصف في السمة ${C("alt")}، ثم <b>رابطًا</b> إلى موقع الوزارة https://www.moe.gov.jo نصّه «وزارة التربية».`,
  start:'<!DOCTYPE html>\n<html dir="rtl">\n<head>\n  <title>غذاء صحي</title>\n</head>\n<body>\n  <h1>غذاء صحي</h1>\n\n</body>\n</html>',
  hint:'  <img src="fruit.jpg" alt="فواكه">\n  <a href="https://www.moe.gov.jo">وزارة التربية</a>',
  check:(d,s)=>{const im=d.body.querySelector("img"),a=d.body.querySelector("a");return [
@@ -237,7 +283,7 @@ const SCREENS=[
   {p:"١٩٠",c:'  <td>الأحد</td>',r:"td",e:`${C("<td>")} خلية <b>بيانات</b> عادية.`},
   {c:'</table>'}]},
 {type:"sim",pg:"١٨٩–١٩٥",tag:"المحطة ٥ · تمرين في المحرّر",title:"أضيفا صفًّا",
- task:`أضيفا <b>صفًّا جديدًا</b> ${C("<tr>")} فيه خليتان ${C("<td>")}: يوم ونشاط (مثل: الاثنين — سباحة).`,
+ ex:'<tr><td>الخميس</td><td>جري</td></tr>',line:10,task:`أضيفا <b>صفًّا جديدًا</b> ${C("<tr>")} فيه خليتان ${C("<td>")}: يوم ونشاط (مثل: الاثنين — سباحة).`,
  start:'<!DOCTYPE html>\n<html dir="rtl">\n<head>\n  <title>جدول نشاطي</title>\n</head>\n<body>\n  <table border="1">\n    <caption>جدول نشاطي</caption>\n    <tr><th>اليوم</th><th>النشاط</th></tr>\n\n  </table>\n</body>\n</html>',
  hint:'    <tr><td>الاثنين</td><td>سباحة</td></tr>',
  check:(d,s)=>{const rows=[...d.body.querySelectorAll("tr")].filter(r=>r.querySelectorAll("td").length>=2&&[...r.querySelectorAll("td")].every(t=>t.textContent.trim()));return [
@@ -247,13 +293,37 @@ const SCREENS=[
 {type:"mcq",pg:"١٨٩–١٩٥",tag:"المحطة ٥ · سؤال",q:"كم <b>صفًّا</b> في هذا الجدول؟<div class='pre'>&lt;table&gt;\n  &lt;tr&gt;&lt;th&gt;الاسم&lt;/th&gt;&lt;th&gt;العمر&lt;/th&gt;&lt;/tr&gt;\n  &lt;tr&gt;&lt;td&gt;سارة&lt;/td&gt;&lt;td&gt;15&lt;/td&gt;&lt;/tr&gt;\n  &lt;tr&gt;&lt;td&gt;علي&lt;/td&gt;&lt;td&gt;16&lt;/td&gt;&lt;/tr&gt;\n&lt;/table&gt;</div>",o:["2","3","6","4"],a:1,x:`نعدّ الوسوم ${C("<tr>")}: ثلاثة صفوف (صف عناوين + صفّا بيانات).`},
 {type:"final"}
 ];
+const TAGLIST=[
+ ["<!DOCTYPE html>","يخبر المتصفح أن الملف مكتوب بلغة HTML","<!DOCTYPE html>","","١٢٧"],
+ ["<html>","الوعاء الذي يضم الصفحة كلها","<html> … </html>","","١٢٧"],
+ ["<head>","معلومات عن الصفحة لا تظهر داخلها","<head> … </head>","","١٢٧"],
+ ["<title>","عنوان الصفحة في تبويب المتصفح","<title>موقعي</title>","<i>(يظهر في التبويب بالأعلى)</i>","١٢٧"],
+ ["<body>","كل ما يظهر داخل الصفحة","<body> … </body>","","١٢٧"],
+ ["<h1> … <h6>","العناوين: h1 الأكبر و h6 الأصغر","<h1>عنوان</h1>\n<h3>عنوان أصغر</h3>","<h1 style='margin:0'>عنوان</h1><h3 style='margin:0'>عنوان أصغر</h3>","١٤٠–١٤١"],
+ ["<p>","فقرة","<p>هذه فقرة.</p>","<p style='margin:0'>هذه فقرة.</p>","١٢٧"],
+ ["<br>","سطر جديد (وسم فارغ)","<p>سطر<br>سطر ثانٍ</p>","<p style='margin:0'>سطر<br>سطر ثانٍ</p>","١٢٨"],
+ ["<ul> و <li>","قائمة نقطية، وكل عنصر في li","<ul>\n  <li>أ</li>\n  <li>ب</li>\n</ul>","<ul style='margin:0'><li>أ</li><li>ب</li></ul>","١٦١"],
+ ["<ol> و <li>","قائمة مرقّمة","<ol>\n  <li>أ</li>\n  <li>ب</li>\n</ol>","<ol style='margin:0'><li>أ</li><li>ب</li></ol>","١٦٤"],
+ ["<img>","صورة (وسم فارغ): src اسم الملف، alt وصفها","<img src=\"fruit.jpg\" alt=\"فواكه\">","<img src='FRUIT' width='110' alt='فواكه'>","١٦٨–١٧٢"],
+ ["<a>","رابط: href عنوان الصفحة","<a href=\"https://www.moe.gov.jo\">الوزارة</a>","<a href='#' onclick='return false' style='color:#1a0dab'>الوزارة</a>","١٧٨"],
+ ["<table> <tr> <td> <th>","جدول: tr صف، td خلية، th خلية عنوان","<table border=\"1\">\n  <tr><th>اليوم</th></tr>\n  <tr><td>الأحد</td></tr>\n</table>","<table border='1' style='border-collapse:collapse'><tr><th style='padding:2px 8px'>اليوم</th></tr><tr><td style='padding:2px 8px'>الأحد</td></tr></table>","١٩٠"]];
+function tagCard(host){
+  host.innerHTML=`<div class="tl"></div><div class="tdemo"></div>`;const tl=host.querySelector(".tl"),d=host.querySelector(".tdemo");
+  TAGLIST.forEach((r,k)=>{const b=document.createElement("button");b.className="trow";b.innerHTML=`<code>${esc(r[0])}</code><span>${r[1]}</span>`;
+    b.onclick=()=>{tl.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));b.classList.add("on");
+      d.innerHTML=`<div class="pre">${paintBlock(r[2])}</div>${r[3]?`<div class="mini">${r[3].replace("FRUIT",FRUIT)}</div>`:""}<span class="pgref">📖 ص ${r[4]}</span>`;
+      if(window.innerWidth<700)d.scrollIntoView({behavior:"smooth",block:"nearest"});};tl.append(b);});
+}
+const paintBlock=t=>t.split("\n").map(paint).join("\n");
 
 /* ================== الحالة ================== */
-let st={v:2,i:0,pts:{},done:{},hint:{},code:{},seen:{},n1:"",n2:"",cls:"",start:Date.now(),end:null,counted:0};
-let OLD=false;try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){OLD=!s.v;st=Object.assign(st,s);}}catch(e){}
+let st={v:3,i:0,pts:{},done:{},hint:{},code:{},seen:{},n1:"",n2:"",cls:"",start:Date.now(),end:null,counted:0};
+let OLD=false;try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){OLD=!s.v;st=Object.assign(st,s);if(OLD)st.v=0;}}catch(e){}
 if(OLD){const sh=o=>{const n={};for(const k in (o||{}))n[+k>=1?+k+4:k]=o[k];return n;};
  ["pts","done","hint","code","seen"].forEach(k=>st[k]=sh(st[k]));if(st.i>=1)st.i+=4;st.v=2;}
-st.v=2;
+if(st.v===2){const m=k=>{k=+k;return k<1?k:k===1?2:k===2?5:k+4;};const sh=o=>{const n={};for(const k in (o||{}))n[m(k)]=o[k];return n;};
+ ["pts","done","hint","code","seen"].forEach(k=>st[k]=sh(st[k]));st.i=m(st.i);st.v=3;}
+st.v=3;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
 const TOTAL=SCREENS.reduce((t,s)=>t+(s.type==="sim"||s.type==="sort"?2:s.type==="mcq"?1:0),0);
 const score=()=>Object.values(st.pts).reduce((a,b)=>a+b,0);
@@ -263,6 +333,9 @@ const main=$("#main");
 function isDone(i){const s=SCREENS[i];
   if(s.type==="names")return !!(st.n1.trim()&&st.cls);
   if(s.type==="concept")return s.lines.filter(l=>l.e).every((l,k)=>(st.seen[i]||[]).includes(s.lines.indexOf(l)));
+  if(s.type==="tags")return true;
+  if(s.type==="rules")return (st.seen[i]||[]).length>=s.rules.length;
+  if(s.type==="box")return (st.seen[i]||[]).length>=3;
   if(s.type==="anatomy")return (st.seen[i]||[]).length>=s.parts.length;
   if(s.type==="final")return true; return !!st.done[i];}
 
@@ -271,7 +344,7 @@ function render(){
   const box=document.createElement("section");box.className="scr cur";main.append(box);
   if(s.tag)box.insertAdjacentHTML("beforeend",`<span class="tag">${s.tag}</span>`);
   if(s.pg)box.insertAdjacentHTML("beforeend",` <span class="tag book">📖 كتاب الطالب ص ${s.pg}</span>`);
-  ({names:rNames,concept:rConcept,sim:rSim,mcq:rMcq,final:rFinal,anatomy:rAnat,sort:rSort})[s.type](box,s,i);
+  ({names:rNames,concept:rConcept,sim:rSim,mcq:rMcq,final:rFinal,anatomy:rAnat,sort:rSort,box:rBox,fill:rFill,rules:rRules,tags:rTags})[s.type](box,s,i);
   upd();window.scrollTo(0,0);
 }
 function upd(){
@@ -314,6 +387,8 @@ function rConcept(b,s,i){
 
 function rSim(b,s,i){
   b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.task}</p>
+  ${s.line?`<div class="note">✏️ اكتبا في <b>السطر رقم ${s.line}</b> داخل المحرّر (الأرقام على يسار الكود).</div>`:""}
+  ${s.ex?`<div class="note">👀 <b>مثال يشبه المطلوب</b> (غيّرا الكلام بما يناسب السؤال):<div class="pre">${esc(s.ex)}</div></div>`:""}
   <div class="npp"><div class="tb"><span class="ico"></span>${st.done[i]?"":"*"}C:\\website\\index.html - Notepad++</div>
   <div class="menu"><span>File</span><span>Edit</span><span>Search</span><span>View</span><span>Encoding</span><span>Language</span><span class="run">Run</span><span>?</span></div>
   <div class="tools"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -361,6 +436,52 @@ function rMcq(b,s,i){
     b.append(o);});
   if(st.done[i]){fb.className="fb good";fb.innerHTML="✔ "+s.x;}
   b.append(fb);
+}
+
+function rRules(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="rl"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[],rl=b.querySelector(".rl");
+  s.rules.forEach((r,k)=>{const c=document.createElement("div");c.className="rcard"+(seen.includes(k)?" open":"");
+    c.innerHTML=`<div class="rt"><b>${k+1}.</b> ${r.t}</div><div class="rx"><div class="good">✔ <span class="pre">${paint(r.ok)}</span></div><div class="badx">✘ <span class="pre">${paint(r.no)}</span></div><span class="pgref">📖 ص ${r.p}</span></div>`;
+    c.onclick=()=>{c.classList.add("open");if(!seen.includes(k)){seen.push(k);save();upd();}};rl.append(c);});
+}
+function rTags(b,s){b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="tc"></div>`);tagCard(b.querySelector(".tc"));}
+
+function rBox(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+  <div class="boxbtns"><button data-t="p">فقرة p</button><button data-t="h1">عنوان كبير h1</button><button data-t="h3">عنوان أصغر h3</button></div>
+  <div class="boxwrap"><div class="lid top"></div><div class="boxbody"><span class="inside">أهلًا بكم</span></div><div class="lid bot"></div></div>
+  <div class="arrow">⬇️ المتصفح يعرض <b>الكلام فقط</b> ويختفي الغطاءان</div>
+  ${browser("صفحتي",`<div class="pg" style="min-height:70px"><div class="shown">أهلًا بكم</div></div>`)}
+  <div class="exp"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[],exp=b.querySelector(".exp");
+  const info={p:"<b>p</b> = فقرة: الكلام يظهر بحجم عادي.",h1:"<b>h1</b> = أكبر عنوان.",h3:"<b>h3</b> = عنوان أصغر من h1."};
+  const show=t=>{b.querySelector(".top").textContent=`<${t}>`;b.querySelector(".bot").textContent=`</${t}>`;
+    const sh=b.querySelector(".shown");sh.style.fontSize={p:"16px",h1:"32px",h3:"20px"}[t];sh.style.fontWeight=t==="p"?"400":"700";
+    b.querySelectorAll(".boxbtns button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
+    b.querySelector(".boxwrap").classList.remove("pop");void b.querySelector(".boxwrap").offsetWidth;b.querySelector(".boxwrap").classList.add("pop");
+    exp.innerHTML=`${info[t]}<br>غطاء البداية ${C("<"+t+">")} وغطاء النهاية ${C("</"+t+">")}، وفيه شرطة ${C("/")}. <span class="pgref">📖 ص ${s.pg}</span>`;
+    if(!seen.includes(t)){seen.push(t);save();upd();}};
+  b.querySelectorAll(".boxbtns button").forEach(x=>x.onclick=()=>show(x.dataset.t));
+  show(seen[seen.length-1]||"p");
+}
+function rFill(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="code fill"></div>
+  <div class="pool"></div><div class="fb"></div>`);
+  const code=b.querySelector(".fill"),pool=b.querySelector(".pool"),fb=b.querySelector(".fb");let cur=null;const blanks=[];
+  s.lines.forEach((L,li)=>{const row=document.createElement("div");row.style.cursor="default";
+    const ans=L[3];const parts=L[0]===null?[null,L[1],L[2]]:[L[0],L[1],null];
+    parts.forEach(x=>{if(x===null){const bl=document.createElement("button");bl.className="blank";bl.textContent=st.done[i]?ans:"____";bl.dataset.a=ans;
+        bl.onclick=()=>{code.querySelectorAll(".blank").forEach(z=>z.classList.remove("cur"));bl.classList.add("cur");cur=bl;};blanks.push(bl);row.append(bl);}
+      else{const sp=document.createElement("span");sp.innerHTML=paint(x);row.append(sp);}});
+    code.append(row);});
+  if(st.done[i]){blanks.forEach(x=>x.classList.add("ok"));fb.className="fb good";fb.textContent="✔ أكملتما كل الأغطية.";return;}
+  cur=blanks[0];cur.classList.add("cur");
+  s.opts.forEach(o=>{const c=document.createElement("button");c.className="tagchip";c.textContent=o;
+    c.onclick=()=>{if(!cur)return;if(o===cur.dataset.a){cur.textContent=o;cur.classList.remove("cur");cur.classList.add("ok");cur.disabled=true;fb.className="fb good";fb.textContent="✔ صحيح";
+        cur=blanks.find(x=>!x.disabled)||null;if(cur)cur.classList.add("cur");else{st.done[i]=1;save();upd();fb.textContent="✔ أحسنتما! كل علبة لها غطاء بداية وغطاء نهاية بنفس الاسم.";}}
+      else{fb.className="fb bad";fb.innerHTML=`ليس هذا. انظرا إلى اسم الوسم في أول السطر، وهل نحتاج غطاء البداية أم النهاية (فيه ${C("/")})؟ <span class="pgref">📖 ص ${s.pg}</span>`;}};
+    pool.append(c);});
 }
 
 function rAnat(b,s,i){
@@ -415,8 +536,9 @@ function rFinal(b){
   <ol class="steps"><li>اكتبا الكود في Notepad++.</li><li>احفظا من <b>File › Save As</b> باسم <b>index.html</b>.</li><li>افتحا الملف في المتصفح من <b>Run › Launch in Chrome</b> أو بالنقر المزدوج عليه.</li></ol>
   <button class="hintbtn" id="again" style="margin-top:12px">↺ اللعب من جديد</button>`;
   let armed=false;b.querySelector("#again").onclick=e=>{if(!armed){armed=true;e.target.textContent="اضغطا مرة ثانية للتأكيد";return;}
-    const keep={n1:st.n1,n2:st.n2,cls:st.cls};st={v:2,i:1,pts:{},done:{},hint:{},code:{},seen:{},...keep,start:Date.now(),end:null,counted:0};save();render();};
+    const keep={n1:st.n1,n2:st.n2,cls:st.cls};st={v:3,i:1,pts:{},done:{},hint:{},code:{},seen:{},...keep,start:Date.now(),end:null,counted:0};save();render();};
 }
+$("#tagsbtn").onclick=()=>{tagCard($("#ovc"));$("#ov").hidden=false;};$("#ovx").onclick=()=>$("#ov").hidden=true;$("#ov").onclick=e=>{if(e.target.id==="ov")$("#ov").hidden=true;};
 render();
 </script>
 </body>
