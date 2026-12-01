@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أساسيات شبكات الحاسوب (٢): الأنواع والتواصل والأداء — السابع</title>
+<style>
+:root{--c:#288C78;--cd:#1b6152;--cl:#e3f3ef;--ink:#1d1d1f;--mut:#666;--ok:#1f7a3d;--bad:#b3261e;--line:#e3e3e3}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#f6f4f2;color:var(--ink);font-size:17px;line-height:1.6}
+header{background:var(--c);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0;flex:1}
+#score{background:#fff;color:var(--c);border-radius:20px;padding:2px 12px;font-weight:700;font-size:15px}
+#bar{height:6px;background:#e9d3cf}#bar i{display:block;height:100%;background:var(--cd);width:0;transition:width .3s}
+main{max-width:860px;margin:0 auto;padding:14px 12px 110px}
+.scr{display:none;background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 4px #0001}
+.scr.cur{display:block;animation:in .25s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.tag.book{background:#fff3d6;color:#7a4b00}
+.pgref{display:inline-block;background:#fff3d6;color:#7a4b00;border-radius:8px;padding:0 8px;font-weight:700;font-size:14px}
+.tag{display:inline-block;background:var(--cl);color:var(--cd);border-radius:8px;padding:1px 10px;font-size:13px;font-weight:700}
+h2{margin:8px 0 6px;font-size:21px}
+p.lead{margin:4px 0 12px;color:#333}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px;display:flex;gap:10px;justify-content:center;z-index:6}
+nav button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 22px;cursor:pointer}
+#prev{background:#eee}#next{background:var(--c);color:#fff}
+#next:disabled{background:#d9b7b2;cursor:not-allowed}
+#next.pulse{animation:pl 1s infinite}@keyframes pl{50%{box-shadow:0 0 0 6px #c8322233}}
+label{display:block;margin:10px 0;font-weight:600}
+input,select{font:inherit;width:100%;padding:10px;border:1px solid #ccc;border-radius:10px;margin-top:4px}
+.note{background:#f3f3f3;border-radius:10px;padding:10px 12px;font-size:15px;color:#333;margin:10px 0}
+.anat{background:#fff;border:1px solid #9aa;border-radius:8px;padding:16px 8px;direction:ltr;text-align:center;font:19px/2 Consolas,"Courier New",monospace;overflow-x:auto}
+.anat .el{display:inline-block;white-space:nowrap;padding:4px;border-radius:8px;cursor:pointer;border:2px dashed transparent}
+.anat .el.on{border-color:#f39c12;background:#fff7e0}
+.anat .el2{margin-top:8px}
+.seg{cursor:pointer;border-radius:6px;padding:2px 4px;color:#0000ff}
+.seg[data-k="content"]{color:#000;unicode-bidi:isolate;direction:rtl}.seg.in{color:#ff0000}
+.seg.on{background:#ffe08a;box-shadow:0 0 0 2px #f39c12}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font:inherit;font-size:15px;border:2px solid #f39c12;background:#fffbe9;border-radius:20px;padding:4px 12px;cursor:pointer}
+.chip.done{border-color:#2e7d32;background:#e7f5ec}
+.pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0;min-height:44px;direction:ltr}
+.tagchip{font:700 18px Consolas,monospace;border:2px solid #0000ff33;background:#f3f6ff;color:#0000c0;border-radius:10px;padding:6px 12px;cursor:pointer}
+.tagchip.sel{border-color:#f39c12;background:#fff0c2}.tagchip.ok{pointer-events:none;border-color:#2e7d32;background:#e7f5ec;color:#145a2c}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bin{border:2px dashed #bbb;border-radius:12px;padding:10px;min-height:120px;cursor:pointer;text-align:center;font-size:15px}
+.bin .got{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px;direction:ltr}
+.boxbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.boxbtns button{font:inherit;font-weight:700;border:2px solid #ccc;background:#fff;border-radius:12px;padding:8px 14px;cursor:pointer}
+.boxbtns button.on{border-color:var(--c);background:var(--cl);color:var(--cd)}
+.boxwrap{width:220px;margin:12px auto 4px;text-align:center;direction:ltr}
+.boxwrap.pop{animation:pop .45s}@keyframes pop{30%{transform:scale(1.08)}}
+.lid{background:#0000c0;color:#fff;font:700 20px Consolas,monospace;padding:6px;border-radius:10px}
+.boxbody{border:4px solid #0000c0;border-top:0;border-bottom:0;padding:16px 6px;background:#fffbe9;font-size:20px}
+.arrow{text-align:center;color:#555;margin:6px 0}
+.code.fill div{display:flex;gap:6px;align-items:center;padding:4px 10px}
+.blank{font:700 16px Consolas,monospace;min-width:70px;border:2px dashed #f39c12;background:#fffbe9;border-radius:8px;padding:2px 8px;cursor:pointer}
+.blank.cur{box-shadow:0 0 0 3px #f39c1255}.blank.ok{border:2px solid #2e7d32;background:#e7f5ec;color:#145a2c}
+#sendnow{font-size:14px;font-weight:700;background:#ffe08a;color:#5a3c00;border-radius:20px;padding:3px 10px;text-decoration:none;white-space:nowrap}
+#sendnow[hidden]{display:none}
+#tagsbtn{font:inherit;font-size:14px;font-weight:700;background:#fff;color:var(--c);border:0;border-radius:20px;padding:3px 10px;cursor:pointer}
+#ov{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow:auto}
+#ov[hidden]{display:none}
+.ovb{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:12px}
+.ovh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.ovh button{font:inherit;border:0;background:#eee;border-radius:10px;padding:6px 12px;cursor:pointer}
+.tl{display:grid;gap:6px}
+.trow{display:flex;gap:10px;align-items:center;text-align:right;font:inherit;font-size:15px;background:#fafafa;border:1px solid #ddd;border-radius:10px;padding:8px 10px;cursor:pointer}
+.trow code{direction:ltr;unicode-bidi:isolate;font:700 14px Consolas,monospace;color:#0000c0;min-width:110px;text-align:left}
+.trow.on{border-color:#f39c12;background:#fffbe9}
+.tdemo{margin-top:8px}.tdemo .mini{border:1px solid #ccc;border-radius:8px;padding:8px 12px;margin:6px 0;background:#fff}
+.tdemo .pre .k,.rcard .pre .k{color:#0000ff}.tdemo .pre .a,.rcard .pre .a{color:#ff0000}.tdemo .pre .v,.rcard .pre .v{color:#8000ff}
+.rl{display:grid;gap:8px}
+.rcard{border:2px solid #f39c12;background:#fffbe9;border-radius:12px;padding:10px 12px;cursor:pointer}
+.rcard.open{border-color:#2e7d32;background:#fff}
+.rcard .rx{display:none;margin-top:8px}.rcard.open .rx{display:block}
+.rcard .good,.rcard .badx{margin:4px 0;font-weight:700}.rcard .good{color:#1f7a3d}.rcard .badx{color:#b3261e}
+.rcard .pre{display:inline-block;padding:2px 10px;margin:0 6px;vertical-align:middle}
+.broken{display:inline-block;border:1px dashed #999;padding:20px 14px;color:#555;font-size:15px}
+.tbcode div{white-space:pre;padding:0 10px}
+header h1{font-size:14px!important}
+.tagchip.ar{font:700 15px "Segoe UI",Tahoma,Arial,sans-serif;direction:rtl}
+.bins .got{direction:rtl}
+.netbox{background:#fff;border:1px solid #cfd8d6;border-radius:12px;margin:10px 0;padding:4px}
+.netsvg{width:100%;height:auto;display:block;touch-action:manipulation}
+.nd{cursor:pointer}.nd .ndc{fill:#fff;stroke:#9aa;stroke-width:2}.nd .ndl{fill:#333}
+.nd.tap .ndc{stroke:#f39c12;stroke-width:3}.nd.seen .ndc{stroke:#2e7d32;stroke-width:3}
+.nd.on .ndc{fill:#fff0c2;stroke:#f39c12;stroke-width:4}
+.nd.sel .ndc{fill:#fff0c2;stroke:#f39c12;stroke-width:5}
+.nd.got .ndc{fill:#e7f5ec;stroke:#2e7d32;stroke-width:4}.nd.no .ndc{fill:#fdecea;stroke:#b3261e;stroke-width:3}
+.nd.ok2 .ndc{fill:#e7f5ec;stroke:#2e7d32;stroke-width:4}.nd.dead .ndc{fill:#fdecea;stroke:#b3261e;stroke-width:4}
+.lk{stroke:#78909c;stroke-width:4;stroke-linecap:round}.lk.wl{stroke-dasharray:6 6}.lk.on{stroke:#f39c12}
+.lk.usr{stroke:#1565c0;stroke-width:6;cursor:pointer}.lk.main{stroke:#37474f;stroke-width:8;cursor:pointer}
+.lk.cut{stroke:#b3261e;stroke-dasharray:4 8}
+.pkt{fill:#f39c12;stroke:#fff;stroke-width:2}
+.ring circle{fill:#e3f3ef;stroke:#288C78;stroke-width:2;cursor:pointer}.ring.seen circle{fill:#d0ebe4}
+.ring.on circle{fill:#fff0c2;stroke:#f39c12;stroke-width:4}.ring text{fill:#1b6152;pointer-events:none}
+.road{height:40px;background:repeating-linear-gradient(90deg,#ccc 0 20px,#eee 20px 40px);border-radius:8px;position:relative;overflow:hidden;margin:10px 0}
+.car{position:absolute;top:4px;font-size:26px;animation:drive 2s linear infinite}@keyframes drive{from{right:-30px}to{right:100%}}
+.meter{height:14px;background:#eee;border-radius:8px;overflow:hidden}.meter i{display:block;height:100%;transition:width .3s}
+input[type=range]{padding:0;border:0}
+/* ---- محرر بشكل Notepad++ ---- */
+.npp{border:1px solid #9aa;border-radius:6px;overflow:hidden;background:#fff;direction:ltr;text-align:left;font-family:Consolas,"Courier New",monospace;margin:10px 0}
+.npp .tb{background:#dfe6ee;font:12px "Segoe UI",Arial;padding:3px 8px;color:#222;display:flex;gap:6px;align-items:center}
+.npp .tb img,.npp .tb .ico{width:14px;height:14px;background:#7cb342;border-radius:3px;display:inline-block}
+.npp .menu{background:#f0f0f0;font:12px "Segoe UI",Arial;padding:2px 6px;display:flex;gap:10px;color:#222;border-bottom:1px solid #ccc;flex-wrap:wrap}
+.npp .menu span.run{background:#ffe9a8;border-radius:3px;padding:0 4px}
+.npp .tools{background:#f7f7f7;padding:3px 6px;display:flex;gap:4px;border-bottom:1px solid #ddd}
+.npp .tools i{width:16px;height:16px;border-radius:3px;background:linear-gradient(#cfd8dc,#90a4ae);display:inline-block}
+.npp .tabs{background:#e8e8e8;padding:3px 6px 0;font:12px "Segoe UI",Arial}
+.npp .tabs b{display:inline-block;background:#fff;border:1px solid #bbb;border-bottom:0;border-top:2px solid #f39c12;padding:2px 10px;font-weight:400}
+.npp .ed{display:flex;max-height:300px;min-height:150px}
+.npp .gut{background:#e4e4e4;color:#888;text-align:right;padding:6px 6px;font-size:14px;line-height:21px;white-space:pre;user-select:none;overflow:hidden;min-width:34px}
+.npp textarea{flex:1;border:0;outline:0;resize:none;font:14px/21px Consolas,"Courier New",monospace;padding:6px 8px;white-space:pre;overflow:auto;direction:ltr;text-align:left;color:#000080;min-height:150px;margin:0;border-radius:0;width:auto}
+.npp .st{background:#f0f0f0;border-top:1px solid #ccc;font:11px "Segoe UI",Arial;padding:2px 8px;color:#444;display:flex;justify-content:space-between}
+.keys{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;direction:ltr}
+.keys button{font:700 16px Consolas,monospace;min-width:42px;padding:6px 8px;border:1px solid #ccc;border-radius:8px;background:#fafafa;cursor:pointer}
+.runbtn{font:inherit;font-weight:700;background:#2e7d32;color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.hintbtn{font:inherit;background:#fff;border:1px solid #bbb;border-radius:10px;padding:9px 14px;cursor:pointer;margin-inline-start:6px}
+/* ---- متصفح ---- */
+.br{border:1px solid #bbb;border-radius:8px;overflow:hidden;margin:10px 0;background:#fff}
+.br .bt{background:#dee1e6;padding:6px 8px 0;display:flex;direction:ltr}
+.br .bt span{background:#fff;border-radius:8px 8px 0 0;padding:4px 12px;font-size:13px;max-width:70%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;direction:rtl;transition:box-shadow .2s}
+.br .ad{background:#fff;border-bottom:1px solid #ddd;padding:4px 10px;font:12px Arial;color:#555;direction:ltr;text-align:left}
+.br iframe{width:100%;height:230px;border:0;display:block}
+.br .pg{padding:10px 14px;min-height:120px;transition:box-shadow .2s}
+.hl{box-shadow:0 0 0 3px #f39c12,0 0 0 7px #f39c1240 !important;border-radius:6px;background:#fff7e0 !important}
+/* ---- أسطر الكود القابلة للضغط ---- */
+.code{background:#fff;border:1px solid #9aa;border-radius:6px;direction:ltr;text-align:left;font:15px/1.9 Consolas,"Courier New",monospace;padding:6px 0;overflow-x:auto}
+.code div{padding:0 10px;cursor:pointer;white-space:pre;border-inline-start:4px solid transparent}
+.code div.tap{border-left-color:#f39c12;background:#fffbe9}
+.code div.seen{border-left-color:#2e7d32}
+.code div.on{background:#fff0c2}
+.code .k{color:#0000ff}.code .a{color:#ff0000}.code .v{color:#8000ff}.code .x{color:#000}.code .cm{color:#008000}
+.exp{min-height:52px;background:var(--cl);border-radius:10px;padding:10px 12px;margin:8px 0;font-size:16px}
+.exp:empty::before{content:"👆 اضغطا على كل سطر برتقالي في الكود لتريا أثره في الصفحة.";color:#8a4b44}
+/* ---- أسئلة ---- */
+.opt{display:block;width:100%;text-align:right;font:inherit;background:#fff;border:2px solid #ddd;border-radius:12px;padding:10px 14px;margin:8px 0;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:#e7f5ec}.opt.no{border-color:var(--bad);background:#fdecea;text-decoration:line-through}
+.opt code,.qtext code,.exp code,.note code,.lead code,.fb code{direction:ltr;unicode-bidi:isolate;background:#f1f1f1;border-radius:4px;padding:0 4px;font-family:Consolas,monospace}
+.fb{margin-top:8px;padding:10px 12px;border-radius:10px;font-size:15px}
+.fb.good{background:#e7f5ec;color:#145a2c}.fb.bad{background:#fdecea;color:#7d1a14}
+.checks{list-style:none;padding:0;margin:8px 0}.checks li{padding:3px 0}
+.pre{direction:ltr;text-align:left;background:#f7f7f7;border-radius:8px;padding:8px 10px;font:14px/1.7 Consolas,monospace;white-space:pre;overflow-x:auto}
+.big{font-size:44px;font-weight:800;color:var(--c);text-align:center}
+.send{display:block;text-align:center;background:var(--c);color:#fff;text-decoration:none;font-weight:800;border-radius:14px;padding:14px;margin:12px 0;font-size:19px}
+.steps{background:#f5f5f5;border-radius:10px;padding:8px 14px}
+.steps li{margin:4px 0}
+</style>
+</head>
+<body>
+<header><h1>الشبكات ٢ · السابع</h1><button id="tagsbtn">📘 المصطلحات</button><a id="sendnow" target="_blank" rel="noopener" hidden>📤 أرسلا الآن</a><span id="score">0</span></header>
+<div id="ov" hidden><div class="ovb"><div class="ovh"><b>📘 أهم المصطلحات</b><button id="ovx">✕ إغلاق</button></div><div id="ovc"></div></div></div>
+<div id="bar"><i></i></div>
+<main id="main"></main>
+<nav><button id="prev">→ السابق</button><button id="next">التالي ←</button></nav>
+
+<script>
+"use strict";
+const KEY="jofeh:g7-u2-l2-6-p2";
+const RESULT_FORM={url:"https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=QoWSx2QeIUimYh4GU_yQCXkPYNJN8CJDkPMMgh2Vy6tUQzFUN1k1OEI2S1Y5NlozQ05MMVVGT1JPMy4u",field:"r5fcb6c37d72c494ea4afd2dda3eabe41",game:"G7U2L26"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const C=s=>`<code>${esc(s)}</code>`;
+
+/* صورة الفواكه التي تمثّل الملف fruit.jpg داخل المحاكي */
+const FRUIT="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="220" height="140" viewBox="0 0 220 140"><rect width="220" height="140" rx="12" fill="#eaf6e3"/><circle cx="70" cy="80" r="34" fill="#e53935"/><path d="M70 46c2-12 10-18 18-20" stroke="#5d4037" stroke-width="4" fill="none"/><ellipse cx="86" cy="40" rx="12" ry="6" fill="#43a047"/><circle cx="140" cy="88" r="28" fill="#fb8c00"/><circle cx="180" cy="62" r="16" fill="#8e24aa"/><circle cx="196" cy="78" r="16" fill="#8e24aa"/><circle cx="176" cy="92" r="16" fill="#8e24aa"/></svg>');
+
+/* أداة تلوين سطر كود بأسلوب Notepad++ */
+function paint(s){
+  let h=esc(s);
+  h=h.replace(/(&lt;!--.*?--&gt;)/g,'<span class="cm">$1</span>');
+  h=h.replace(/(&lt;\/?)([a-zA-Z!][a-zA-Z0-9]*)((?:(?!&gt;).)*?)(&gt;)/g,(m,a,t,rest,b)=>{
+    rest=rest.replace(/([a-z-]+)=(&quot;[^&]*?&quot;)/g,'<span class="a">$1</span>=<span class="v">$2</span>');
+    return `<span class="k">${a}${t}</span>${rest}<span class="k">${b}</span>`;});
+  return h;
+}
+
+/* ================== المحتوى ================== */
+/* ===== محتوى السابع: الوحدة ٢ الدروس ٢–٦ ===== */
+const P1=[
+{type:"names"},
+{type:"diag",pg:"٧٦–٨٠",tag:"المحطة ١ · مكوّنات الشبكة",title:"ماذا يوجد في شبكة المختبر؟",
+ lead:"اضغطا على كل جهاز برتقالي في الرسمة لتعرفا وظيفته.",
+ w:360,h:270,
+ nodes:[
+  {id:"r",x:180,y:28,ic:"🌐",l:"الموجّه Router",e:"<b>الموجّه (Router)</b>: يربط بين <b>شبكات مختلفة</b> مثل شبكة المدرسة والإنترنت، ويوجّه البيانات بينها.",p:"٨٠"},
+  {id:"sv",x:60,y:110,ic:"🗄️",l:"الخادم Server",e:"<b>الخادم (Server)</b>: حاسوب مركزي سريع وتخزينه كبير، يقدّم الخدمات لبقية الأجهزة ويحدّد صلاحيات المستخدمين، ويعمل دون توقف.",p:"٧٩"},
+  {id:"s",x:180,y:110,ic:"🔀",l:"المحوّل Switch",e:"<b>المحوّل (Switch)</b>: يربط أجهزة الشبكة المحلية، ويرسل البيانات <b>إلى الجهاز المقصود فقط</b>، فيقلّ الضغط على الشبكة.",p:"٨٠"},
+  {id:"h",x:300,y:110,ic:"⏺️",l:"الموزّع Hub",e:"<b>الموزّع (Hub)</b>: جهاز بسيط يربط أجهزة الشبكة، لكنه يرسل البيانات <b>إلى جميع الأجهزة</b> المتصلة به مهما كانت وجهتها.",p:"٨٠"},
+  {id:"a",x:150,y:225,ic:"💻",l:"حاسوب",e:"<b>بطاقة واجهة الشبكة (NIC)</b>: قطعة داخل الحاسوب تسمح له بالاتصال بالشبكة، سلكيًّا أو لاسلكيًّا.",p:"٧٦–٧٨"},
+  {id:"b",x:280,y:215,ic:"📱",l:"جهاز لاسلكي",e:"<b>الاتصال اللاسلكي</b>: ينقل البيانات دون أسلاك، مثل موجات الراديو والموجات الدقيقة والأشعة تحت الحمراء.",p:"٧٧"},
+  {id:"c",x:45,y:205,ic:"〰️",l:"كبل",small:1,e:"<b>الاتصال السلكي</b>: ينقل البيانات عبر كبل، مثل الكبل المزدوج المجدول والكبل المحوري والألياف الضوئية.",p:"٧٧"}],
+ links:[["r","s"],["s","sv"],["s","a"],["s","c"],["s","h"],["s","b",1]]},
+{type:"hubsw",pg:"٨٠",tag:"المحطة ١ · محاكاة",title:"الموزّع أم المحوّل؟",
+ lead:"اختارا الجهاز في الوسط، ثم اضغطا «أرسلا من أ إلى ج» وراقبا إلى أين تذهب البيانات. جرّبا الاثنين."},
+{type:"sort",pg:"٧٧",tag:"المحطة ١ · لعبة",title:"سلكي أم لاسلكي؟",ar:1,
+ lead:"اضغطا على كل وسيلة ثم اختارا صندوقها.",
+ items:[["الكبل المزدوج المجدول",0],["الكبل المحوري",0],["الألياف الضوئية",0],["موجات الراديو",1],["الموجات الدقيقة",1],["الأشعة تحت الحمراء",1]],
+ bins:["اتصال سلكي","اتصال لاسلكي"]},
+{type:"mcq",pg:"٨٠",tag:"المحطة ١ · سؤال",q:"أي جهاز يرسل البيانات إلى <b>الجهاز المقصود فقط</b>؟",o:["المحوّل Switch","الموزّع Hub","الخادم Server","بطاقة الشبكة NIC"],a:0,x:"المحوّل يرسل للجهاز المقصود فقط، أما الموزّع فيرسل للجميع."},
+{type:"mcq",pg:"٨٠",tag:"المحطة ١ · سؤال",q:"نريد ربط شبكة المدرسة بالإنترنت. أي جهاز نحتاج؟",o:["الموزّع Hub","الموجّه Router","المحوّل Switch","الطابعة"],a:1,x:"الموجّه يربط بين شبكات مختلفة ويوجّه البيانات بينها."},
+{type:"mcq",pg:"٨١–٨٢",tag:"المحطة ١ · سؤال",q:"البروتوكول هو:",o:["قواعد تنظّم نقل البيانات بين الأجهزة","جهاز يربط الحواسيب","نوع من الكبلات","برنامج لتحرير الصور"],a:0,x:"البروتوكول مجموعة قواعد تتّبعها الأجهزة لتتبادل البيانات، مثل TCP/IP."},
+{type:"mcq",pg:"٨٢",tag:"المحطة ١ · سؤال",q:"أي بروتوكول يُستخدم لإرسال <b>البريد الإلكتروني</b>؟",o:["SMTP","FTP","HTTP","HTTPS"],a:0,x:"SMTP للبريد، وFTP لنقل الملفات، وHTTP/HTTPS لصفحات الويب (HTTPS الآمن)."},
+{type:"netsim",topo:"star",pg:"٨٩–٩٠",tag:"المحطة ٢ · ركّبا وفكّكا",title:"النموذج النجمي ⭐",
+ lead:"كل جهاز يتصل <b>بجهاز مركزي</b> (محوّل) بسلك مستقل. اضغطا على حاسوب ثم على المحوّل لتمدّا كبلًا بينهما."},
+{type:"netsim",topo:"bus",pg:"٨٨–٨٩",tag:"المحطة ٢ · ركّبا وفكّكا",title:"النموذج الخطي ➖",
+ lead:"جميع الأجهزة تتصل <b>بخط اتصال رئيسي</b> له نقطة بداية ونقطة نهاية. اضغطا على كل حاسوب ثم على النقطة التي تحته على الخط."},
+{type:"netsim",topo:"ring",pg:"٩٠",tag:"المحطة ٢ · ركّبا وفكّكا",title:"النموذج الحلقي ⭕",
+ lead:"كل جهاز يتصل <b>بجهازين آخرين</b> فقط، فتتكوّن حلقة. مدّا الكبلات لتصنعا حلقة."},
+{type:"netsim",topo:"mesh",pg:"٩٠",tag:"المحطة ٢ · ركّبا وفكّكا",title:"النموذج التشابكي 🕸️",
+ lead:"كل جهاز يتصل <b>بجميع الأجهزة الأخرى</b> بكبل مستقل. مدّا كل الكبلات (٦ كبلات)."},
+{type:"mcq",pg:"٨٩–٩٠",tag:"المحطة ٢ · سؤال",q:"في النموذج <b>النجمي</b>، ماذا يحدث إذا تعطّل الجهاز المركزي؟",o:["تتوقف الشبكة كلها","يتوقف جهاز واحد فقط","لا يحدث شيء","تصبح الشبكة أسرع"],a:0,x:"عطل الجهاز المركزي يوقف الشبكة كلها، أما عطل جهاز طرفي فلا يؤثر في الباقين."},
+{type:"mcq",pg:"٩٠",tag:"المحطة ٢ · سؤال",q:"أي نموذج يستمر في العمل إذا انقطع كبل، لأن فيه <b>مسارات بديلة</b>؟",o:["التشابكي","الخطي","الحلقي","النجمي"],a:0,x:"التشابكي فيه مسارات كثيرة، لكن كلفته مرتفعة جدًّا وتركيبه صعب."},
+{type:"mcq",pg:"٨٩",tag:"المحطة ٢ · سؤال",q:"ما أبرز عيب في النموذج <b>الخطي</b>؟",o:["تتوقف الشبكة كلها إذا تعطّل الخط الرئيسي","كلفته مرتفعة جدًّا","يحتاج إلى جهاز مركزي","تركيبه صعب"],a:0,x:"الخطي سهل التركيب وقليل الكلفة، لكن عطل الخط الرئيسي يوقف الشبكة كلها."},
+{type:"final"}];
+
+const P2=[
+{type:"names"},
+{type:"scale",pg:"٩٥–٩٦",tag:"المحطة ٣ · أنواع الشبكات",title:"كم تمتد شبكتي؟",
+ lead:"تُصنَّف الشبكات بحسب <b>مساحة المنطقة</b> التي تصل إليها. اضغطا على الدوائر الأربع من الأصغر إلى الأكبر."},
+{type:"sort",pg:"٩٥–٩٦",tag:"المحطة ٣ · لعبة",title:"صنّفا الشبكة",ar:1,
+ lead:"اضغطا على كل مثال ثم اختارا نوع شبكته.",
+ items:[["سماعة بلوتوث مع الهاتف",0],["الطابعة مع حاسوبي بالبلوتوث",0],["مختبر الحاسوب في المدرسة",1],["أجهزة المنزل المتصلة معًا",1],["شبكة تشمل مدينة كاملة",2],["شبكة جامعة كبيرة",2],["الإنترنت",3]],
+ bins:["PAN شخصية","LAN محلية","MAN حضرية","WAN واسعة"]},
+{type:"diag",pg:"٩٧",tag:"المحطة ٣ · العلاقة بين الأجهزة",title:"متساوية أم بخادم؟",
+ lead:"تُصنَّف الشبكات أيضًا بحسب <b>العلاقة بين الأجهزة</b>. اضغطا على العنوانين.",
+ w:360,h:230,
+ nodes:[
+  {id:"p",x:90,y:24,ic:"🤝",l:"التناظرية",e:"<b>الشبكة التناظرية (Peer to Peer)</b>: جميع الأجهزة <b>متساوية</b> في الوصول إلى الشبكة واستخدامها، ولا يتميّز جهاز بصلاحيات أكثر من غيره.",p:"٩٧"},
+  {id:"p1",x:40,y:110,ic:"💻",l:"",hl:"p"},{id:"p2",x:140,y:110,ic:"💻",l:"",hl:"p"},{id:"p3",x:90,y:190,ic:"💻",l:"",hl:"p"},
+  {id:"k",x:270,y:24,ic:"🗄️",l:"الخادم/المستفيد",e:"<b>شبكة الخادم/المستفيد (Server/Client)</b>: جهاز واحد هو <b>الخادم</b> يدير الصلاحيات ويخزّن البرامج والبيانات، وبقية الأجهزة <b>مستفيدون</b> (Clients).",p:"٩٧"},
+  {id:"k0",x:270,y:110,ic:"🗄️",l:"خادم",hl:"k"},{id:"k1",x:215,y:190,ic:"💻",l:"",hl:"k"},{id:"k2",x:325,y:190,ic:"💻",l:"",hl:"k"}],
+ links:[["p1","p2"],["p2","p3"],["p3","p1"],["k0","k1"],["k0","k2"]]},
+{type:"mcq",pg:"٩٥",tag:"المحطة ٣ · سؤال",q:"ما <b>أصغر</b> أنواع الشبكات؟",o:["PAN","LAN","MAN","WAN"],a:0,x:"شبكة المنطقة الشخصية PAN تشمل الأجهزة القريبة من الشخص."},
+{type:"mcq",pg:"٩٧",tag:"المحطة ٣ · سؤال",q:"في أي شبكة يدير جهاز واحد الصلاحيات ويخزّن البيانات؟",o:["الخادم/المستفيد","التناظرية","الشخصية PAN","الشبكة الخطية"],a:0,x:"في شبكة الخادم/المستفيد يتولّى الخادم إدارة الصلاحيات."},
+{type:"email",pg:"١٠٧",tag:"المحطة ٤ · البريد الإلكتروني",title:"عنوان البريد الإلكتروني",
+ lead:"اضغطا على كل جزء من العنوان."},
+{type:"mcq",pg:"١٠٨",tag:"المحطة ٤ · سؤال",q:"وصلت رسالة تطلب كلمة المرور لتفعيل جائزة. هذه غالبًا:",o:["رسالة تصيّد Phishing","رسالة رسمية من المدرسة","رسالة من صديقة","تحديث للنظام"],a:0,x:"رسائل التصيّد تحاول سرقة بياناتنا. لا نرسل كلمة المرور لأحد، ونحذف الرسالة."},
+{type:"mcq",pg:"١٠٦",tag:"المحطة ٤ · سؤال",q:"الثلاجة التي تتصل بالإنترنت وترسل تنبيهًا للهاتف مثال على:",o:["إنترنت الأشياء IoT","البريد الإلكتروني","الشبكة التناظرية","البروتوكول FTP"],a:0,x:"إنترنت الأشياء: أجهزة من حولنا تتصل بالإنترنت وتتبادل البيانات."},
+{type:"perf",pg:"١١٣–١١٦",tag:"المحطة ٥ · أداء الشبكة",title:"لماذا الشبكة بطيئة؟",
+ lead:"حرّكا المنزلقات الثلاثة وراقبا <b>زمن وصول البيانات</b>. جرّبا أن تجعلا الشبكة بطيئة ثم سريعة."},
+{type:"mcq",pg:"١١٤",tag:"المحطة ٥ · سؤال",q:"ماذا نسمّي الوقت الذي تستغرقه البيانات للانتقال بين الأجهزة؟",o:["تأخّر وصول البيانات Delay","نطاق الشبكة Bandwidth","الموثوقية","البروتوكول"],a:0,x:"كلما زاد التأخّر (Delay) زاد وقت الانتظار وضعف الأداء."},
+{type:"mcq",pg:"١١٤–١١٦",tag:"المحطة ٥ · سؤال",q:"كثرة المستخدمين الذين ينزّلون ملفات كبيرة في الوقت نفسه تؤدي إلى:",o:["زيادة التأخّر وبطء الشبكة","زيادة سرعة الشبكة","توقف الكهرباء","تغيّر نوع الشبكة"],a:0,x:"زيادة حجم البيانات المتبادلة (Load) تضغط على نطاق الشبكة فيزيد التأخّر."},
+{type:"mcq",pg:"١١٧",tag:"المحطة ٥ · سؤال",q:"أي إجراء يحمي شبكتنا؟",o:["تشغيل جدار الحماية Firewall وتحديث النظام","إطفاء الحاسوب أثناء التحديث","مشاركة كلمة المرور مع الجميع","فتح كل الروابط"],a:0,x:"جدار الحماية وتحديث النظام من إجراءات الأمان المهمة."},
+{type:"final"}];
+
+const TERMS=[
+ ["الموجّه Router","يربط بين شبكات مختلفة ويوجّه البيانات","٨٠"],
+ ["المحوّل Switch","يرسل البيانات إلى الجهاز المقصود فقط","٨٠"],
+ ["الموزّع Hub","يرسل البيانات إلى جميع الأجهزة","٨٠"],
+ ["الخادم Server","حاسوب مركزي يقدّم الخدمات ويدير الصلاحيات","٧٩"],
+ ["بطاقة الشبكة NIC","تسمح للحاسوب بالاتصال بالشبكة","٧٦"],
+ ["سلكي / لاسلكي","كبلات / موجات راديو ودقيقة وأشعة تحت حمراء","٧٧"],
+ ["البروتوكول","قواعد نقل البيانات: TCP/IP، HTTP، HTTPS، FTP، SMTP","٨١–٨٢"],
+ ["النجمي Star","الكل متصل بجهاز مركزي","٨٩"],
+ ["الخطي Bus","الكل متصل بخط رئيسي له بداية ونهاية","٨٨"],
+ ["الحلقي Ring","كل جهاز متصل بجهازين","٩٠"],
+ ["التشابكي Mesh","كل جهاز متصل بالجميع","٩٠"],
+ ["PAN / LAN / MAN / WAN","شخصية / محلية / حضرية / واسعة","٩٥–٩٦"],
+ ["تناظرية / خادم ومستفيد","أجهزة متساوية / خادم يدير الشبكة","٩٧"],
+ ["Delay / Bandwidth / Load","تأخّر الوصول / نطاق الشبكة / حجم البيانات","١١٤–١١٦"]];
+function tagCard(host){
+  host.innerHTML=`<div class="tl"></div>`;const tl=host.querySelector(".tl");
+  TERMS.forEach(r=>{const b=document.createElement("div");b.className="trow";b.innerHTML=`<b style="min-width:120px">${r[0]}</b><span>${r[1]} <span class="pgref">📖 ص ${r[2]}</span></span>`;tl.append(b);});
+}
+const paintBlock=t=>esc(t);
+
+/* ---------- رسوم الشبكة ---------- */
+const NS="http://www.w3.org/2000/svg";
+function svgEl(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.append(e);return e;}
+function nodeG(svg,n){const g=svgEl("g",{class:"nd","data-id":n.id,transform:`translate(${n.x},${n.y})`},svg);
+  svgEl("circle",{r:n.small?16:22,class:"ndc"},g);const t=svgEl("text",{y:7,"text-anchor":"middle","font-size":n.small?16:22},g);t.textContent=n.ic;
+  if(n.l){const l=svgEl("text",{y:n.small?30:38,"text-anchor":"middle","font-size":13,class:"ndl"},g);l.textContent=n.l;}return g;}
+
+function rDiag(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="netbox"></div><div class="exp"></div>`);
+  const svg=svgEl("svg",{viewBox:`0 0 ${s.w} ${s.h}`,class:"netsvg"});b.querySelector(".netbox").append(svg);
+  const pos=Object.fromEntries(s.nodes.map(n=>[n.id,n]));
+  s.links.forEach(([a,c,wl])=>svgEl("line",{x1:pos[a].x,y1:pos[a].y,x2:pos[c].x,y2:pos[c].y,class:"lk"+(wl?" wl":""),"data-a":a,"data-b":c},svg));
+  const seen=st.seen[i]=st.seen[i]||[],exp=b.querySelector(".exp");
+  s.nodes.forEach((n,k)=>{const g=nodeG(svg,n);if(n.e)g.classList.add(seen.includes(k)?"seen":"tap");
+    const key=n.e?n.id:n.hl;if(!key)return;
+    g.onclick=()=>{const kk=s.nodes.findIndex(x=>x.id===key),N=s.nodes[kk];svg.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));
+      svg.querySelectorAll(".nd").forEach(x=>{const nn=pos[x.dataset.id];if(nn.id===key||nn.hl===key)x.classList.add("on");});
+      svg.querySelectorAll(".lk").forEach(l=>{const A=pos[l.dataset.a];if(A.hl===key||l.dataset.a===key||l.dataset.b===key)l.classList.add("on");});
+      exp.innerHTML=N.e+` <span class="pgref">📖 ص ${N.p}</span>`;
+      if(!seen.includes(kk)){seen.push(kk);save();upd();svg.querySelector(`[data-id="${key}"]`).classList.replace("tap","seen");}};});
+}
+function dDiag(s,i){return s.nodes.filter(n=>n.e).every(n=>(st.seen[i]||[]).includes(s.nodes.indexOf(n)));}
+
+function rHub(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+  <div class="boxbtns"><button data-m="hub">⏺️ موزّع Hub</button><button data-m="sw">🔀 محوّل Switch</button></div>
+  <div class="netbox"></div><div class="boxbtns"><button class="go">📨 أرسلا من أ إلى ج</button></div><div class="exp"></div>`);
+  const svg=svgEl("svg",{viewBox:"0 0 360 250",class:"netsvg"});b.querySelector(".netbox").append(svg);
+  const P={x:{x:180,y:125,ic:"⏺️",l:""},a:{x:50,y:40,ic:"💻",l:"أ"},b:{x:310,y:40,ic:"💻",l:"ب"},c:{x:310,y:210,ic:"💻",l:"ج"},d:{x:50,y:210,ic:"💻",l:"د"}};
+  ["a","b","c","d"].forEach(k=>svgEl("line",{x1:P[k].x,y1:P[k].y,x2:180,y2:125,class:"lk"},svg));
+  const G={};for(const k in P)G[k]=nodeG(svg,Object.assign({id:k},P[k]));
+  const seen=st.seen[i]=st.seen[i]||[],exp=b.querySelector(".exp");let mode=null,busy=false;
+  const setM=m=>{mode=m;G.x.querySelector("text").textContent=m==="hub"?"⏺️":"🔀";
+    b.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x.dataset.m===m));exp.innerHTML="اضغطا «أرسلا من أ إلى ج».";};
+  b.querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>setM(x.dataset.m));
+  const dot=(from,to,dur)=>new Promise(r=>{const c=svgEl("circle",{r:8,class:"pkt",cx:from.x,cy:from.y},svg);const t0=performance.now();
+    const f=t=>{const k=Math.min(1,(t-t0)/dur);c.setAttribute("cx",from.x+(to.x-from.x)*k);c.setAttribute("cy",from.y+(to.y-from.y)*k);if(k<1)requestAnimationFrame(f);else{c.remove();r();}};requestAnimationFrame(f);});
+  b.querySelector(".go").onclick=async()=>{if(!mode){exp.innerHTML="اختارا الجهاز في الوسط أولًا: موزّع أم محوّل؟";return;}if(busy)return;busy=true;
+    Object.values(G).forEach(g=>g.classList.remove("got","no"));
+    await dot(P.a,P.x,700);const tg=mode==="hub"?["b","c","d"]:["c"];
+    await Promise.all(tg.map(k=>dot(P.x,P[k],700)));tg.forEach(k=>G[k].classList.add(k==="c"?"got":"no"));
+    exp.innerHTML=(mode==="hub"?`<b>الموزّع</b> أرسل البيانات إلى <b>كل الأجهزة</b> (ب، ج، د) مع أنها لـ ج فقط، فيزيد الضغط على الشبكة.`:`<b>المحوّل</b> أرسل البيانات إلى <b>ج فقط</b>، الجهاز المقصود، فيقلّ الضغط على الشبكة ويتحسّن الأداء.`)+` <span class="pgref">📖 ص ${s.pg}</span>`;
+    if(!seen.includes(mode)){seen.push(mode);save();upd();}busy=false;};
+}
+function dHub(s,i){return (st.seen[i]||[]).length>=2;}
+
+/* ---------- محاكي تركيب الشبكة وفكفكتها ---------- */
+const TOPO={
+ star:{nodes:{a:[50,40],b:[310,40],c:[310,215],d:[50,215],S:[180,128]},fixed:[],ic:{S:"🔀"},lb:{S:"محوّل"},
+   target:[["a","S"],["b","S"],["c","S"],["d","S"]]},
+ ring:{nodes:{a:[180,30],b:[320,128],c:[180,225],d:[40,128]},fixed:[],target:"ring"},
+ mesh:{nodes:{a:[60,40],b:[300,40],c:[300,215],d:[60,215]},fixed:[],target:"mesh"},
+ bus:{nodes:{a:[60,40],b:[150,40],c:[240,40],d:[330,40],t1:[60,180],t2:[150,180],t3:[240,180],t4:[330,180],E1:[15,180],E2:[365,180]},
+   fixed:[["E1","t1"],["t1","t2"],["t2","t3"],["t3","t4"],["t4","E2"]],ic:{t1:"•",t2:"•",t3:"•",t4:"•",E1:"⛔",E2:"⛔"},lb:{E1:"بداية",E2:"نهاية"},small:["t1","t2","t3","t4","E1","E2"],
+   target:[["a","t1"],["b","t2"],["c","t3"],["d","t4"]]}};
+const ek=(a,b)=>[a,b].sort().join("-");
+function topoOK(T,edges){const E=new Set(edges.map(e=>ek(...e)));const pcs=["a","b","c","d"];
+  if(Array.isArray(T.target)){return E.size===T.target.length&&T.target.every(e=>E.has(ek(...e)));}
+  if(T.target==="mesh"){return E.size===6;}
+  if(T.target==="ring"){if(E.size!==4)return false;const deg={};edges.forEach(([x,y])=>{deg[x]=(deg[x]||0)+1;deg[y]=(deg[y]||0)+1;});return pcs.every(p=>deg[p]===2);}
+}
+function rNet(b,s,i){
+  const T=TOPO[s.topo];
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+  <div class="phase"></div><div class="netbox"></div>
+  <div class="boxbtns"><button class="chk">✔ تحقّقا من التركيب</button><button class="clr">↺ ابدآ من جديد</button></div><div class="fb"></div>`);
+  const svg=svgEl("svg",{viewBox:"0 0 380 260",class:"netsvg"});b.querySelector(".netbox").append(svg);
+  const lay=svgEl("g",{},svg),ndl=svgEl("g",{},svg);
+  const P=T.nodes,fb=b.querySelector(".fb"),ph=b.querySelector(".phase");
+  const save2=()=>{st.code[i]=JSON.stringify(S);save();};
+  let S=st.code[i]?JSON.parse(st.code[i]):{edges:[],phase:"build",cut:null,miss:0,dead:null};
+  if(st.done[i]&&S.phase==="build")S.phase="cut";
+  let sel=null;const G={};
+  for(const k in P){G[k]=nodeG(ndl,{id:k,x:P[k][0],y:P[k][1],ic:(T.ic&&T.ic[k])||"💻",l:(T.lb&&T.lb[k])||(["a","b","c","d"].includes(k)?{a:"أ",b:"ب",c:"ج",d:"د"}[k]:""),small:(T.small||[]).includes(k)});}
+  const draw=()=>{lay.innerHTML="";
+    T.fixed.forEach(([x,y])=>{const l=svgEl("line",{x1:P[x][0],y1:P[x][1],x2:P[y][0],y2:P[y][1],class:"lk main"+(S.cut===ek(x,y)?" cut":"")},lay);
+      if(S.phase==="cut")l.onclick=()=>doCut(ek(x,y),true);});
+    S.edges.forEach(([x,y])=>{const l=svgEl("line",{x1:P[x][0],y1:P[x][1],x2:P[y][0],y2:P[y][1],class:"lk usr"+(S.cut===ek(x,y)?" cut":"")},lay);
+      l.onclick=()=>{if(S.phase==="build"){S.edges=S.edges.filter(e=>ek(...e)!==ek(x,y));save2();draw();fb.className="fb";fb.textContent="أزلتما الكبل.";}else doCut(ek(x,y),false);};});
+    for(const k in G){G[k].classList.remove("sel","ok2","dead");}
+    if(S.phase==="cut"&&S.dead){for(const k in G)if(["a","b","c","d"].includes(k))G[k].classList.add(S.dead.includes(k)?"dead":"ok2");if(S.dead.includes("S"))G.S&&G.S.classList.add("dead");}
+    ph.innerHTML=S.phase==="build"?`<div class="note">🛠️ <b>المرحلة ١ · التركيب:</b> اضغطا على جهاز ثم على جهاز آخر لتمدّا كبلًا. للحذف اضغطا على الكبل. ثم اضغطا «تحقّقا».</div>`
+      :`<div class="note">✂️ <b>المرحلة ٢ · الفكفكة:</b> اضغطا على أي كبل لقطعه${s.topo==="star"?" أو على المحوّل لتعطيله":""}، وانظرا ماذا يحدث للشبكة.</div>`;
+    b.querySelector(".chk").style.display=S.phase==="build"?"":"none";
+    b.querySelector(".clr").textContent=S.phase==="build"?"↺ ابدآ من جديد":"🔧 أصلحا الكبل";};
+  const doCut=(key,isMain,dev)=>{
+    if(S.cut===key){S.cut=null;S.dead=null;save2();draw();fb.className="fb";fb.textContent="أُصلح الكبل، وعادت الشبكة تعمل.";return;}
+    S.cut=key;let msg;const pcs=["a","b","c","d"];
+    if(s.topo==="star"){if(dev){S.dead=pcs.concat(["S"]);msg="تعطّل <b>المحوّل المركزي</b>، فتوقفت <b>الشبكة كلها</b>.";}
+      else{const pc=key.split("-").find(x=>x!=="S");S.dead=[pc];msg=`انقطع كبل جهاز واحد، فتوقف <b>هذا الجهاز فقط</b> وبقية الشبكة تعمل.`;}}
+    else if(s.topo==="bus"){if(isMain){S.dead=pcs.slice();msg="انقطع <b>خط الاتصال الرئيسي</b>، فتوقفت <b>الشبكة كلها</b>. هذا أبرز عيوب النموذج الخطي.";}
+      else{const pc=key.split("-").find(x=>pcs.includes(x));S.dead=[pc];msg="انقطع كبل جهاز واحد، فتوقف هذا الجهاز فقط، والخط الرئيسي ما زال يعمل.";}}
+    else if(s.topo==="ring"){S.dead=pcs.slice();msg="في النموذج الحلقي تنتقل البيانات في اتجاه واحد مرورًا بكل الأجهزة، فانقطاع كبل واحد يوقف <b>الشبكة كلها</b>.";}
+    else{S.dead=[];msg="الشبكة <b>ما زالت تعمل</b>! البيانات تسلك <b>مسارًا بديلًا</b> عبر جهاز آخر. لهذا يتميّز التشابكي بموثوقية عالية.";}
+    fb.className="fb "+(S.dead.length?"bad":"good");fb.innerHTML=msg+` <span class="pgref">📖 ص ${s.pg}</span> <br>اضغطا «🔧 أصلحا الكبل» لإعادته.`;
+    if(!st.done[i]){st.done[i]=1;st.pts[i]=S.miss?1:2;upd();}save2();draw();};
+  for(const k in G){G[k].onclick=()=>{
+    if(S.phase==="cut"){if(s.topo==="star"&&k==="S")doCut("dev-S",false,true);return;}
+    if((T.small||[]).includes(k)&&!(s.topo==="bus"&&/^t/.test(k)))return;
+    if(!sel){sel=k;G[k].classList.add("sel");return;}
+    if(sel===k){G[k].classList.remove("sel");sel=null;return;}
+    const e=[sel,k];G[sel].classList.remove("sel");sel=null;
+    if(!S.edges.some(x=>ek(...x)===ek(...e))&&!T.fixed.some(x=>ek(...x)===ek(...e)))S.edges.push(e);save2();draw();};}
+  b.querySelector(".chk").onclick=()=>{
+    if(topoOK(T,S.edges)){S.phase="cut";save2();draw();fb.className="fb good";fb.innerHTML=`✔ أحسنتما! ركّبتما ${s.title.replace(/ .$/,"")} صحيحًا. الآن فكّكا الشبكة.`;}
+    else{S.miss++;save2();fb.className="fb bad";fb.innerHTML=`ليس بعد. ${({star:"كل حاسوب يحتاج كبلًا واحدًا إلى المحوّل، ولا كبلات بين الحواسيب.",bus:"كل حاسوب يتصل بالنقطة التي تحته على الخط الرئيسي فقط.",ring:"كل حاسوب يتصل بجهازين فقط، والكبلات الأربعة تصنع حلقة مغلقة.",mesh:"كل حاسوب يحتاج كبلًا إلى كل حاسوب آخر: ٦ كبلات."})[s.topo]} <span class="pgref">📖 ص ${s.pg}</span>`;}};
+  b.querySelector(".clr").onclick=()=>{if(S.phase==="build"){S.edges=[];}else{S.cut=null;S.dead=null;fb.className="fb";fb.textContent="أُصلح الكبل، وعادت الشبكة تعمل.";}save2();draw();};
+  draw();if(st.done[i]&&!S.cut){fb.className="fb good";fb.textContent="✔ ركّبتما الشبكة. جرّبا قطع كبل آخر.";}
+}
+
+function rScale(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="netbox scale"></div><div class="exp"></div>`);
+  const D=[["PAN","شبكة المنطقة الشخصية","أصغر الشبكات: أجهزة الشخص القريبة منه، مثل سماعة البلوتوث مع الهاتف، أو الطابعة مع الحاسوب، أو الساعة الذكية.","٩٥",40,"🎧"],
+   ["LAN","شبكة المنطقة المحلية","منطقة صغيرة نسبيًّا مثل المنزل أو مختبر الحاسوب والمكتبة في المدرسة.","٩٥",75,"🏫"],
+   ["MAN","شبكة المنطقة الحضرية","أبعد من المحلية: قد تشمل مدينة كاملة أو جامعة.","٩٦",110,"🏙️"],
+   ["WAN","شبكة المنطقة الواسعة","أكبر الشبكات: مناطق ممتدة في أنحاء العالم، وأبرز مثال عليها الإنترنت.","٩٦",145,"🌍"]];
+  const svg=svgEl("svg",{viewBox:"0 0 320 320",class:"netsvg"});b.querySelector(".scale").append(svg);
+  const seen=st.seen[i]=st.seen[i]||[],exp=b.querySelector(".exp");
+  D.slice().reverse().forEach(d=>{const k=D.indexOf(d);const g=svgEl("g",{class:"ring"+(seen.includes(k)?" seen":""),"data-k":k},svg);
+    svgEl("circle",{cx:160,cy:160,r:d[4]},g);const t=svgEl("text",{x:160,y:160-d[4]+18,"text-anchor":"middle","font-size":13,"font-weight":700},g);t.textContent=d[5]+" "+d[0];
+    g.onclick=e=>{e.stopPropagation();svg.querySelectorAll(".ring").forEach(x=>x.classList.toggle("on",+x.dataset.k===k));
+      exp.innerHTML=`<b>${d[0]} · ${d[1]}</b>: ${d[2]} <span class="pgref">📖 ص ${d[3]}</span>`;if(!seen.includes(k)){seen.push(k);g.classList.add("seen");save();upd();}};});
+  svgEl("text",{x:160,y:166,"text-anchor":"middle","font-size":20},svg).textContent="🧍";
+}
+function dScale(s,i){return (st.seen[i]||[]).length>=4;}
+
+function rEmail(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+  <div class="anat"><span class="seg" data-k="0">ahmad</span><span class="seg" data-k="1">@</span><span class="seg" data-k="2">gmail.com</span></div><div class="exp"></div>`);
+  const E=["<b>اسم المستخدم</b> (User name): الاسم الذي يختاره صاحب البريد، ولا يتكرّر عند نفس مزوّد الخدمة.","الرمز <b>@</b> ويُقرأ «at»: يفصل اسم المستخدم عن اسم مزوّد الخدمة.","<b>اسم مزوّد الخدمة (النطاق)</b>: الشركة التي تقدّم البريد، مثل gmail أو outlook، ثم امتداده مثل com."];
+  const seen=st.seen[i]=st.seen[i]||[],exp=b.querySelector(".exp");
+  b.querySelectorAll(".seg").forEach(x=>x.onclick=()=>{const k=+x.dataset.k;b.querySelectorAll(".seg").forEach(y=>y.classList.toggle("on",y===x));
+    exp.innerHTML=E[k]+` <span class="pgref">📖 ص ${s.pg}</span>`;if(!seen.includes(k)){seen.push(k);save();upd();}});
+}
+function dEmail(s,i){return (st.seen[i]||[]).length>=3;}
+
+function rPerf(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+  <label>👥 عدد المستخدمين في الوقت نفسه: <b class="v1"></b><input type="range" min="1" max="30" value="5" class="r1"></label>
+  <label>📁 حجم الملف (حجم البيانات المتبادلة Load): <b class="v2"></b><input type="range" min="1" max="100" value="10" class="r2"></label>
+  <label>🛣️ نطاق الشبكة Bandwidth: <b class="v3"></b><input type="range" min="5" max="100" value="50" class="r3"></label>
+  <div class="road"><div class="car">📦</div></div><div class="meter"><i></i></div><div class="exp"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[],exp=b.querySelector(".exp");const R=k=>+b.querySelector(".r"+k).value;let t0=null;
+  const calc=()=>{const u=R(1),f=R(2),bw=R(3);b.querySelector(".v1").textContent=u;b.querySelector(".v2").textContent=f+" ميغابايت";b.querySelector(".v3").textContent=bw+" Mbps";
+    const delay=Math.min(20,(u*f*8)/(bw*12));const pct=Math.min(100,delay*5);
+    b.querySelector(".meter i").style.width=pct+"%";b.querySelector(".meter i").style.background=pct<30?"#2e7d32":pct<70?"#f39c12":"#b3261e";
+    b.querySelector(".car").style.animationDuration=(0.6+delay*0.4)+"s";
+    const lvl=pct<30?"slow0":pct<70?"mid":"fast0";
+    exp.innerHTML=`زمن الوصول التقريبي: <b>${delay.toFixed(1)} ثانية</b> · ${pct<30?"الشبكة سريعة ✅":pct<70?"الشبكة متوسطة ⚠️":"الشبكة بطيئة: <b>تأخّر Delay</b> كبير ⛔"}<br>
+    كلما زاد عدد المستخدمين وحجم البيانات (Load) زاد التأخّر، وكلما اتّسع نطاق الشبكة (Bandwidth) قلّ التأخّر. <span class="pgref">📖 ص ${s.pg}</span>`;
+    if(!seen.includes(lvl)&&lvl!=="mid"){seen.push(lvl);save();upd();}};
+  b.querySelectorAll("input[type=range]").forEach(x=>x.oninput=calc);calc();
+}
+function dPerf(s,i){const v=st.seen[i]||[];return v.includes("slow0")&&v.includes("fast0");}
+
+const EXTRA_R={diag:rDiag,hubsw:rHub,netsim:rNet,scale:rScale,email:rEmail,perf:rPerf};
+const EXTRA_D={diag:dDiag,hubsw:dHub,scale:dScale,email:dEmail,perf:dPerf};
+
+const PART=2;
+const SCREENS=PART===1?P1:P2;
+
+/* ================== الحالة ================== */
+let st={v:4,i:0,pts:{},done:{},hint:{},code:{},seen:{},n1:"",n2:"",cls:"",start:Date.now(),end:null,counted:0};
+let OLD=false;try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){OLD=!s.v;st=Object.assign(st,s);if(OLD)st.v=0;}}catch(e){}
+{const V=4,sv=OLD?1:(st.v||1);if(sv<V){const old=[];SCREENS.forEach((x,k)=>{if((x.nu||1)<=sv)old.push(k);});const m=k=>{k=+k;return old[k]!==undefined?old[k]:k;};
+ const sh=o=>{const n={};for(const k in (o||{}))n[m(k)]=o[k];return n;};["pts","done","hint","code","seen"].forEach(k=>st[k]=sh(st[k]));st.i=m(st.i||0);}
+ st.v=V;}
+if(!st.n1){try{const o=JSON.parse(localStorage.getItem("jofeh:g7-u2-l2-6")||"null");if(o){st.n1=o.n1||"";st.n2=o.n2||"";st.cls=o.cls||"";}}catch(e){}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const TOTAL=SCREENS.reduce((t,s)=>t+(s.type==="sim"||s.type==="sort"||s.type==="netsim"?2:s.type==="mcq"?1:0),0);
+const score=()=>Object.values(st.pts).reduce((a,b)=>a+b,0);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+
+const main=$("#main");
+function isDone(i){const s=SCREENS[i];
+  if(EXTRA_D[s.type])return EXTRA_D[s.type](s,i);
+  if(s.type==="names")return !!(st.n1.trim()&&st.cls);
+  if(s.type==="concept")return s.lines.filter(l=>l.e).every((l,k)=>(st.seen[i]||[]).includes(s.lines.indexOf(l)));
+  if(s.type==="tags")return true;
+  if(s.type==="hsize")return (st.seen[i]||[]).length>=6;
+  if(s.type==="altdemo")return (st.seen[i]||[]).length>=1;
+  if(s.type==="tbuild")return !!st.done[i];
+  if(s.type==="rules")return (st.seen[i]||[]).length>=s.rules.length;
+  if(s.type==="box")return (st.seen[i]||[]).length>=3;
+  if(s.type==="anatomy")return (st.seen[i]||[]).length>=s.parts.length;
+  if(s.type==="final")return true; return !!st.done[i];}
+
+function render(){
+  main.innerHTML="";const i=st.i,s=SCREENS[i];
+  const box=document.createElement("section");box.className="scr cur";main.append(box);
+  if(s.tag)box.insertAdjacentHTML("beforeend",`<span class="tag">${s.tag}</span>`);
+  if(s.pg)box.insertAdjacentHTML("beforeend",` <span class="tag book">📖 كتاب الطالب ص ${s.pg}</span>`);
+  Object.assign({names:rNames,concept:rConcept,sim:rSim,mcq:rMcq,final:rFinal,anatomy:rAnat,sort:rSort,box:rBox,fill:rFill,rules:rRules,tags:rTags,hsize:rH,altdemo:rAlt,tbuild:rTB},EXTRA_R)[s.type](box,s,i);
+  upd();window.scrollTo(0,0);
+}
+function upd(){
+  try{updSend();}catch(e){}
+  $("#score").textContent=score()+" / "+TOTAL;
+  $("#bar i").style.width=(100*st.i/(SCREENS.length-1))+"%";
+  $("#prev").style.visibility=st.i>0?"visible":"hidden";
+  const last=st.i===SCREENS.length-1;$("#next").style.display=last?"none":"";
+  $("#next").disabled=!isDone(st.i);$("#next").classList.toggle("pulse",isDone(st.i)&&SCREENS[st.i].type!=="names");
+}
+$("#prev").onclick=()=>{if(st.i>0){st.i--;save();render();}};
+$("#next").onclick=()=>{if(isDone(st.i)&&st.i<SCREENS.length-1){st.i++;if(st.i===SCREENS.length-1&&!st.end)st.end=Date.now();save();render();}};
+
+function rNames(b){
+  b.innerHTML=`<h2>أهلًا بكما 👋</h2>
+  <p class="lead">اللعبة <b>الثانية</b> من لعبتين: <b>أنواع الشبكات، التواصل عبرها، وأداء الشبكة</b>. إن لم تلعبا الأولى بعد، ابدآ بها.</p>
+  <div class="note">⭐ <b>علامة هذه اللعبة جزء من علامة الامتحان الأدائي.</b> أرسلا النتيجة في آخر اللعبة، أو من زر «📤 أرسلا الآن» في الأعلى.</div>
+  <label>الاسم الأول<input id="n1" autocomplete="off"></label>
+  <label>الاسم الثاني (إن كنتما زوجًا على جهاز واحد)<input id="n2" autocomplete="off"></label>
+  <label>الشعبة<select id="cls"><option value="">— اختارا الشعبة —</option><option>السابع أ</option><option>السابع ب</option><option>السابع ج</option></select></label>`;
+  ["n1","n2","cls"].forEach(id=>{const e=b.querySelector("#"+id);e.value=st[id]||"";const f=()=>{st[id]=e.value;save();upd();};e.oninput=f;e.onchange=f;});
+}
+
+function browser(tab,inner){return `<div class="br"><div class="bt"><span data-r="t">${esc(tab)}</span></div><div class="ad">file:///C:/website/index.html</div>${inner}</div>`;}
+
+function rConcept(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>`);
+  const code=document.createElement("div");code.className="code";b.append(code);
+  const exp=document.createElement("div");exp.className="exp";b.append(exp);
+  b.insertAdjacentHTML("beforeend",browser(s.tab,`<div class="pg" data-r="all">${s.page}</div>`));
+  const seen=st.seen[i]=st.seen[i]||[];
+  s.lines.forEach((l,k)=>{const d=document.createElement("div");d.innerHTML=paint(l.c);
+    if(l.e)d.classList.add(seen.includes(k)?"seen":"tap");
+    d.onclick=()=>{code.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));d.classList.add("on");
+      b.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl"));
+      if(l.r){const t=b.querySelector(`[data-r="${l.r}"]`);if(t){t.classList.add("hl");}}
+      if(l.e){exp.innerHTML=l.e+(l.p?` <span class="pgref">📖 ص ${l.p}</span>`:"");if(!seen.includes(k)){seen.push(k);d.classList.replace("tap","seen");save();upd();}}
+      else exp.innerHTML="";};
+    code.append(d);});
+}
+
+function rSim(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.task}</p>
+  ${s.line?`<div class="note">✏️ اكتبا في <b>السطر رقم ${s.line}</b> داخل المحرّر (الأرقام على يسار الكود).</div>`:""}
+  ${s.ex?`<div class="note">👀 <b>مثال يشبه المطلوب</b> (غيّرا الكلام بما يناسب السؤال):<div class="pre">${esc(s.ex)}</div></div>`:""}
+  <div class="npp"><div class="tb"><span class="ico"></span>${st.done[i]?"":"*"}C:\\website\\index.html - Notepad++</div>
+  <div class="menu"><span>File</span><span>Edit</span><span>Search</span><span>View</span><span>Encoding</span><span>Language</span><span class="run">Run</span><span>?</span></div>
+  <div class="tools"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="tabs"><b>index.html ✕</b></div>
+  <div class="ed"><div class="gut"></div><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+  <div class="st"><span>Hyper Text Markup Language file</span><span class="pos">Ln : 1</span></div></div>
+  <div class="keys">${["<",">","/","=",'"',"!"].map(k=>`<button data-k="${esc(k)}">${esc(k)}</button>`).join("")}<button data-k="\n">⏎</button></div>
+  <button class="runbtn">▶ تشغيل (Run › Launch in Chrome)</button><button class="hintbtn">💡 تلميح</button>
+  <div class="fbx"></div>
+  ${browser("",`<iframe sandbox="" title="معاينة"></iframe>`)}`);
+  const ta=b.querySelector("textarea"),gut=b.querySelector(".gut"),fbx=b.querySelector(".fbx"),fr=b.querySelector("iframe"),tab=b.querySelector('.bt [data-r="t"]');
+  ta.value=st.code[i]??s.start;
+  const lines=()=>{const n=ta.value.split("\n").length;gut.textContent=Array.from({length:n},(_,k)=>k+1).join("\n");gut.scrollTop=ta.scrollTop;
+    b.querySelector(".pos").textContent="Ln : "+(ta.value.slice(0,ta.selectionStart).split("\n").length)+"    length : "+ta.value.length;};
+  ta.addEventListener("input",()=>{st.code[i]=ta.value;save();lines();});ta.addEventListener("scroll",lines);ta.addEventListener("click",lines);ta.addEventListener("keyup",lines);
+  ta.addEventListener("keydown",e=>{if(e.key==="Tab"){e.preventDefault();ins("  ");}});
+  function ins(t){const a=ta.selectionStart,z=ta.selectionEnd;ta.setRangeText(t,a,z,"end");ta.focus();st.code[i]=ta.value;save();lines();}
+  b.querySelectorAll(".keys button").forEach(k=>{k.onmousedown=e=>e.preventDefault();k.onclick=()=>ins(k.dataset.k);});
+  lines();
+  function run(grade){
+    const src=ta.value, d=new DOMParser().parseFromString(src,"text/html");
+    tab.textContent=d.title||"(بدون عنوان)";
+    fr.srcdoc=src.replace(/(["'])fruit\.jpg\1/gi,'"'+FRUIT+'"').replace(/<body/i,'<body style="font-family:Tahoma,Arial;font-size:16px"');
+    if(!grade)return;
+    const res=s.check(d,src), ok=res.every(r=>r[0]);
+    fbx.innerHTML=`<div class="fb ${ok?"good":"bad"}"><ul class="checks">${res.map(r=>`<li>${r[0]?"✅":"⬜"} ${r[1]}</li>`).join("")}</ul>${ok?"أحسنتما! الكود صحيح 🎉":"عدّلا الكود ثم اضغطا «تشغيل» مرة أخرى."+(s.pg?` <span class="pgref">📖 ارجعا إلى كتاب الطالب ص ${s.pg}</span>`:"")}</div>`;
+    if(ok&&!st.done[i]){st.done[i]=1;st.pts[i]=st.hint[i]?1:2;save();upd();b.querySelector(".tb").lastChild.textContent="C:\\website\\index.html - Notepad++";}
+  }
+  b.querySelector(".runbtn").onclick=()=>run(true);
+  b.querySelector(".hintbtn").onclick=()=>{if(!st.done[i]){st.hint[i]=1;save();}
+    fbx.innerHTML=`<div class="fb" style="background:#fff7e0">💡 اكتبا في المكان المناسب داخل الكود (التلميح يجعل علامة التمرين ١ بدل ٢):<div class="pre">${esc(s.hint)}</div></div>`;};
+  run(false);
+  if(st.done[i])fbx.innerHTML='<div class="fb good">✅ أنجزتما هذا التمرين.</div>';
+}
+
+function rMcq(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2 class="qtext" style="font-size:19px">${s.q}</h2>`);
+  const order=shuffle(s.o.map((_,k)=>k));const fb=document.createElement("div");
+  order.forEach(k=>{const o=document.createElement("button");o.className="opt";o.innerHTML=s.o[k];
+    if(st.done[i]&&k===s.a)o.classList.add("ok");
+    o.onclick=()=>{if(st.done[i])return;
+      if(k===s.a){o.classList.add("ok");if(st.pts[i]===undefined)st.pts[i]=1;st.done[i]=1;fb.className="fb good";fb.innerHTML="✔ "+s.x;}
+      else{o.classList.add("no");st.pts[i]=0;fb.className="fb bad";fb.innerHTML="ليس هذا. "+s.x+" جرّبا مرة أخرى."+(s.pg?` <span class="pgref">📖 ابحثا في كتاب الطالب ص ${s.pg}</span>`:"");}
+      save();upd();};
+    b.append(o);});
+  if(st.done[i]){fb.className="fb good";fb.innerHTML="✔ "+s.x;}
+  b.append(fb);
+}
+
+function rH(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="boxbtns hb"></div>
+  <div class="code"><div class="hcode"></div></div>${browser("العناوين",`<div class="pg hprev" style="min-height:90px"></div>`)}<div class="exp"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[];
+  const show=n=>{b.querySelector(".hcode").innerHTML=paint(`<h${n}>نصائح صحية</h${n}>`);
+    b.querySelector(".hprev").innerHTML=`<h${n} style="margin:4px 0">نصائح صحية</h${n}>`;
+    b.querySelectorAll(".hb button").forEach(x=>x.classList.toggle("on",+x.dataset.n===n));
+    b.querySelector(".exp").innerHTML=`${C("<h"+n+">")} ${n===1?"<b>أكبر</b> عنوان: للعنوان الرئيس في الصفحة.":n===6?"<b>أصغر</b> عنوان.":"عنوان فرعي، أصغر من "+C("<h"+(n-1)+">")+"."} <span class="pgref">📖 ص ${s.pg}</span>`;
+    if(!seen.includes(n)){seen.push(n);save();upd();}};
+  for(let n=1;n<=6;n++){const x=document.createElement("button");x.dataset.n=n;x.textContent="h"+n;x.onclick=()=>show(n);b.querySelector(".hb").append(x);}
+  show(seen.length?seen[seen.length-1]:1);
+}
+function rAlt(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+  <div class="code"><div>${paint('<img src="fruit.jpg" alt="فواكه">')}</div></div>
+  <div class="boxbtns"><button class="tg">🗑️ احذفا ملف الصورة</button></div>
+  ${browser("غذاء صحي",`<div class="pg altpg" style="min-height:150px"></div>`)}<div class="exp"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[];let gone=false;const pgd=b.querySelector(".altpg"),btn=b.querySelector(".tg"),exp=b.querySelector(".exp");
+  const draw=()=>{pgd.innerHTML=gone?`<span class="broken">🖼️ فواكه</span>`:`<img src="${FRUIT}" width="200" alt="فواكه">`;
+    btn.textContent=gone?"↩️ أعيدا ملف الصورة":"🗑️ احذفا ملف الصورة";
+    exp.innerHTML=gone?`الملف fruit.jpg غير موجود، فظهر <b>نص alt</b> مكان الصورة. لهذا نكتب في ${C("alt")} وصفًا واضحًا للصورة. <span class="pgref">📖 ص ${s.pg}</span>`:`المتصفح وجد الملف المكتوب في ${C("src")} فعرض الصورة.`;};
+  btn.onclick=()=>{gone=!gone;draw();if(gone&&!seen.length){seen.push(1);save();upd();}};draw();
+}
+function rTB(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+  <div class="boxbtns"><button class="ar">➕ أضيفا صفًّا &lt;tr&gt;</button><button class="ac">➕ أضيفا خلية &lt;td&gt; للصف الأخير</button><button class="rs">↺ من جديد</button></div>
+  <div class="code tbcode"></div>${browser("جدول",`<div class="pg tbprev" style="min-height:90px"></div>`)}<div class="fb"></div>`);
+  let rows=st.code[i]?JSON.parse(st.code[i]):[];const col=["#e3f2fd","#fce4ec","#e8f5e9","#fff3e0","#ede7f6"],fb=b.querySelector(".fb");
+  const W=["الأحد","مشي","الاثنين","سباحة","الثلاثاء","جري","الأربعاء","رياضة"];let w=0;
+  const draw=()=>{st.code[i]=JSON.stringify(rows);save();
+    let c=`<div>${paint('<table border="1">')}</div>`;rows.forEach((r,k)=>{const bg=`style="background:${col[k%5]}"`;c+=`<div ${bg}>  ${paint("<tr>")}</div>`+r.map(t=>`<div ${bg}>    ${paint("<td>"+t+"</td>")}</div>`).join("")+`<div ${bg}>  ${paint("</tr>")}</div>`;});
+    c+=`<div>${paint("</table>")}</div>`;b.querySelector(".tbcode").innerHTML=c;
+    b.querySelector(".tbprev").innerHTML=rows.length?`<table border="1" style="border-collapse:collapse;text-align:center">${rows.map((r,k)=>`<tr style="background:${col[k%5]}">${r.map(t=>`<td style="padding:4px 12px">${t}</td>`).join("")}</tr>`).join("")}</table>`:`<span style="color:#888">الجدول فارغ: أضيفا صفًّا أولًا.</span>`;
+    const ok=rows.length>=2&&rows.every(r=>r.length>=2);
+    if(ok&&!st.done[i]){st.done[i]=1;save();upd();}
+    fb.className="fb "+(ok||st.done[i]?"good":"");fb.innerHTML=ok?`✔ أحسنتما! ${C("<tr>")} صف، و ${C("<td>")} خلية داخل الصف. كل صف يبدأ بـ ${C("<tr>")} وينتهي بـ ${C("</tr>")}. <span class="pgref">📖 ص ${s.pg}</span>`:`صفوف: ${rows.length} · المطلوب صفّان، وفي كل صف خليتان.`;};
+  b.querySelector(".ar").onclick=()=>{rows.push([]);draw();};
+  b.querySelector(".ac").onclick=()=>{if(!rows.length){fb.className="fb bad";fb.innerHTML=`الخلية تُكتب <b>داخل صف</b>. أضيفا صفًّا ${C("<tr>")} أولًا.`;return;}rows[rows.length-1].push(W[(w++)%W.length]);draw();};
+  b.querySelector(".rs").onclick=()=>{rows=[];draw();};draw();
+}
+
+function rRules(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="rl"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[],rl=b.querySelector(".rl");
+  s.rules.forEach((r,k)=>{const c=document.createElement("div");c.className="rcard"+(seen.includes(k)?" open":"");
+    c.innerHTML=`<div class="rt"><b>${k+1}.</b> ${r.t}</div><div class="rx"><div class="good">✔ <span class="pre">${paint(r.ok)}</span></div><div class="badx">✘ <span class="pre">${paint(r.no)}</span></div><span class="pgref">📖 ص ${r.p}</span></div>`;
+    c.onclick=()=>{c.classList.add("open");if(!seen.includes(k)){seen.push(k);save();upd();}};rl.append(c);});
+}
+function rTags(b,s){b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="tc"></div>`);tagCard(b.querySelector(".tc"));}
+
+function rBox(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+  <div class="boxbtns"><button data-t="p">فقرة p</button><button data-t="h1">عنوان كبير h1</button><button data-t="h3">عنوان أصغر h3</button></div>
+  <div class="boxwrap"><div class="lid top"></div><div class="boxbody"><span class="inside">أهلًا بكم</span></div><div class="lid bot"></div></div>
+  <div class="arrow">⬇️ المتصفح يعرض <b>الكلام فقط</b> ويختفي الغطاءان</div>
+  ${browser("صفحتي",`<div class="pg" style="min-height:70px"><div class="shown">أهلًا بكم</div></div>`)}
+  <div class="exp"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[],exp=b.querySelector(".exp");
+  const info={p:"<b>p</b> = فقرة: الكلام يظهر بحجم عادي.",h1:"<b>h1</b> = أكبر عنوان.",h3:"<b>h3</b> = عنوان أصغر من h1."};
+  const show=t=>{b.querySelector(".top").textContent=`<${t}>`;b.querySelector(".bot").textContent=`</${t}>`;
+    const sh=b.querySelector(".shown");sh.style.fontSize={p:"16px",h1:"32px",h3:"20px"}[t];sh.style.fontWeight=t==="p"?"400":"700";
+    b.querySelectorAll(".boxbtns button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
+    b.querySelector(".boxwrap").classList.remove("pop");void b.querySelector(".boxwrap").offsetWidth;b.querySelector(".boxwrap").classList.add("pop");
+    exp.innerHTML=`${info[t]}<br>غطاء البداية ${C("<"+t+">")} وغطاء النهاية ${C("</"+t+">")}، وفيه شرطة ${C("/")}. <span class="pgref">📖 ص ${s.pg}</span>`;
+    if(!seen.includes(t)){seen.push(t);save();upd();}};
+  b.querySelectorAll(".boxbtns button").forEach(x=>x.onclick=()=>show(x.dataset.t));
+  show(seen[seen.length-1]||"p");
+}
+function rFill(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="code fill"></div>
+  <div class="pool"></div><div class="fb"></div>`);
+  const code=b.querySelector(".fill"),pool=b.querySelector(".pool"),fb=b.querySelector(".fb");let cur=null;const blanks=[];
+  s.lines.forEach((L,li)=>{const row=document.createElement("div");row.style.cursor="default";
+    const ans=L[3];const parts=L[0]===null?[null,L[1],L[2]]:[L[0],L[1],null];
+    parts.forEach(x=>{if(x===null){const bl=document.createElement("button");bl.className="blank";bl.textContent=st.done[i]?ans:"____";bl.dataset.a=ans;
+        bl.onclick=()=>{code.querySelectorAll(".blank").forEach(z=>z.classList.remove("cur"));bl.classList.add("cur");cur=bl;};blanks.push(bl);row.append(bl);}
+      else{const sp=document.createElement("span");sp.innerHTML=paint(x);row.append(sp);}});
+    code.append(row);});
+  if(st.done[i]){blanks.forEach(x=>x.classList.add("ok"));fb.className="fb good";fb.textContent="✔ أكملتما كل الأغطية.";return;}
+  cur=blanks[0];cur.classList.add("cur");
+  s.opts.forEach(o=>{const c=document.createElement("button");c.className="tagchip";c.textContent=o;
+    c.onclick=()=>{if(!cur)return;if(o===cur.dataset.a){cur.textContent=o;cur.classList.remove("cur");cur.classList.add("ok");cur.disabled=true;fb.className="fb good";fb.textContent="✔ صحيح";
+        cur=blanks.find(x=>!x.disabled)||null;if(cur)cur.classList.add("cur");else{st.done[i]=1;save();upd();fb.textContent="✔ أحسنتما! كل علبة لها غطاء بداية وغطاء نهاية بنفس الاسم.";}}
+      else{fb.className="fb bad";fb.innerHTML=`ليس هذا. انظرا إلى اسم الوسم في أول السطر، وهل نحتاج غطاء البداية أم النهاية (فيه ${C("/")})؟ <span class="pgref">📖 ص ${s.pg}</span>`;}};
+    pool.append(c);});
+}
+
+function rAnat(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p>
+  <div class="anat"><div class="el" data-k="elem"><span class="seg" data-k="open">&lt;p <span class="seg in" data-k="attr">dir="rtl"</span>&gt;</span><span class="seg" data-k="content">مرحبًا</span><span class="seg" data-k="close">&lt;/p&gt;</span></div>
+  <div class="el2"><span class="seg" data-k="empty">&lt;br&gt;</span></div></div>
+  <div class="chips"></div><div class="exp"></div>`);
+  const seen=st.seen[i]=st.seen[i]||[],exp=b.querySelector(".exp"),chips=b.querySelector(".chips");
+  const pick=k=>{const j=s.parts.findIndex(x=>x.k===k),pt=s.parts[j];
+    b.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));
+    b.querySelectorAll(`[data-k="${k}"]`).forEach(x=>x.classList.add("on"));
+    exp.innerHTML=pt.e+` <span class="pgref">📖 ص ${pt.p}</span>`;
+    if(!seen.includes(j)){seen.push(j);save();upd();}
+    chips.querySelectorAll("button").forEach((c,n)=>c.classList.toggle("done",seen.includes(n)));};
+  s.parts.forEach((pt,j)=>{const c=document.createElement("button");c.className="chip"+(seen.includes(j)?" done":"");
+    c.innerHTML=["وسم البداية","السمة","المحتوى","وسم النهاية","العنصر","الوسم الفارغ"][j];c.onclick=()=>pick(pt.k);chips.append(c);});
+  b.querySelectorAll(".seg").forEach(x=>x.onclick=e=>{e.stopPropagation();pick(x.dataset.k);});
+  b.querySelector(".el").onclick=()=>pick("elem");
+}
+function rSort(b,s,i){
+  b.insertAdjacentHTML("beforeend",`<h2>${s.title}</h2><p class="lead">${s.lead}</p><div class="pool"></div>
+  <div class="bins">${s.bins.map((t,n)=>`<div class="bin" data-n="${n}"><b>${t}</b><div class="got"></div></div>`).join("")}</div><div class="fb"></div>`);
+  const pool=b.querySelector(".pool"),fb=b.querySelector(".fb");let sel=null,miss=0,left=s.items.length;
+  const items=shuffle(s.items.map(x=>x.slice()));
+  if(st.done[i]){s.items.forEach(([t,n])=>{const c=document.createElement("span");c.className="tagchip ok"+(s.ar?" ar":"");c.textContent=t;b.querySelector(`.bin[data-n="${n}"] .got`).append(c);});fb.className="fb good";fb.textContent="✔ صنّفتما كل الوسوم.";return;}
+  items.forEach(([t,n])=>{const c=document.createElement("button");c.className="tagchip"+(s.ar?" ar":"");c.textContent=t;
+    c.onclick=()=>{pool.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));c.classList.add("sel");sel={c,n};};pool.append(c);});
+  b.querySelectorAll(".bin").forEach(bin=>bin.onclick=()=>{if(!sel)return;
+    if(+bin.dataset.n===sel.n){sel.c.classList.remove("sel");sel.c.classList.add("ok");sel.c.disabled=true;bin.querySelector(".got").append(sel.c);sel=null;left--;fb.className="fb good";fb.textContent="✔ صحيح";
+      if(!left){st.done[i]=1;st.pts[i]=miss?1:2;save();upd();fb.textContent="✔ أحسنتما! صنّفتما كل الوسوم.";}}
+    else{miss++;fb.className="fb bad";fb.innerHTML=`ليس هذا الصندوق. هل لهذا الوسم وسم نهاية؟ <span class="pgref">📖 ص ${s.pg}</span>`;}});
+}
+
+function partialHref(){const clean=x=>String(x||"").replace(/[|\n\r]/g," ").trim();
+  const names=clean([st.n1,st.n2].map(clean).filter(Boolean).join(" و ")),cls=clean(st.cls);if(!names||!cls)return null;
+  const r=bestRec(),sc=Math.max(score(),r.best),secs=Math.round((Date.now()-st.start)/1000),tries=Math.max(r.tries,1),max=TOTAL,lvn=PART,gnum=parseInt(RESULT_FORM.game.replace(/\D/g,""),10);
+  const chk=(sc*7919+secs*104+tries*31+max*17+lvn*101+gnum*1009+52813)%99991;
+  return RESULT_FORM.url+"&"+RESULT_FORM.field+"="+encodeURIComponent([RESULT_FORM.game,lvn,sc,max,secs,tries,names,cls,names,chk].join("|"));}
+function updSend(){const a=$("#sendnow");const h=st.i>0&&st.i<SCREENS.length-1?partialHref():null;a.hidden=!h;if(h)a.href=h;}
+
+function bestRec(){let r={best:-1,secs:0,tries:0};try{r=Object.assign(r,JSON.parse(localStorage.getItem(KEY+":best")||"{}"));}catch(e){}return r;}
+function recordFinish(){if(!st.end||st.counted)return;const r=bestRec(),sc=score(),secs=Math.round((st.end-st.start)/1000);
+  r.tries++;if(sc>r.best||(sc===r.best&&secs<r.secs)){r.best=sc;r.secs=secs;}
+  try{localStorage.setItem(KEY+":best",JSON.stringify(r));}catch(e){}st.counted=1;save();}
+function rFinal(b){
+  recordFinish();
+  const sc=score(),mins=Math.max(1,Math.round((st.end-st.start)/60000));
+  const clean=x=>String(x||"").replace(/[|\n\r]/g," ").trim();
+  const names=clean([st.n1,st.n2].map(clean).filter(Boolean).join(" و ")),cls=clean(st.cls);
+  const r=bestRec(),max=TOTAL,lvn=PART,gnum=parseInt(RESULT_FORM.game.replace(/\D/g,""),10);
+  const chk=(r.best*7919+r.secs*104+r.tries*31+max*17+lvn*101+gnum*1009+52813)%99991;
+  const code=[RESULT_FORM.game,lvn,r.best,max,r.secs,r.tries,names,cls,names,chk].join("|");
+  const href=RESULT_FORM.url+"&"+RESULT_FORM.field+"="+encodeURIComponent(code);
+  b.innerHTML=`<h2>انتهت اللعبة 🎉</h2><div class="big">${sc} / ${TOTAL}</div>
+  <p style="text-align:center">${esc(names)} · ${esc(cls)} · مدّة الإنجاز ${mins} دقيقة</p>
+  <a class="send" id="sendbtn" target="_blank" rel="noopener" href="${href}">📤 إرسال النتيجة</a>
+  <p class="note" style="text-align:center">أفضل نتيجة لكما ${r.best} من ${max} · عدد المحاولات ${r.tries}.<br>يفتح النموذج والرمز جاهز: اضغطا «إرسال» / Submit فقط.</p>
+  
+  <button class="hintbtn" id="again" style="margin-top:12px">↺ اللعب من جديد</button>`;
+  let armed=false;b.querySelector("#again").onclick=e=>{if(!armed){armed=true;e.target.textContent="اضغطا مرة ثانية للتأكيد";return;}
+    const keep={n1:st.n1,n2:st.n2,cls:st.cls};st={v:4,i:1,pts:{},done:{},hint:{},code:{},seen:{},...keep,start:Date.now(),end:null,counted:0};save();render();};
+}
+$("#tagsbtn").onclick=()=>{tagCard($("#ovc"));$("#ov").hidden=false;};$("#ovx").onclick=()=>$("#ov").hidden=true;$("#ov").onclick=e=>{if(e.target.id==="ov")$("#ov").hidden=true;};
+render();
+</script>
+</body>
+</html>
