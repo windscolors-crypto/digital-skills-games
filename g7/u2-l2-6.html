@@ -77,6 +77,11 @@ input,select{font:inherit;width:100%;padding:10px;border:1px solid #ccc;border-r
 .rcard .pre{display:inline-block;padding:2px 10px;margin:0 6px;vertical-align:middle}
 .broken{display:inline-block;border:1px dashed #999;padding:20px 14px;color:#555;font-size:15px}
 .tbcode div{white-space:pre;padding:0 10px}
+.fbcard.shake{animation:popin .25s,shake .45s .1s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:31;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall 1.3s ease-in forwards}
+@keyframes fall{to{top:105%;transform:rotate(720deg)}}
 #fbpop{position:fixed;inset:0;background:#0006;z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
 #fbpop[hidden]{display:none}
 .fbcard{background:#fff;border-radius:18px;max-width:460px;width:100%;overflow:hidden;box-shadow:0 10px 40px #0005;animation:popin .25s}
@@ -753,7 +758,13 @@ $("#tagsbtn").onclick=()=>{tagCard($("#ovc"));$("#ov").hidden=false;};$("#ovx").
 let USER_ACT=0;document.addEventListener("pointerdown",()=>{USER_ACT=Date.now();},true);
 function popFB(good,html){let o=$("#fbpop");if(!o){o=document.createElement("div");o.id="fbpop";document.body.append(o);}
   o.innerHTML=`<div class="fbcard ${good?"g":"r"}"><div class="fbtop">${good?"✔ إجابة صحيحة":"✘ انتبها!"}</div><div class="fbbody">${html}</div><button class="fbok">${good?"فهمنا، نتابع ✔":"فهمنا، سنحاول مرة أخرى"}</button></div>`;
-  o.hidden=false;o.querySelector(".fbok").onclick=()=>{o.hidden=true;};}
+  o.hidden=false;o.querySelector(".fbok").onclick=()=>{o.hidden=true;};fx(good);}
+let AC=null;function tone(fs,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();let t=AC.currentTime;fs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d);t+=d*.8;});}catch(e){}}
+function fx(good){const c=document.querySelector("#fbpop .fbcard");
+  if(good){tone([523,659,784],.16);const box=document.createElement("div");box.className="confetti";
+    for(let k=0;k<40;k++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=["#f39c12","#2e7d32","#1e88e5","#e91e63","#ffd600"][k%5];p.style.animationDelay=(Math.random()*.3)+"s";p.style.transform=`rotate(${Math.random()*360}deg)`;box.append(p);}
+    document.body.append(box);setTimeout(()=>box.remove(),1600);}
+  else{tone([220,180],.2);c&&c.classList.add("shake");}}
 new MutationObserver(ms=>{if(Date.now()-USER_ACT>1500)return;
   for(const m of ms){const el=m.target.nodeType===1?m.target.closest&&m.target.closest(".fb"):m.target.parentElement&&m.target.parentElement.closest(".fb");
     if(!el)continue;const bad=el.classList.contains("bad"),good=el.classList.contains("good");if(!bad&&!good)continue;
