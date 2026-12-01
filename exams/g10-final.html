@@ -212,6 +212,10 @@ select.done{border-color:var(--gd);background:#FFFBEF}
 .scovb{background:#fff;border-radius:14px;padding:14px;max-width:560px;width:100%;font-size:15px}
 .scovb select,.scovb input{font:inherit;font-size:15px;margin:3px;border:2px solid var(--line);border-radius:8px;padding:3px 6px}
 .scc1{background:#eaf7ea;border-radius:10px;padding:6px;margin-top:6px}
+.simex{display:none;background:#F3F8FF;border:2px solid #9BC3F0;border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:16px}
+.simex.on{display:block}.simex .pre{margin-top:6px}
+.simexb,.simchk{margin-top:8px}
+mark.kw{background:#FFE58A;color:inherit;border-radius:4px;padding:0 3px;font-weight:800}
 
 </style>
 </head>
@@ -253,12 +257,12 @@ select.done{border-color:var(--gd);background:#FFFBEF}
     <h2 id="rulesH">📋 قواعد التحدّي</h2>
     <ul class="rules" id="rulesUl">
       <li>🎯 لكلٍّ منكما <b>٢٠ سؤالًا</b> خاصة بها، كل سؤال بـ<b>١٫٢٥</b> علامة = <b>٢٥</b> علامة.</li>
-      <li>🛠️ بعد الأسئلة: <b>مشروع عملي</b> لكلٍّ منكما داخل صفحة الامتحان (صفحة ويب في محاكي Notepad++)، من ٥ خطوات، كل خطوة ٣ علامات = <b>١٥</b> علامة. لا حاجة لفتح أي برنامج أو صفحة أخرى.</li>
+      <li>🛠️ يبدأ الامتحان بـ<b>مشروع عملي</b> لكلٍّ منكما بالدور داخل صفحة الامتحان (صفحة ويب في محاكي Notepad++)، من ٥ خطوات، كل خطوة ٣ علامات = <b>١٥</b> علامة. لا حاجة لفتح أي برنامج أو صفحة أخرى.</li>
       <li>🏆 العلامة الكاملة لكلٍّ منكما <b>٤٠</b>، وتُقرَّب إلى أقرب نصف علامة.</li>
-      <li>🔄 الأسئلة بالتناوب، واسم صاحبة السؤال يظهر في أعلاه، وتُحسب علامته لها. ثم تنفّذ كلٌّ منكما مشروعها بدورها.</li>
+      <li>🔄 بعد المشروعين تأتي الأسئلة بالتناوب، واسم صاحبة السؤال يظهر في أعلاه، وتُحسب علامته لها.</li>
       <li>📘🤝 يُسمح باستخدام الكتاب والتعاون بينكما.</li>
       <li>☝️ لكل طالبة <b>محاولة واحدة فقط</b>.</li>
-      <li>⏳ المدة <b>60 دقيقة</b> للاثنتين معًا؛ وزّعا الوقت: نحو ٣٥ دقيقة للأسئلة و١٠ دقائق لكل مشروع. عند انتهاء الوقت يُغلق الامتحان، ويُحسب ما أُنجز من المشروع.</li>
+      <li>⏳ المدة <b>60 دقيقة</b> للاثنتين معًا؛ وزّعا الوقت: نحو ١٠ دقائق لكل مشروع، ثم نحو ٣٥ دقيقة للأسئلة. عند انتهاء الوقت يُغلق الامتحان، ويُحسب ما أُنجز من المشروع.</li>
       <li>➡️ بعد «اعتماد الإجابة» <b>لا يمكن الرجوع</b> للسؤال السابق.</li>
       <li>🤫 لا تظهر الإجابة الصحيحة ولا صحّة تنفيذ المشروع في أثناء الامتحان.</li>
       <li>🔗 التوصيل: ٤ صحيحة = علامة السؤال كاملة، و٢ أو ٣ = نصفها. 🔢 الترتيب: كله صحيح = كاملة، ونصف الخطوات أو أكثر = نصفها.</li>
@@ -442,18 +446,19 @@ const GC={
   "n": 300000,
   "h": "QhFnOFZCl6qhFihMePM+KJXEWu9uUF0caaCQA78x2Mw="
  },
+ "practice": false,
  "qMark": 1,
  "noBonus": false,
- "easyAfter": 10,
+ "easyAfter": 11,
  "easyBelow": 3.5,
  "rules": [
   "🎯 لكلٍّ منكما <b>٢٠ سؤالًا</b> خاصة بها، كل سؤال بـ<b>١٫٢٥</b> علامة = <b>٢٥</b> علامة.",
-  "🛠️ بعد الأسئلة: <b>مشروع عملي</b> لكلٍّ منكما داخل صفحة الامتحان (صفحة ويب في محاكي Notepad++)، من ٥ خطوات، كل خطوة ٣ علامات = <b>١٥</b> علامة. لا حاجة لفتح أي برنامج أو صفحة أخرى.",
+  "🛠️ يبدأ الامتحان بـ<b>مشروع عملي</b> لكلٍّ منكما بالدور داخل صفحة الامتحان (صفحة ويب في محاكي Notepad++)، من ٥ خطوات، كل خطوة ٣ علامات = <b>١٥</b> علامة. لا حاجة لفتح أي برنامج أو صفحة أخرى.",
   "🏆 العلامة الكاملة لكلٍّ منكما <b>٤٠</b>، وتُقرَّب إلى أقرب نصف علامة.",
-  "🔄 الأسئلة بالتناوب، واسم صاحبة السؤال يظهر في أعلاه، وتُحسب علامته لها. ثم تنفّذ كلٌّ منكما مشروعها بدورها.",
+  "🔄 بعد المشروعين تأتي الأسئلة بالتناوب، واسم صاحبة السؤال يظهر في أعلاه، وتُحسب علامته لها.",
   "📘🤝 يُسمح باستخدام الكتاب والتعاون بينكما.",
   "☝️ لكل طالبة <b>محاولة واحدة فقط</b>.",
-  "⏳ المدة <b>60 دقيقة</b> للاثنتين معًا؛ وزّعا الوقت: نحو ٣٥ دقيقة للأسئلة و١٠ دقائق لكل مشروع. عند انتهاء الوقت يُغلق الامتحان، ويُحسب ما أُنجز من المشروع.",
+  "⏳ المدة <b>60 دقيقة</b> للاثنتين معًا؛ وزّعا الوقت: نحو ١٠ دقائق لكل مشروع، ثم نحو ٣٥ دقيقة للأسئلة. عند انتهاء الوقت يُغلق الامتحان، ويُحسب ما أُنجز من المشروع.",
   "➡️ بعد «اعتماد الإجابة» <b>لا يمكن الرجوع</b> للسؤال السابق.",
   "🤫 لا تظهر الإجابة الصحيحة ولا صحّة تنفيذ المشروع في أثناء الامتحان.",
   "🔗 التوصيل: ٤ صحيحة = علامة السؤال كاملة، و٢ أو ٣ = نصفها. 🔢 الترتيب: كله صحيح = كاملة، ونصف الخطوات أو أكثر = نصفها.",
@@ -569,9 +574,9 @@ function renderSim(body,it,btn){
   let cur=state._step||0;
   const wrap=document.createElement("div");wrap.className="simw";body.appendChild(wrap);
   wrap.innerHTML='<div class="simintro">'+SIM.intro(v)+'</div>'+
-    '<div class="simsteps" id="simSteps"></div><div class="simtask" id="simTask"></div><div id="simWork"></div>'+
+    '<div class="simsteps" id="simSteps"></div><div class="simtask" id="simTask"></div><div class="simex" id="simEx"></div><div id="simWork"></div>'+
     '<div class="row simnav"><button class="btn sec sm" id="simPrev">→ الخطوة السابقة</button><button class="btn sm" id="simNext">الخطوة التالية ←</button></div>'+
-    '<div class="note">🔒 لا تظهر صحّة التنفيذ في أثناء الامتحان. تستطيعين التنقّل بين الخطوات وتعديل عملك حتى تضغطي «تسليم المشروع». كل خطوة ٣ علامات.</div>';
+    (CFG.practice?'<div class="note">🧪 هذا تدريب: اضغطي «تحقّقي من هذه الخطوة» لتعرفي إن كان عملك صحيحًا.</div>':'<div class="note">🔒 لا تظهر صحّة التنفيذ في أثناء الامتحان. تستطيعين التنقّل بين الخطوات وتعديل عملك حتى تضغطي «تسليم المشروع». كل خطوة ٣ علامات.</div>');
   const persist=()=>{S.draft[S.idx]=state;CUR.val=state;save();};
   const work=wrap.querySelector("#simWork");
   SIM.mount(work,state,v,persist,()=>cur);
@@ -579,7 +584,13 @@ function renderSim(body,it,btn){
     state._step=cur;persist();
     wrap.querySelector("#simSteps").innerHTML=SIM.steps.map((s,i)=>'<button class="'+(i===cur?"on":"")+'" data-i="'+i+'">الخطوة '+AR(i+1)+'</button>').join("");
     wrap.querySelectorAll("#simSteps button").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw();});
-    wrap.querySelector("#simTask").innerHTML='<div class="sth">الخطوة '+AR(cur+1)+' من '+AR(SIM.steps.length)+'</div>'+SIM.steps[cur].t(v);
+    wrap.querySelector("#simTask").innerHTML='<div class="sth">الخطوة '+AR(cur+1)+' من '+AR(SIM.steps.length)+'</div>'+SIM.steps[cur].t(v)+
+      (SIM.steps[cur].ex?'<button class="btn sec sm simexb" type="button">👀 مثال مشابه</button>':'')+
+      (CFG.practice?' <button class="btn sm simchk" type="button">🔎 تحقّقي من هذه الخطوة</button><div class="simfb"></div>':'');
+    const exb=wrap.querySelector(".simexb"),exd=wrap.querySelector("#simEx");exd.innerHTML="";exd.classList.remove("on");
+    if(exb)exb.onclick=()=>{const on=!exd.classList.contains("on");exd.classList.toggle("on",on);exd.innerHTML=on?'<div class="sth">👀 مثال مشابه (القيم والأسماء مختلفة عن المطلوب منكِ)</div>'+SIM.steps[cur].ex(v):"";};
+    const chk=wrap.querySelector(".simchk");
+    if(chk)chk.onclick=()=>{let r=[];try{r=SIM.steps[cur].pts(state,v);}catch(e){}const ok=r.filter(x=>x[0]).length;wrap.querySelector(".simfb").innerHTML='<div class="note" style="font-weight:700">'+(ok===r.length?"✅ أحسنتِ! الخطوة صحيحة كاملة ("+AR(ok)+" من "+AR(r.length)+")":"🔧 صحيح منها "+AR(ok)+" من "+AR(r.length)+". راجعي المطلوب وعدّلي ثم تحقّقي مرة أخرى.")+'</div>';};
     wrap.querySelector("#simPrev").disabled=cur===0;
     wrap.querySelector("#simNext").disabled=cur===SIM.steps.length-1;
     if(SIM.onStep)SIM.onStep(work,state,v,cur);
@@ -588,6 +599,10 @@ function renderSim(body,it,btn){
   wrap.querySelector("#simNext").onclick=()=>{if(cur<SIM.steps.length-1){cur++;draw();wrap.scrollIntoView({behavior:"smooth"});}};
   draw();
 }
+
+const HLW=["لا","ليس","ليست","غير","خطأ","الخطأ","خاطئة","الخاطئة","أكبر","أصغر","الأكبر","الأصغر","أول","آخر","فقط","جميع","أولًا","بعد","قبل","داخل","خارج"];
+function hlQ(el){if(!el)return;const t=el.textContent;const re=new RegExp("(^|[\\s«(،:؟])((?:و|ف|ب)?(?:"+HLW.join("|")+"))(?=[\\s»)،.:؟!]|$)","g");
+ const h=esc(t).replace(re,(m,a,w)=>a+'<mark class="kw">'+w+'</mark>');if(h!==esc(t))el.innerHTML=h;}
 
 
 /* ===== مشروع العاشر: صفحة ويب في محاكي Notepad++ ===== */
@@ -601,7 +616,12 @@ const G10V=[
   p:"الخضار والفواكه مفيدة للجسم",pKey:"الخضار",color:"green",size:"18px",
   list:"ul",listName:"قائمة غير مرتّبة (نقطية)",items:["التفاح","الموز","البرتقال"],
   img:"fruit.jpg",alt:"فواكه",href:"https://www.moh.gov.jo",aText:"وزارة الصحة",
-  cap:"جدول وجباتي",th:["الوجبة","الطعام"],td:["الفطور","البيض"]}
+  cap:"جدول وجباتي",th:["الوجبة","الطعام"],td:["الفطور","البيض"]},
+ {topic:"القراءة",title:"القراءة",h1:"أحب القراءة",bg:"lightgreen",
+  p:"أقرأ كتابا كل أسبوع",pKey:"أقرأ",color:"purple",size:"22px",
+  list:"ol",listName:"قائمة مرتّبة (مرقّمة)",items:["القصص","العلوم","الشعر"],
+  img:"book.jpg",alt:"كتاب",href:"https://www.moc.gov.jo",aText:"وزارة الثقافة",
+  cap:"جدول قراءاتي",th:["الكتاب","الصفحات"],td:["قصة","50"]}
 ];
 const IMG_RUN="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120"><rect width="200" height="120" rx="10" fill="#e3f2fd"/><circle cx="100" cy="30" r="12" fill="#5d4037"/><path d="M100 44 L95 75 L80 105 M95 75 L115 100 M98 52 L78 64 M98 52 L122 58" stroke="#1565c0" stroke-width="7" stroke-linecap="round" fill="none"/></svg>');
 const IMG_FRUIT="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="120"><rect width="200" height="120" rx="10" fill="#eaf6e3"/><circle cx="60" cy="70" r="30" fill="#e53935"/><circle cx="120" cy="76" r="24" fill="#fb8c00"/><circle cx="160" cy="54" r="14" fill="#8e24aa"/><circle cx="172" cy="70" r="14" fill="#8e24aa"/></svg>');
@@ -615,27 +635,27 @@ const SIM={
  intro:v=>'نفّذي الخطوات الخمس بالترتيب داخل المحرر (يمكنك الرجوع لأي خطوة). اكتبي الكود بنفسك، ثم اضغطي <b>▶ تشغيل</b> لتري صفحتك في المتصفح.',
  init:v=>({code:'<!DOCTYPE html>\n<html dir="rtl">\n<head>\n  <title></title>\n</head>\n<body>\n\n</body>\n</html>'}),
  steps:[
-  {t:v=>{const d=G10V[v];return '<ol class="stl"><li>اكتبي <b>'+esc(d.title)+'</b> داخل الوسم '+CD("<title>")+'.</li><li>داخل '+CD("<body>")+' أضيفي عنوانًا رئيسًا '+CD("<h1>")+' نصّه: <b>'+esc(d.h1)+'</b>.</li><li>اجعلي لون خلفية الصفحة <b dir="ltr">'+d.bg+'</b> بالسمة '+CD("bgcolor")+' في وسم '+CD("<body>")+'.</li></ol>';},
+  {ex:v=>'<div class="pre" dir="ltr">'+esc('<title>مدرستي</title>\n...\n<body bgcolor="lightblue">\n  <h1>أهلًا بكم</h1>')+'</div>',t:v=>{const d=G10V[v];return '<ol class="stl"><li>اكتبي <b>'+esc(d.title)+'</b> داخل الوسم '+CD("<title>")+'.</li><li>داخل '+CD("<body>")+' أضيفي عنوانًا رئيسًا '+CD("<h1>")+' نصّه: <b>'+esc(d.h1)+'</b>.</li><li>اجعلي لون خلفية الصفحة <b dir="ltr">'+d.bg+'</b> بالسمة '+CD("bgcolor")+' في وسم '+CD("<body>")+'.</li></ol>';},
    pts:(st,v)=>{const d=G10V[v],D=g10Doc(st),h=D.querySelector("h1"),b=D.body;return [
      [simHas(D.title,d.title),"title"],
      [!!h&&simHas(h.textContent,d.h1)&&closedCount(st.code,"h1"),"h1"],
      [!!b&&String(b.getAttribute("bgcolor")||"").trim().toLowerCase()===d.bg,"bgcolor"]];}},
-  {t:v=>{const d=G10V[v];return '<ol class="stl"><li>تحت العنوان أضيفي فقرة '+CD("<p>")+' نصّها: <b>'+esc(d.p)+'</b>.</li><li>اجعلي لون نص الفقرة <b dir="ltr">'+d.color+'</b> باستخدام '+CD('style="color:…;"')+'.</li><li>واجعلي حجم خطها <b dir="ltr">'+d.size+'</b> باستخدام '+CD("font-size")+' في السمة نفسها.</li></ol>';},
+  {ex:v=>'<div class="pre" dir="ltr">'+esc('<p style="color:red; font-size:16px;">نص الفقرة هنا</p>')+'</div>',t:v=>{const d=G10V[v];return '<ol class="stl"><li>تحت العنوان أضيفي فقرة '+CD("<p>")+' نصّها: <b>'+esc(d.p)+'</b>.</li><li>اجعلي لون نص الفقرة <b dir="ltr">'+d.color+'</b> باستخدام '+CD('style="color:…;"')+'.</li><li>واجعلي حجم خطها <b dir="ltr">'+d.size+'</b> باستخدام '+CD("font-size")+' في السمة نفسها.</li></ol>';},
    pts:(st,v)=>{const d=G10V[v],D=g10Doc(st),p=[...D.querySelectorAll("p")].find(x=>simHas(x.textContent,d.pKey));const s=styleOf(p);return [
      [!!p&&closedCount(st.code,"p"),"p"],
      [new RegExp("(^|;)color:"+d.color+"(;|$)").test(s),"color"],
      [new RegExp("(^|;)font-size:"+d.size+"(;|$)").test(s),"size"]];}},
-  {t:v=>{const d=G10V[v];return '<ol class="stl"><li>أضيفي '+d.listName+' بالوسم '+CD("<"+d.list+">")+'.</li><li>فيها ثلاثة عناصر '+CD("<li>")+' كل عنصر مغلق بـ '+CD("</li>")+'.</li><li>العناصر هي: <b>'+d.items.map(esc).join("، ")+'</b>.</li></ol>';},
+  {ex:v=>'<div class="pre" dir="ltr">'+esc('<ul>\n  <li>العنصر الأول</li>\n  <li>العنصر الثاني</li>\n  <li>العنصر الثالث</li>\n</ul>')+'</div>',t:v=>{const d=G10V[v];return '<ol class="stl"><li>أضيفي '+d.listName+' بالوسم '+CD("<"+d.list+">")+'.</li><li>فيها ثلاثة عناصر '+CD("<li>")+' كل عنصر مغلق بـ '+CD("</li>")+'.</li><li>العناصر هي: <b>'+d.items.map(esc).join("، ")+'</b>.</li></ol>';},
    pts:(st,v)=>{const d=G10V[v],D=g10Doc(st),L=D.querySelector(d.list),li=L?[...L.querySelectorAll("li")].filter(x=>x.textContent.trim()):[];return [
      [!!L&&closedCount(st.code,d.list),"list"],
      [li.length>=3&&closedCount(st.code,"li"),"li"],
      [d.items.every(w=>li.some(x=>simHas(x.textContent,w))),"items"]];}},
-  {t:v=>{const d=G10V[v];return '<ol class="stl"><li>أضيفي صورة بالوسم '+CD("<img>")+' ملفها <b dir="ltr">'+d.img+'</b> (السمة '+CD("src")+').</li><li>ونصّها البديل <b>'+esc(d.alt)+'</b> (السمة '+CD("alt")+').</li><li>ثم أضيفي رابطًا '+CD("<a>")+' إلى <b dir="ltr">'+d.href+'</b> نصّه الظاهر: <b>'+esc(d.aText)+'</b>.</li></ol>';},
+  {ex:v=>'<div class="pre" dir="ltr">'+esc('<img src="photo.jpg" alt="وصف الصورة">\n<a href="https://www.example.com">نص الرابط</a>')+'</div>',t:v=>{const d=G10V[v];return '<ol class="stl"><li>أضيفي صورة بالوسم '+CD("<img>")+' ملفها <b dir="ltr">'+d.img+'</b> (السمة '+CD("src")+').</li><li>ونصّها البديل <b>'+esc(d.alt)+'</b> (السمة '+CD("alt")+').</li><li>ثم أضيفي رابطًا '+CD("<a>")+' إلى <b dir="ltr">'+d.href+'</b> نصّه الظاهر: <b>'+esc(d.aText)+'</b>.</li></ol>';},
    pts:(st,v)=>{const d=G10V[v],D=g10Doc(st),im=D.querySelector("img"),a=[...D.querySelectorAll("a")].find(x=>String(x.getAttribute("href")||"").trim().replace(/\/$/,"").toLowerCase()===d.href);return [
      [!!im&&String(im.getAttribute("src")||"").trim().toLowerCase()===d.img,"src"],
      [!!im&&simHas(im.getAttribute("alt"),d.alt),"alt"],
      [!!a&&simHas(a.textContent,d.aText)&&closedCount(st.code,"a"),"a"]];}},
-  {t:v=>{const d=G10V[v];return '<ol class="stl"><li>أضيفي جدولًا '+CD("<table>")+' عنوانه '+CD("<caption>")+': <b>'+esc(d.cap)+'</b>.</li><li>صفّه الأول '+CD("<tr>")+' فيه خليتا عنوان '+CD("<th>")+': <b>'+d.th.map(esc).join("، ")+'</b>.</li><li>وصفّه الثاني فيه خليتا بيانات '+CD("<td>")+': <b>'+d.td.map(esc).join("، ")+'</b>.</li></ol>';},
+  {ex:v=>'<div class="pre" dir="ltr">'+esc('<table border="1">\n  <caption>عنوان الجدول</caption>\n  <tr><th>عنوان ١</th><th>عنوان ٢</th></tr>\n  <tr><td>بيان ١</td><td>بيان ٢</td></tr>\n</table>')+'</div>',t:v=>{const d=G10V[v];return '<ol class="stl"><li>أضيفي جدولًا '+CD("<table>")+' عنوانه '+CD("<caption>")+': <b>'+esc(d.cap)+'</b>.</li><li>صفّه الأول '+CD("<tr>")+' فيه خليتا عنوان '+CD("<th>")+': <b>'+d.th.map(esc).join("، ")+'</b>.</li><li>وصفّه الثاني فيه خليتا بيانات '+CD("<td>")+': <b>'+d.td.map(esc).join("، ")+'</b>.</li></ol>';},
    pts:(st,v)=>{const d=G10V[v],D=g10Doc(st),T=D.querySelector("table"),cap=T&&T.querySelector("caption");
      const rows=T?[...T.querySelectorAll("tr")]:[];
      const hr=rows.find(r=>{const c=[...r.querySelectorAll("th")];return c.length>=2&&d.th.every(w=>c.some(x=>simHas(x.textContent,w)));});
@@ -661,7 +681,7 @@ const SIM={
   function ins(t){const a=ta.selectionStart,z=ta.selectionEnd;ta.setRangeText(t,a,z,"end");ta.focus();upd();}
   box.querySelectorAll(".keys button").forEach(k=>{k.onmousedown=e=>e.preventDefault();k.onclick=()=>ins(k.dataset.k);});
   function run(){const src=ta.value,d=new DOMParser().parseFromString(src,"text/html");tab.textContent=d.title||"(بدون عنوان)";
-    fr.srcdoc=src.replace(/(["'])run\.jpg\1/gi,'"'+IMG_RUN+'"').replace(/(["'])fruit\.jpg\1/gi,'"'+IMG_FRUIT+'"').replace(/<body/i,'<body style="font-family:Tahoma,Arial;font-size:16px"');}
+    fr.srcdoc=src.replace(/(["'])run\.jpg\1/gi,'"'+IMG_RUN+'"').replace(/(["'])[\w-]+\.(jpg|png|jpeg)\1/gi,'"'+IMG_FRUIT+'"').replace(/<body/i,'<body style="font-family:Tahoma,Arial;font-size:16px"');}
   box.querySelector(".runbtn").onclick=run;
   lines();run();
  }
@@ -675,7 +695,7 @@ function MAXK(k){return S.seq.filter(x=>x.s===k).reduce((a,x)=>a+(BY_ID[x.id].t=
 function buildSets(){
   if(CFG.practice){
     const mk=q=>{const it={id:q.id,s:0};if(["mcq","shot","task","app"].includes(q.t))it.perm=shuffle([0,1,2,3]);if(q.t==="match"){it.rows=shuffle([0,1,2,3]);it.opts=shuffle([0,1,2,3]);}if(q.t==="order"){let p;do{p=shuffle(q.steps.map((_,i)=>i));}while(p.every((v,i)=>v===i));it.rows=p;}return it;};
-    return shuffle(BANK).map(mk);
+    const ps=shuffle(BANK).map(mk);ps.unshift({id:SIM_ID,s:0,v:2});return ps;
   }
   const A=[],B=[];
   for(const t of ["mcq","app","tf"]){
@@ -703,7 +723,7 @@ function buildSets(){
   const a=shuffle(A).map(mk), b=shuffle(B).map(mk);
   const seq=[];for(let i=0;i<a.length;i++){seq.push({s:0,...a[i]});seq.push({s:1,...b[i]});}
   const vv=Math.random()<0.5?0:1;
-  seq.push({s:0,id:SIM_ID,v:vv});seq.push({s:1,id:SIM_ID,v:1-vv});
+  seq.unshift({s:0,id:SIM_ID,v:vv},{s:1,id:SIM_ID,v:1-vv});
   return seq;
 }
 
@@ -774,7 +794,7 @@ function tick(){
   $("tTimer").textContent="⏳ "+AR(String(m).padStart(2,"0"))+":"+AR(String(s).padStart(2,"0"));
   $("tTimer").classList.toggle("low",left<5*60000);
   if(left<=0){finish(true);return;}
-  if(!S.paceWarned&&!CFG.practice&&left<=25*60000&&CUR&&CUR.q.t!=="sim"&&S.seq.slice(S.idx).filter(x=>x.id!==SIM_ID).length>6){S.paceWarned=true;save();ask("⏳ بقي ٢٥ دقيقة فقط، وما زالت أمامكما أسئلة كثيرة. ولكلٍّ منكما في آخر الامتحان مشروع عملي بـ١٥ علامة يحتاج نحو ١٠ دقائق. أسرعا قليلًا في الأسئلة الباقية.",()=>{});}
+  if(!S.paceWarned&&!CFG.practice&&left<=25*60000&&CUR&&CUR.q.t!=="sim"&&S.seq.slice(S.idx).filter(x=>x.id!==SIM_ID).length>24){S.paceWarned=true;save();ask("⏳ بقي ٢٥ دقيقة فقط، وما زالت أمامكما أسئلة كثيرة. وزّعا الوقت: نحو دقيقة لكل سؤال، وأسرعا قليلًا في الأسئلة الباقية.",()=>{});}
   if(CUR&&S.qIdx===S.idx&&S.qt0&&CUR.q.t!=="sim"&&!CUR.slowWarned&&NOW()-S.qt0>75000){CUR.slowWarned=true;warnT("⏳ طال التفكير في هذا السؤال: استبعدي الخيارات البعيدة ثم اختاري، أو أجّليه وارجعي إليه لاحقًا.");}
   if(CUR&&S.qIdx===S.idx&&S.qt0){
     const ql=Math.max(0,QLIM(CUR.q.t)-(NOW()-S.qt0));
@@ -808,14 +828,14 @@ function renderQ(){
   $("qCard").className="card qcard "+who;
   $("qWho").textContent="السؤال لـ: "+name;$("qWho").className="who "+who;
   $("qType").textContent=TYPE_NAME[q.t];
-  $("qText").textContent=(q.t==="tf"||q.t==="easytf")?"ضعي إشارة (صح) أو (خطأ) للعبارة الآتية:":q.t==="task"?"نفّذي الخطوات على جهازك، ثم أجيبي من لقطتك:":iso(q.q);
+  $("qText").textContent=(q.t==="tf"||q.t==="easytf")?"ضعي إشارة (صح) أو (خطأ) للعبارة الآتية:":q.t==="task"?"نفّذي الخطوات على جهازك، ثم أجيبي من لقطتك:":iso(q.q);hlQ($("qText"));
   CUR={it,q,val:null};
   if(S.qIdx!==S.idx||!S.qt0){S.qIdx=S.idx;S.qt0=NOW();save();}
   const body=$("qBody");body.innerHTML="";
   const btn=$("btnNext");btn.disabled=true;btn.textContent="✔ اعتماد الإجابة والانتقال";$("btnSkip").classList.remove("hide");$("skipNote").classList.remove("hide");
   if(q.t==="sim"){$("tNum").textContent="🛠️ المشروع العملي";$("qTip").textContent="🧩 نفّذي الخطوات بالترتيب، ويمكنك الرجوع لأي خطوة قبل التسليم.";renderSim(body,it,btn);return;}
   if(q.t==="tf"||q.t==="easytf"){
-    const st=document.createElement("div");st.className="q";st.style.fontWeight="600";st.textContent="«"+iso(q.q)+"»";body.appendChild(st);
+    const st=document.createElement("div");st.className="q";st.style.fontWeight="600";st.textContent="«"+iso(q.q)+"»";hlQ(st);body.appendChild(st);
     const box=document.createElement("div");box.className="opts tf";
     [["صح",true],["خطأ",false]].forEach(([lab,v])=>{
       const b=document.createElement("button");b.className="opt";b.innerHTML='<span>'+lab+'</span>';
@@ -928,7 +948,7 @@ function commitQ(skip){
   S.ans[S.idx]=skip?"SKIP":CUR.val; S.idx++; S.qt0=0;
   const myDone=S.seq.slice(0,S.idx).filter(x=>x.s===who).length, tot=S.seq.filter(x=>x.s===who).length;
   if(!CFG.practice&&EASY.length&&myDone===EASY_AFTER&&!(S.easy&&S.easy[who])){
-    const sc=S.seq.slice(0,S.idx).reduce((a,it,i)=>a+(it.s===who?grade(it,S.ans[i]):0),0);
+    const sc=S.seq.slice(0,S.idx).reduce((a,it,i)=>a+(it.s===who&&it.id!==SIM_ID?grade(it,S.ans[i]):0),0);
     if(sc<EASY_BELOW){
       S.easy=S.easy||{};S.easy[who]=true;
       const used=new Set(S.seq.map(x=>x.id));
@@ -988,7 +1008,7 @@ function ansText(q,v){if(v==="SKIP")return "تم التخطي";if(v===null||v===
 function rightText(q){if(q.t==="tf")return q.a?"صح":"خطأ";if(q.c)return q.c[q.a];if(q.t==="match")return q.pairs.map(p=>p[0]+" ← "+p[1]).join(" | ");if(q.t==="order")return q.steps.join(" ← ");return "";}
 function reviewHTML(k){
   return '<details style="text-align:right;margin-top:10px"><summary style="font-weight:800;cursor:pointer">📖 مراجعة إجاباتك والإجابات الصحيحة</summary>'+S.seq.map((it,i)=>{const q=BY_ID[it.id],g=grade(it,S.ans[i]);
-    return '<div style="border-bottom:1px solid var(--line);padding:8px 0"><div><b>'+AR(i+1)+'.</b> '+esc(q.t==="task"?q.tool+" — "+q.q:q.q)+'</div><div class="'+(g===1?"okc":"noc")+'">'+(g===1?"✓ ":g>0?"◐ ":"✗ ")+'إجابتك: '+esc(ansText(q,S.ans[i]))+'</div>'+(g===1?'':'<div>✅ الصحيح: '+esc(rightText(q))+'</div>')+'<div class="note">📘 الكتاب ص '+esc(String(q.p))+'</div></div>';}).join("")+'</details>'+
+    if(q.t==="sim")return '<div style="padding:8px 0"><b>'+AR(i+1)+'.</b> 🛠️ المشروع العملي: '+AR(simScore(S.ans[i],it.v||0))+' / '+AR(SIM.max)+'</div>';return '<div style="border-bottom:1px solid var(--line);padding:8px 0"><div><b>'+AR(i+1)+'.</b> '+esc(q.t==="task"?q.tool+" — "+q.q:q.q)+'</div><div class="'+(g===1?"okc":"noc")+'">'+(g===1?"✓ ":g>0?"◐ ":"✗ ")+'إجابتك: '+esc(ansText(q,S.ans[i]))+'</div>'+(g===1?'':'<div>✅ الصحيح: '+esc(rightText(q))+'</div>')+(q.p?'<div class="note">📘 الكتاب ص '+esc(String(q.p))+'</div>':'')+'</div>';}).join("")+'</details>'+
     '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" onclick="localStorage.removeItem(KEY);location.reload()">🔁 جرّبي من جديد</button></div>';
 }
 function sendBtn(r){if(CFG.practice)return '';const k=S.res.indexOf(r);return '<div style="margin-top:10px"><a class="btn" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" onclick="markSent('+k+')" href="'+esc(formLink(r))+'">📤 إرسال علامة '+esc(r.name.split(" ")[0])+'</a></div>'+

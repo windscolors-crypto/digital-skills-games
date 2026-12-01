@@ -212,6 +212,10 @@ select.done{border-color:var(--gd);background:#FFFBEF}
 .scovb{background:#fff;border-radius:14px;padding:14px;max-width:560px;width:100%;font-size:15px}
 .scovb select,.scovb input{font:inherit;font-size:15px;margin:3px;border:2px solid var(--line);border-radius:8px;padding:3px 6px}
 .scc1{background:#eaf7ea;border-radius:10px;padding:6px;margin-top:6px}
+.simex{display:none;background:#F3F8FF;border:2px solid #9BC3F0;border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:16px}
+.simex.on{display:block}.simex .pre{margin-top:6px}
+.simexb,.simchk{margin-top:8px}
+mark.kw{background:#FFE58A;color:inherit;border-radius:4px;padding:0 3px;font-weight:800}
 
 </style>
 </head>
@@ -253,12 +257,12 @@ select.done{border-color:var(--gd);background:#FFFBEF}
     <h2 id="rulesH">📋 قواعد التحدّي</h2>
     <ul class="rules" id="rulesUl">
       <li>🎯 لكلٍّ منكما <b>٢٠ سؤالًا</b> خاصة بها، كل سؤال بـ<b>١٫٢٥</b> علامة = <b>٢٥</b> علامة.</li>
-      <li>🛠️ بعد الأسئلة: <b>مشروع عملي</b> لكلٍّ منكما داخل صفحة الامتحان (تصميم شبكة في أداة تصميم الشبكات)، من ٥ خطوات، كل خطوة ٣ علامات = <b>١٥</b> علامة. لا حاجة لفتح أي برنامج أو صفحة أخرى.</li>
+      <li>🛠️ يبدأ الامتحان بـ<b>مشروع عملي</b> لكلٍّ منكما بالدور داخل صفحة الامتحان (تصميم شبكة في أداة تصميم الشبكات)، من ٥ خطوات، كل خطوة ٣ علامات = <b>١٥</b> علامة. لا حاجة لفتح أي برنامج أو صفحة أخرى.</li>
       <li>🏆 العلامة الكاملة لكلٍّ منكما <b>٤٠</b>، وتُقرَّب إلى أقرب نصف علامة.</li>
-      <li>🔄 الأسئلة بالتناوب، واسم صاحبة السؤال يظهر في أعلاه، وتُحسب علامته لها. ثم تنفّذ كلٌّ منكما مشروعها بدورها.</li>
+      <li>🔄 بعد المشروعين تأتي الأسئلة بالتناوب، واسم صاحبة السؤال يظهر في أعلاه، وتُحسب علامته لها.</li>
       <li>📘🤝 يُسمح باستخدام الكتاب والتعاون بينكما.</li>
       <li>☝️ لكل طالبة <b>محاولة واحدة فقط</b>.</li>
-      <li>⏳ المدة <b>60 دقيقة</b> للاثنتين معًا؛ وزّعا الوقت: نحو ٣٥ دقيقة للأسئلة و١٠ دقائق لكل مشروع. عند انتهاء الوقت يُغلق الامتحان، ويُحسب ما أُنجز من المشروع.</li>
+      <li>⏳ المدة <b>60 دقيقة</b> للاثنتين معًا؛ وزّعا الوقت: نحو ١٠ دقائق لكل مشروع، ثم نحو ٣٥ دقيقة للأسئلة. عند انتهاء الوقت يُغلق الامتحان، ويُحسب ما أُنجز من المشروع.</li>
       <li>➡️ بعد «اعتماد الإجابة» <b>لا يمكن الرجوع</b> للسؤال السابق.</li>
       <li>🤫 لا تظهر الإجابة الصحيحة ولا صحّة تنفيذ المشروع في أثناء الامتحان.</li>
       <li>🔗 التوصيل: ٤ صحيحة = علامة السؤال كاملة، و٢ أو ٣ = نصفها. 🔢 الترتيب: كله صحيح = كاملة، ونصف الخطوات أو أكثر = نصفها.</li>
@@ -446,18 +450,19 @@ const GC={
   "n": 300000,
   "h": "dWqS2iYvc/CqhyMD2Wk7QtfG1XIwNVqG1oiT6NZ6eW4="
  },
+ "practice": false,
  "qMark": 1,
  "noBonus": false,
- "easyAfter": 10,
+ "easyAfter": 11,
  "easyBelow": 3.5,
  "rules": [
   "🎯 لكلٍّ منكما <b>٢٠ سؤالًا</b> خاصة بها، كل سؤال بـ<b>١٫٢٥</b> علامة = <b>٢٥</b> علامة.",
-  "🛠️ بعد الأسئلة: <b>مشروع عملي</b> لكلٍّ منكما داخل صفحة الامتحان (تصميم شبكة في أداة تصميم الشبكات)، من ٥ خطوات، كل خطوة ٣ علامات = <b>١٥</b> علامة. لا حاجة لفتح أي برنامج أو صفحة أخرى.",
+  "🛠️ يبدأ الامتحان بـ<b>مشروع عملي</b> لكلٍّ منكما بالدور داخل صفحة الامتحان (تصميم شبكة في أداة تصميم الشبكات)، من ٥ خطوات، كل خطوة ٣ علامات = <b>١٥</b> علامة. لا حاجة لفتح أي برنامج أو صفحة أخرى.",
   "🏆 العلامة الكاملة لكلٍّ منكما <b>٤٠</b>، وتُقرَّب إلى أقرب نصف علامة.",
-  "🔄 الأسئلة بالتناوب، واسم صاحبة السؤال يظهر في أعلاه، وتُحسب علامته لها. ثم تنفّذ كلٌّ منكما مشروعها بدورها.",
+  "🔄 بعد المشروعين تأتي الأسئلة بالتناوب، واسم صاحبة السؤال يظهر في أعلاه، وتُحسب علامته لها.",
   "📘🤝 يُسمح باستخدام الكتاب والتعاون بينكما.",
   "☝️ لكل طالبة <b>محاولة واحدة فقط</b>.",
-  "⏳ المدة <b>60 دقيقة</b> للاثنتين معًا؛ وزّعا الوقت: نحو ٣٥ دقيقة للأسئلة و١٠ دقائق لكل مشروع. عند انتهاء الوقت يُغلق الامتحان، ويُحسب ما أُنجز من المشروع.",
+  "⏳ المدة <b>60 دقيقة</b> للاثنتين معًا؛ وزّعا الوقت: نحو ١٠ دقائق لكل مشروع، ثم نحو ٣٥ دقيقة للأسئلة. عند انتهاء الوقت يُغلق الامتحان، ويُحسب ما أُنجز من المشروع.",
   "➡️ بعد «اعتماد الإجابة» <b>لا يمكن الرجوع</b> للسؤال السابق.",
   "🤫 لا تظهر الإجابة الصحيحة ولا صحّة تنفيذ المشروع في أثناء الامتحان.",
   "🔗 التوصيل: ٤ صحيحة = علامة السؤال كاملة، و٢ أو ٣ = نصفها. 🔢 الترتيب: كله صحيح = كاملة، ونصف الخطوات أو أكثر = نصفها.",
@@ -573,9 +578,9 @@ function renderSim(body,it,btn){
   let cur=state._step||0;
   const wrap=document.createElement("div");wrap.className="simw";body.appendChild(wrap);
   wrap.innerHTML='<div class="simintro">'+SIM.intro(v)+'</div>'+
-    '<div class="simsteps" id="simSteps"></div><div class="simtask" id="simTask"></div><div id="simWork"></div>'+
+    '<div class="simsteps" id="simSteps"></div><div class="simtask" id="simTask"></div><div class="simex" id="simEx"></div><div id="simWork"></div>'+
     '<div class="row simnav"><button class="btn sec sm" id="simPrev">→ الخطوة السابقة</button><button class="btn sm" id="simNext">الخطوة التالية ←</button></div>'+
-    '<div class="note">🔒 لا تظهر صحّة التنفيذ في أثناء الامتحان. تستطيعين التنقّل بين الخطوات وتعديل عملك حتى تضغطي «تسليم المشروع». كل خطوة ٣ علامات.</div>';
+    (CFG.practice?'<div class="note">🧪 هذا تدريب: اضغطي «تحقّقي من هذه الخطوة» لتعرفي إن كان عملك صحيحًا.</div>':'<div class="note">🔒 لا تظهر صحّة التنفيذ في أثناء الامتحان. تستطيعين التنقّل بين الخطوات وتعديل عملك حتى تضغطي «تسليم المشروع». كل خطوة ٣ علامات.</div>');
   const persist=()=>{S.draft[S.idx]=state;CUR.val=state;save();};
   const work=wrap.querySelector("#simWork");
   SIM.mount(work,state,v,persist,()=>cur);
@@ -583,7 +588,13 @@ function renderSim(body,it,btn){
     state._step=cur;persist();
     wrap.querySelector("#simSteps").innerHTML=SIM.steps.map((s,i)=>'<button class="'+(i===cur?"on":"")+'" data-i="'+i+'">الخطوة '+AR(i+1)+'</button>').join("");
     wrap.querySelectorAll("#simSteps button").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;draw();});
-    wrap.querySelector("#simTask").innerHTML='<div class="sth">الخطوة '+AR(cur+1)+' من '+AR(SIM.steps.length)+'</div>'+SIM.steps[cur].t(v);
+    wrap.querySelector("#simTask").innerHTML='<div class="sth">الخطوة '+AR(cur+1)+' من '+AR(SIM.steps.length)+'</div>'+SIM.steps[cur].t(v)+
+      (SIM.steps[cur].ex?'<button class="btn sec sm simexb" type="button">👀 مثال مشابه</button>':'')+
+      (CFG.practice?' <button class="btn sm simchk" type="button">🔎 تحقّقي من هذه الخطوة</button><div class="simfb"></div>':'');
+    const exb=wrap.querySelector(".simexb"),exd=wrap.querySelector("#simEx");exd.innerHTML="";exd.classList.remove("on");
+    if(exb)exb.onclick=()=>{const on=!exd.classList.contains("on");exd.classList.toggle("on",on);exd.innerHTML=on?'<div class="sth">👀 مثال مشابه (القيم والأسماء مختلفة عن المطلوب منكِ)</div>'+SIM.steps[cur].ex(v):"";};
+    const chk=wrap.querySelector(".simchk");
+    if(chk)chk.onclick=()=>{let r=[];try{r=SIM.steps[cur].pts(state,v);}catch(e){}const ok=r.filter(x=>x[0]).length;wrap.querySelector(".simfb").innerHTML='<div class="note" style="font-weight:700">'+(ok===r.length?"✅ أحسنتِ! الخطوة صحيحة كاملة ("+AR(ok)+" من "+AR(r.length)+")":"🔧 صحيح منها "+AR(ok)+" من "+AR(r.length)+". راجعي المطلوب وعدّلي ثم تحقّقي مرة أخرى.")+'</div>';};
     wrap.querySelector("#simPrev").disabled=cur===0;
     wrap.querySelector("#simNext").disabled=cur===SIM.steps.length-1;
     if(SIM.onStep)SIM.onStep(work,state,v,cur);
@@ -592,6 +603,10 @@ function renderSim(body,it,btn){
   wrap.querySelector("#simNext").onclick=()=>{if(cur<SIM.steps.length-1){cur++;draw();wrap.scrollIntoView({behavior:"smooth"});}};
   draw();
 }
+
+const HLW=["لا","ليس","ليست","غير","خطأ","الخطأ","خاطئة","الخاطئة","أكبر","أصغر","الأكبر","الأصغر","أول","آخر","فقط","جميع","أولًا","بعد","قبل","داخل","خارج"];
+function hlQ(el){if(!el)return;const t=el.textContent;const re=new RegExp("(^|[\\s«(،:؟])((?:و|ف|ب)?(?:"+HLW.join("|")+"))(?=[\\s»)،.:؟!]|$)","g");
+ const h=esc(t).replace(re,(m,a,w)=>a+'<mark class="kw">'+w+'</mark>');if(h!==esc(t))el.innerHTML=h;}
 
 
 /* ===== مشروع السابع: مخطِّط شبكة (محاكاة أداة تصميم شبكات) ===== */
@@ -612,7 +627,14 @@ const G7V=[
   pro:[["نقل الملفات بين أجهزة المكتب",3],["تصفّح موقع إخباري عادي",1],["إرسال البريد الإلكتروني للعملاء",4]],
   q5:[["شبكة تربط فروع الشركة في دول مختلفة نوعها:",["— اختاري —","PAN","LAN","MAN","WAN"],4],
       ["شبكة تتساوى فيها كل الأجهزة دون جهاز يدير الصلاحيات:",["— اختاري —","الشبكة التناظرية Peer to Peer","شبكة الخادم/المستفيد Server/Client"],1],
-      ["إجراء يحمي الأجهزة من الثغرات الأمنية:",["— اختاري —","تحديث نظام التشغيل والبرامج بانتظام","تثبيت برامج من مصادر مجهولة","إيقاف برنامج مكافحة الفيروسات"],1]]}
+      ["إجراء يحمي الأجهزة من الثغرات الأمنية:",["— اختاري —","تحديث نظام التشغيل والبرامج بانتظام","تثبيت برامج من مصادر مجهولة","إيقاف برنامج مكافحة الفيروسات"],1]]},
+ {place:"مختبر العلوم",topo:"star",topoName:"النموذج النجمي (Star)",
+  slots:[["①","جهاز يوصل أجهزة المختبر ويرسل البيانات للجهاز المقصود فقط",1],["②","جهاز يوصل شبكة المختبر بخط الإنترنت",5],["③","حاسوب مركزي يدير الصلاحيات ويخزّن البرامج",4]],
+  links:[["جهاز ٢ ↔ جهاز الوسط (كبل ملفوف أزواجًا)",1],["جهاز التحكم بالعرض ↔ الجهاز (أشعة غير مرئية)",4],["الجهاز اللوحي ↔ الشبكة (دون أسلاك)",3]],
+  pro:[["رفع ملف تقرير إلى الخادم",3],["تصفّح موقع للدفع الإلكتروني بأمان",2],["إرسال بريد للمديرة",4]],
+  q5:[["شبكة تشمل مدينة كاملة نوعها:",["— اختاري —","PAN","LAN","MAN","WAN"],3],
+      ["في هذه الشبكة جهاز يدير الصلاحيات، فنوعها:",["— اختاري —","الشبكة التناظرية Peer to Peer","شبكة الخادم/المستفيد Server/Client"],2],
+      ["إجراء يحمي البيانات الشخصية:",["— اختاري —","ضبط إعدادات الخصوصية","نشر كلمة المرور","فتح الروابط المجهولة"],1]]}
 ];
 const G7POS={P1:[70,60],P2:[330,60],P3:[330,220],P4:[70,220],C:[200,140],R:[200,30],S:[200,250]};
 function g7Links(st){return (st.cab||[]).map(k=>k.split("-"));}
@@ -623,9 +645,9 @@ const SIM={
  intro:v=>'أنتِ مصمّمة الشبكة. نفّذي الخطوات الخمس على المخطّط أدناه. لتمديد كبل: اضغطي جهازًا ثم جهازًا آخر، ولحذف كبل: اضغطيه مرة أخرى بالطريقة نفسها.',
  init:v=>({slot:[0,0,0],cab:[],med:[0,0,0],pro:[0,0,0],q5:[0,0,0]}),
  steps:[
-  {t:v=>'<b>اختاري الجهاز المناسب لكل موقع مرقّم في المخطّط</b> حسب وصفه:<ul class="stl">'+G7V[v].slots.map(s=>'<li>الموقع '+s[0]+': '+esc(s[1])+'</li>').join("")+'</ul>',
+  {ex:v=>'تذكّري: <b>المحوّل</b> يرسل للجهاز المقصود فقط، <b>الموزّع</b> يرسل للجميع، <b>الموجّه</b> يربط شبكات مختلفة، <b>الخادم</b> يخزّن ويعمل دون توقف، <b>المودم</b> يوصل بالإنترنت.',t:v=>'<b>اختاري الجهاز المناسب لكل موقع مرقّم في المخطّط</b> حسب وصفه:<ul class="stl">'+G7V[v].slots.map(s=>'<li>الموقع '+s[0]+': '+esc(s[1])+'</li>').join("")+'</ul>',
    pts:(st,v)=>G7V[v].slots.map((s,i)=>[+st.slot[i]===s[2],"slot"+i])},
-  {t:v=>G7V[v].topo==="star"?'<b>اربطي الأجهزة بـ'+G7V[v].topoName+'</b>: صِلي كل جهاز من الأجهزة ١–٤ بجهاز الموقع ① بكبل مستقل، وصِلي الخادم ③ بجهاز الموقع ① أيضًا. لا تصلي الأجهزة ببعضها مباشرة.'
+  {ex:v=>'مثال على شبكة نجمية من ٣ أجهزة: جهاز أ ↔ المركز، جهاز ب ↔ المركز، جهاز ج ↔ المركز. ومثال على حلقة من ٣ أجهزة: أ ↔ ب، ب ↔ ج، ج ↔ أ.',t:v=>G7V[v].topo==="star"?'<b>اربطي الأجهزة بـ'+G7V[v].topoName+'</b>: صِلي كل جهاز من الأجهزة ١–٤ بجهاز الموقع ① بكبل مستقل، وصِلي الخادم ③ بجهاز الموقع ① أيضًا. لا تصلي الأجهزة ببعضها مباشرة.'
      :'<b>اربطي الأجهزة ١–٤ بـ'+G7V[v].topoName+'</b>: كل جهاز يتصل بجهازين آخرين فقط فتتكوّن حلقة دائرية (١–٢–٣–٤–١). لا تصلي الأجهزة ١–٤ بجهاز الموقع ①.',
    pts:(st,v)=>{const P=["P1","P2","P3","P4"],L=g7Links(st);
      if(G7V[v].topo==="star")return [[P.every(p=>L.some(([a,b])=>(a===p&&b==="C")||(b===p&&a==="C"))),"all-to-center"],
@@ -635,11 +657,11 @@ const SIM={
      const deg2=P.every(p=>g7Deg(st,p,P)===2);
      let cyc=false;if(deg2&&pp.length===4){const seen=new Set(["P1"]);let cur="P1",prev=null;for(let i=0;i<4;i++){const nx=pp.map(([a,b])=>a===cur?b:b===cur?a:null).filter(x=>x&&x!==prev)[0];if(!nx)break;prev=cur;cur=nx;seen.add(cur);}cyc=cur==="P1"&&seen.size===4;}
      return [[deg2,"deg2"],[cyc,"cycle"],[P.every(p=>!L.some(([a,b])=>(a===p&&b==="C")||(b===p&&a==="C")))&&pp.length>=1,"no-center"]];}},
-  {t:v=>'<b>حدّدي وسط الاتصال المناسب لكل وصلة:</b>',
+  {ex:v=>'تذكّري: السلكية: المزدوج المجدول، المحوري، الألياف الضوئية (تنقل بالضوء). اللاسلكية: موجات الراديو، الميكروويف، الأشعة تحت الحمراء (مثل جهاز التحكّم بالتلفاز).',t:v=>'<b>حدّدي وسط الاتصال المناسب لكل وصلة:</b>',
    pts:(st,v)=>G7V[v].links.map((l,i)=>[+st.med[i]===l[1],"med"+i])},
-  {t:v=>'<b>اختاري البروتوكول المناسب لكل مهمة في هذه الشبكة:</b>',
+  {ex:v=>'تذكّري: HTTP تصفّح، HTTPS تصفّح آمن، FTP نقل الملفات، SMTP البريد الإلكتروني، TCP/IP نقل البيانات بأمان إلى وجهتها.',t:v=>'<b>اختاري البروتوكول المناسب لكل مهمة في هذه الشبكة:</b>',
    pts:(st,v)=>G7V[v].pro.map((l,i)=>[+st.pro[i]===l[1],"pro"+i])},
-  {t:v=>'<b>إعدادات الشبكة وأمانها:</b> أجيبي في لوحة الإعدادات.',
+  {ex:v=>'تذكّري: PAN أصغرها (حول الشخص)، LAN منطقة صغيرة كالمدرسة، MAN مدينة أو جامعة، WAN مناطق شاسعة كالإنترنت. التناظرية: أجهزة متساوية، الخادم/المستفيد: جهاز يدير الصلاحيات.',t:v=>'<b>إعدادات الشبكة وأمانها:</b> أجيبي في لوحة الإعدادات.',
    pts:(st,v)=>G7V[v].q5.map((q,i)=>[+st.q5[i]===q[2],"q5"+i])}
  ],
  mount(box,state,v,persist,curStep){
@@ -683,7 +705,7 @@ function MAXK(k){return S.seq.filter(x=>x.s===k).reduce((a,x)=>a+(BY_ID[x.id].t=
 function buildSets(){
   if(CFG.practice){
     const mk=q=>{const it={id:q.id,s:0};if(["mcq","shot","task","app"].includes(q.t))it.perm=shuffle([0,1,2,3]);if(q.t==="match"){it.rows=shuffle([0,1,2,3]);it.opts=shuffle([0,1,2,3]);}if(q.t==="order"){let p;do{p=shuffle(q.steps.map((_,i)=>i));}while(p.every((v,i)=>v===i));it.rows=p;}return it;};
-    return shuffle(BANK).map(mk);
+    const ps=shuffle(BANK).map(mk);ps.unshift({id:SIM_ID,s:0,v:2});return ps;
   }
   const A=[],B=[];
   for(const t of ["mcq","app","tf"]){
@@ -711,7 +733,7 @@ function buildSets(){
   const a=shuffle(A).map(mk), b=shuffle(B).map(mk);
   const seq=[];for(let i=0;i<a.length;i++){seq.push({s:0,...a[i]});seq.push({s:1,...b[i]});}
   const vv=Math.random()<0.5?0:1;
-  seq.push({s:0,id:SIM_ID,v:vv});seq.push({s:1,id:SIM_ID,v:1-vv});
+  seq.unshift({s:0,id:SIM_ID,v:vv},{s:1,id:SIM_ID,v:1-vv});
   return seq;
 }
 
@@ -782,7 +804,7 @@ function tick(){
   $("tTimer").textContent="⏳ "+AR(String(m).padStart(2,"0"))+":"+AR(String(s).padStart(2,"0"));
   $("tTimer").classList.toggle("low",left<5*60000);
   if(left<=0){finish(true);return;}
-  if(!S.paceWarned&&!CFG.practice&&left<=25*60000&&CUR&&CUR.q.t!=="sim"&&S.seq.slice(S.idx).filter(x=>x.id!==SIM_ID).length>6){S.paceWarned=true;save();ask("⏳ بقي ٢٥ دقيقة فقط، وما زالت أمامكما أسئلة كثيرة. ولكلٍّ منكما في آخر الامتحان مشروع عملي بـ١٥ علامة يحتاج نحو ١٠ دقائق. أسرعا قليلًا في الأسئلة الباقية.",()=>{});}
+  if(!S.paceWarned&&!CFG.practice&&left<=25*60000&&CUR&&CUR.q.t!=="sim"&&S.seq.slice(S.idx).filter(x=>x.id!==SIM_ID).length>24){S.paceWarned=true;save();ask("⏳ بقي ٢٥ دقيقة فقط، وما زالت أمامكما أسئلة كثيرة. وزّعا الوقت: نحو دقيقة لكل سؤال، وأسرعا قليلًا في الأسئلة الباقية.",()=>{});}
   if(CUR&&S.qIdx===S.idx&&S.qt0&&CUR.q.t!=="sim"&&!CUR.slowWarned&&NOW()-S.qt0>75000){CUR.slowWarned=true;warnT("⏳ طال التفكير في هذا السؤال: استبعدي الخيارات البعيدة ثم اختاري، أو أجّليه وارجعي إليه لاحقًا.");}
   if(CUR&&S.qIdx===S.idx&&S.qt0){
     const ql=Math.max(0,QLIM(CUR.q.t)-(NOW()-S.qt0));
@@ -816,14 +838,14 @@ function renderQ(){
   $("qCard").className="card qcard "+who;
   $("qWho").textContent="السؤال لـ: "+name;$("qWho").className="who "+who;
   $("qType").textContent=TYPE_NAME[q.t];
-  $("qText").textContent=(q.t==="tf"||q.t==="easytf")?"ضعي إشارة (صح) أو (خطأ) للعبارة الآتية:":q.t==="task"?"نفّذي الخطوات على جهازك، ثم أجيبي من لقطتك:":iso(q.q);
+  $("qText").textContent=(q.t==="tf"||q.t==="easytf")?"ضعي إشارة (صح) أو (خطأ) للعبارة الآتية:":q.t==="task"?"نفّذي الخطوات على جهازك، ثم أجيبي من لقطتك:":iso(q.q);hlQ($("qText"));
   CUR={it,q,val:null};
   if(S.qIdx!==S.idx||!S.qt0){S.qIdx=S.idx;S.qt0=NOW();save();}
   const body=$("qBody");body.innerHTML="";
   const btn=$("btnNext");btn.disabled=true;btn.textContent="✔ اعتماد الإجابة والانتقال";$("btnSkip").classList.remove("hide");$("skipNote").classList.remove("hide");
   if(q.t==="sim"){$("tNum").textContent="🛠️ المشروع العملي";$("qTip").textContent="🧩 نفّذي الخطوات بالترتيب، ويمكنك الرجوع لأي خطوة قبل التسليم.";renderSim(body,it,btn);return;}
   if(q.t==="tf"||q.t==="easytf"){
-    const st=document.createElement("div");st.className="q";st.style.fontWeight="600";st.textContent="«"+iso(q.q)+"»";body.appendChild(st);
+    const st=document.createElement("div");st.className="q";st.style.fontWeight="600";st.textContent="«"+iso(q.q)+"»";hlQ(st);body.appendChild(st);
     const box=document.createElement("div");box.className="opts tf";
     [["صح",true],["خطأ",false]].forEach(([lab,v])=>{
       const b=document.createElement("button");b.className="opt";b.innerHTML='<span>'+lab+'</span>';
@@ -936,7 +958,7 @@ function commitQ(skip){
   S.ans[S.idx]=skip?"SKIP":CUR.val; S.idx++; S.qt0=0;
   const myDone=S.seq.slice(0,S.idx).filter(x=>x.s===who).length, tot=S.seq.filter(x=>x.s===who).length;
   if(!CFG.practice&&EASY.length&&myDone===EASY_AFTER&&!(S.easy&&S.easy[who])){
-    const sc=S.seq.slice(0,S.idx).reduce((a,it,i)=>a+(it.s===who?grade(it,S.ans[i]):0),0);
+    const sc=S.seq.slice(0,S.idx).reduce((a,it,i)=>a+(it.s===who&&it.id!==SIM_ID?grade(it,S.ans[i]):0),0);
     if(sc<EASY_BELOW){
       S.easy=S.easy||{};S.easy[who]=true;
       const used=new Set(S.seq.map(x=>x.id));
@@ -996,7 +1018,7 @@ function ansText(q,v){if(v==="SKIP")return "تم التخطي";if(v===null||v===
 function rightText(q){if(q.t==="tf")return q.a?"صح":"خطأ";if(q.c)return q.c[q.a];if(q.t==="match")return q.pairs.map(p=>p[0]+" ← "+p[1]).join(" | ");if(q.t==="order")return q.steps.join(" ← ");return "";}
 function reviewHTML(k){
   return '<details style="text-align:right;margin-top:10px"><summary style="font-weight:800;cursor:pointer">📖 مراجعة إجاباتك والإجابات الصحيحة</summary>'+S.seq.map((it,i)=>{const q=BY_ID[it.id],g=grade(it,S.ans[i]);
-    return '<div style="border-bottom:1px solid var(--line);padding:8px 0"><div><b>'+AR(i+1)+'.</b> '+esc(q.t==="task"?q.tool+" — "+q.q:q.q)+'</div><div class="'+(g===1?"okc":"noc")+'">'+(g===1?"✓ ":g>0?"◐ ":"✗ ")+'إجابتك: '+esc(ansText(q,S.ans[i]))+'</div>'+(g===1?'':'<div>✅ الصحيح: '+esc(rightText(q))+'</div>')+'<div class="note">📘 الكتاب ص '+esc(String(q.p))+'</div></div>';}).join("")+'</details>'+
+    if(q.t==="sim")return '<div style="padding:8px 0"><b>'+AR(i+1)+'.</b> 🛠️ المشروع العملي: '+AR(simScore(S.ans[i],it.v||0))+' / '+AR(SIM.max)+'</div>';return '<div style="border-bottom:1px solid var(--line);padding:8px 0"><div><b>'+AR(i+1)+'.</b> '+esc(q.t==="task"?q.tool+" — "+q.q:q.q)+'</div><div class="'+(g===1?"okc":"noc")+'">'+(g===1?"✓ ":g>0?"◐ ":"✗ ")+'إجابتك: '+esc(ansText(q,S.ans[i]))+'</div>'+(g===1?'':'<div>✅ الصحيح: '+esc(rightText(q))+'</div>')+(q.p?'<div class="note">📘 الكتاب ص '+esc(String(q.p))+'</div>':'')+'</div>';}).join("")+'</details>'+
     '<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" onclick="localStorage.removeItem(KEY);location.reload()">🔁 جرّبي من جديد</button></div>';
 }
 function sendBtn(r){if(CFG.practice)return '';const k=S.res.indexOf(r);return '<div style="margin-top:10px"><a class="btn" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" onclick="markSent('+k+')" href="'+esc(formLink(r))+'">📤 إرسال علامة '+esc(r.name.split(" ")[0])+'</a></div>'+
