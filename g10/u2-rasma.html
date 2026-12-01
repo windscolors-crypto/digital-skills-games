@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وحدة المواقع الإلكترونية · محاكيات الصف العاشر</title>
+<link href="https://fonts.googleapis.com/css2?family=Marhey:wght@400;600&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#EDE6D6;font-family:'Marhey','Segoe UI',Tahoma,sans-serif;color:#2C2C2A}
+.wrap{max-width:900px;margin:0 auto;padding:14px 10px 30px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{flex:1 1 120px;font:inherit;font-size:15px;padding:8px 6px;border:1.6px solid #2C2C2A;border-radius:10px;background:#F6F1E7;cursor:pointer;color:#2C2C2A}
+.tabs button.on{background:#2C2C2A;color:#F6F1E7}
+.sheet{background-color:#F6F1E7;background-image:linear-gradient(#E8DFCC 1px,transparent 1px),linear-gradient(90deg,#E8DFCC 1px,transparent 1px);background-size:24px 24px;border-radius:14px;border:1.6px solid #2C2C2A;padding:14px 16px 12px}
+.kicker{font-size:15px;color:#5F5E5A;margin:0}
+h1{font-family:'Aref Ruqaa','Marhey',serif;font-size:34px;margin:2px 0 4px;line-height:1.25}
+.sub{font-size:15px;color:#444441;margin:0 0 6px}
+svg.pic{width:100%;height:auto;display:block}
+svg text{font-family:'Marhey','Segoe UI',Tahoma,sans-serif;fill:#2C2C2A}
+.ring{fill:none;stroke:transparent;stroke-width:3.5;transition:stroke .2s}
+.lit .ring{stroke:#E24B4A}
+.row{display:flex;align-items:flex-start;gap:8px;margin:6px 0 8px}
+.status{flex:1;font-size:17px;line-height:1.6;min-height:56px;margin:0;padding:8px 10px;background:#FFFDF7;border:1.4px dashed #888780;border-radius:10px}
+.status.no{border-color:#E24B4A;color:#791F1F}
+.why-btn{font:inherit;font-size:15px;border:1.6px solid #2C2C2A;background:#FAEEDA;border-radius:10px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.btns button{font:inherit;font-size:15px;padding:10px 6px;border:1.8px solid #2C2C2A;border-radius:10px;background:#FFFDF7;cursor:pointer;color:#2C2C2A;line-height:1.35}
+.btns button:active{transform:scale(.97)}
+.btns button.main{background:#2C2C2A;color:#F6F1E7}
+.why{margin-top:10px;padding:10px 12px;border:1.4px solid #854F0B;background:#FAEEDA;border-radius:10px}
+.why h3,.quiz h3{margin:0 0 6px;font-size:18px}
+.why li{cursor:pointer;margin:4px 0;font-size:15px;line-height:1.6}
+.why li:hover{text-decoration:underline}
+.why .chart{font-size:14px;color:#633806;direction:rtl;margin-top:6px;line-height:1.8}
+.quiz{margin-top:10px;padding:10px 12px;border:1.4px solid #534AB7;background:#EEEDFE;border-radius:10px}
+.quiz button{display:block;width:100%;text-align:right;font:inherit;font-size:15px;margin:6px 0;padding:8px 10px;border:1.4px solid #534AB7;border-radius:8px;background:#fff;cursor:pointer;color:#26215C}
+.quiz button.ok{background:#E1F5EE;border-color:#0F6E56;color:#04342C}
+.quiz button.bad{background:#FCEBEB;border-color:#A32D2D;color:#501313}
+.fb{font-size:15px;margin:4px 0 0;line-height:1.6}
+.foot{font-size:13px;color:#5F5E5A;margin:10px 0 0;border-top:1px dashed #B4B2A9;padding-top:6px}
+@media (max-width:600px){.btns{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:27px}.status{font-size:16px}.tabs button{flex:1 1 30%;font-size:13px;padding:7px 4px}}
+
+.pic .lit:not(g){outline:3.5px solid #E24B4A;outline-offset:3px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0}
+.pane{background:#FFFDF7;border:2px solid #2C2C2A;border-radius:255px 14px 225px 14px/14px 225px 14px 255px;padding:10px 12px;min-height:200px;position:relative}
+.pt{font-size:14px;color:#5F5E5A;margin:0 0 6px}
+.code{direction:ltr;text-align:left;font-family:Consolas,'Courier New',monospace;font-size:15px;line-height:1.7;margin:0}
+.cl{unicode-bidi:plaintext;white-space:pre-wrap;padding:0 4px;border-radius:4px}
+.cl.new{background:#FAEEDA}
+.tg{color:#185FA5}.at{color:#993556}.cm{color:#888780;font-style:italic}
+.browser{background:#fff;border:2px solid #2C2C2A;border-radius:10px;overflow:hidden;min-height:200px}
+.bbar{background:#E8DFCC;padding:6px 10px;font-size:13px;display:flex;gap:8px;align-items:center;direction:ltr}
+.bbar .tab{background:#fff;border-radius:6px 6px 0 0;padding:2px 10px;direction:rtl}
+.bbar .url{flex:1;background:#fff;border-radius:10px;padding:2px 10px;color:#5F5E5A}
+.page{padding:10px 14px;direction:rtl;font-family:Tahoma,'Segoe UI',sans-serif;min-height:150px}
+.page h1,.page h2,.page h3,.page h4,.page h5,.page h6{margin:4px 0}
+.blk{display:block;width:max-content;max-width:100%;color:#fff;font-size:15px;padding:6px 12px;border-radius:6px;margin:3px 0;line-height:1.5}
+.blk.hat{border-radius:20px 20px 6px 6px;padding-top:10px}
+.blk .ov{background:#fff;color:#2C2C2A;border-radius:10px;padding:0 8px;margin:0 4px;display:inline-block}
+.cblk{border-radius:6px;padding:6px 12px 10px;margin:3px 0;color:#fff;font-size:15px;width:max-content;max-width:100%}
+.cblk .mouth{background:#FFFDF7;border-radius:0 6px 6px 0;margin:6px 16px 0 0;padding:4px 6px;min-height:30px}
+.cat{display:inline-flex;align-items:center;gap:4px;font-size:13px;margin:2px 8px 2px 0}
+.cat i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.stage{width:100%;height:auto;display:block;background:#fff;border:2px solid #2C2C2A;border-radius:8px}
+.mon{display:inline-block;background:#FAEEDA;border:1.6px solid #854F0B;border-radius:6px;padding:2px 8px;font-size:14px;margin:2px}
+.mon b{background:#FF8C1A;color:#fff;border-radius:4px;padding:0 6px;margin-right:6px}
+@media (max-width:600px){.duo{grid-template-columns:1fr}.code{font-size:14px}}
+</style>
+</head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<filter id="hand"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+</defs></svg>
+<div class="wrap">
+<nav class="tabs" id="tabs"></nav>
+<main class="sheet" id="sheet"></main>
+</div>
+<script>
+const INK='#2C2C2A', RED='#E24B4A';
+const F={blue:['#E6F1FB','#185FA5'],teal:['#E1F5EE','#0F6E56'],purple:['#EEEDFE','#534AB7'],amber:['#FAEEDA','#854F0B'],pink:['#FBEAF0','#993556']};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+function T(x,y,s,size=26,extra=''){return `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" direction="rtl" ${extra}>${s}</text>`}
+function ringRect(x,y,w,h){return `<rect class="ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>`}
+function pc(id,x,y,fam='blue',s=1){const [f,k]=F[fam];return `<g id="${id}">${ringRect(x-62*s,y-52*s,124*s,112*s)}<g filter="url(#hand)"><rect x="${x-46*s}" y="${y-42*s}" width="${92*s}" height="${62*s}" rx="5" fill="${f}" stroke="${k}" stroke-width="2"/><rect x="${x-36*s}" y="${y-33*s}" width="${72*s}" height="${44*s}" rx="2" fill="#fff" stroke="${k}" stroke-width="1.4"/><path d="M${x-8*s} ${y+20*s}l-6 ${16*s}h${28*s}l-6 ${-16*s}" fill="${f}" stroke="${k}" stroke-width="2"/><path d="M${x-30*s} ${y+38*s}h${60*s}" stroke="${k}" stroke-width="2.4"/></g></g>`}
+function laptop(id,x,y,fam='blue'){const [f,k]=F[fam];return `<g id="${id}">${ringRect(x-66,y-50,132,96)}<g filter="url(#hand)"><rect x="${x-42}" y="${y-40}" width="84" height="56" rx="5" fill="${f}" stroke="${k}" stroke-width="2"/><rect x="${x-33}" y="${y-32}" width="66" height="40" fill="#fff" stroke="${k}" stroke-width="1.3"/><path d="M${x-56} ${y+18}h112l-10 16h-92z" fill="${f}" stroke="${k}" stroke-width="2"/></g></g>`}
+function printer(id,x,y){const [f,k]=F.blue;return `<g id="${id}">${ringRect(x-62,y-52,124,108)}<g filter="url(#hand)"><rect x="${x-30}" y="${y-44}" width="60" height="26" fill="#fff" stroke="${k}" stroke-width="2"/><rect x="${x-50}" y="${y-20}" width="100" height="44" rx="6" fill="${f}" stroke="${k}" stroke-width="2"/><rect x="${x-30}" y="${y+14}" width="60" height="30" fill="#fff" stroke="${k}" stroke-width="2"/><circle cx="${x+34}" cy="${y-4}" r="4" fill="${k}"/></g></g>`}
+function box(id,x,y,fam='teal',w=110,h=40,ports=4){const [f,k]=F[fam];let p='';for(let i=0;i<ports;i++)p+=`<rect x="${x-w/2+14+i*((w-28)/ports)}" y="${y-6}" width="${(w-28)/ports-6}" height="12" fill="#fff" stroke="${k}" stroke-width="1.2"/>`;return `<g id="${id}">${ringRect(x-w/2-12,y-h/2-12,w+24,h+24)}<g filter="url(#hand)"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="6" fill="${f}" stroke="${k}" stroke-width="2"/>${p}</g></g>`}
+function router(id,x,y,fam='teal'){const [f,k]=F[fam];return `<g id="${id}">${ringRect(x-62,y-58,124,96)}<g filter="url(#hand)"><path d="M${x-30} ${y-10}l-8 -38M${x+30} ${y-10}l8 -38M${x} ${y-10}v-40" stroke="${k}" stroke-width="2.4"/><rect x="${x-50}" y="${y-12}" width="100" height="40" rx="8" fill="${f}" stroke="${k}" stroke-width="2"/><circle cx="${x-30}" cy="${y+8}" r="4" fill="${k}"/><circle cx="${x-16}" cy="${y+8}" r="4" fill="${k}"/></g></g>`}
+function server(id,x,y,fam='purple'){const [f,k]=F[fam];let r='';for(let i=0;i<3;i++)r+=`<rect x="${x-34}" y="${y-48+i*32}" width="68" height="28" rx="4" fill="${f}" stroke="${k}" stroke-width="2"/><circle cx="${x+20}" cy="${y-34+i*32}" r="4" fill="${k}"/><path d="M${x-24} ${y-34+i*32}h22" stroke="${k}" stroke-width="2"/>`;return `<g id="${id}">${ringRect(x-52,y-62,104,120)}<g filter="url(#hand)">${r}</g></g>`}
+function cloud(id,x,y,fam='purple',s=1){const [f,k]=F[fam];return `<g id="${id}">${ringRect(x-95*s,y-62*s,190*s,120*s)}<g filter="url(#hand)"><path d="M${x-70*s} ${y+30*s}q${-30*s} 0 ${-25*s} ${-30*s}q${5*s} ${-28*s} ${35*s} ${-24*s}q${10*s} ${-34*s} ${50*s} ${-30*s}q${30*s} ${-20*s} ${55*s} ${8*s}q${35*s} ${-4*s} ${38*s} ${28*s}q${15*s} ${22*s} ${-12*s} ${48*s}z" fill="${f}" stroke="${k}" stroke-width="2"/></g></g>`}
+function phone(x,y,k){return `<g filter="url(#hand)"><rect x="${x-14}" y="${y-26}" width="28" height="52" rx="6" fill="#fff" stroke="${k}" stroke-width="2"/><path d="M${x-5} ${y+18}h10" stroke="${k}" stroke-width="2"/></g>`}
+function bld(x,y,w,h,fam='amber'){const [f,k]=F[fam];let win='';for(let i=0;i<Math.floor(w/22);i++)win+=`<rect x="${x+8+i*22}" y="${y+10}" width="11" height="13" fill="#fff" stroke="${k}" stroke-width="1"/>`;return `<g filter="url(#hand)"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${k}" stroke-width="1.8"/>${win}</g>`}
+function doc(id,x,y){return `<g id="${id}" filter="url(#hand)"><path d="M${x-20} ${y-26}h28l12 12v40h-40z" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M${x-12} ${y-6}h24M${x-12} ${y+4}h24M${x-12} ${y+14}h16" stroke="${INK}" stroke-width="1.4"/></g>`}
+function bug(id,x,y){return `<g id="${id}" opacity="0" filter="url(#hand)"><ellipse cx="${x}" cy="${y}" rx="13" ry="16" fill="#F7C1C1" stroke="#A32D2D" stroke-width="2"/><path d="M${x-13} ${y-6}h-9M${x-13} ${y+6}h-9M${x+13} ${y-6}h9M${x+13} ${y+6}h9M${x-5} ${y-16}l-4 -8M${x+5} ${y-16}l4 -8" stroke="#A32D2D" stroke-width="2"/></g>`}
+function dash(d,id='',extra=''){return `<path ${id?`id="${id}"`:''} d="${d}" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="7 5" filter="url(#hand)" ${extra}/>`}
+
+/* ---------- engine ---------- */
+let cur=null, CTX=null;
+function mount(sh){
+  if(CTX){CTX.dead=true;if(CTX.stop)CTX.stop()}
+  const el=document.getElementById('sheet');
+  el.innerHTML=`<p class="kicker">${sh.kicker}</p><h1>${sh.title}</h1><p class="sub">${sh.sub}</p>
+  ${sh.html?`<div class="pic" id="pic">${sh.html()}</div>`:`<svg class="pic" viewBox="${sh.vb||'0 0 1000 700'}" id="pic">${sh.draw()}</svg>`}
+  <div class="row"><p class="status" id="status"></p><button class="why-btn" id="whyBtn">ليش؟</button></div>
+  <div class="btns" id="btns"></div>
+  <section class="why" id="why" hidden><h3>قواعد العملية</h3><ul id="rules"></ul><div class="chart">${sh.chart||''}</div></section>
+  <section class="quiz" id="quiz" hidden></section>
+  <p class="foot">${sh.foot}</p>`;
+  const ctx=CTX={sh,busy:false,st:null,quizShown:false,timers:[],
+    $:id=>(ctx.dead?null:document.getElementById(id))||document.createElementNS('http://www.w3.org/2000/svg','g'),
+    say(m){if(ctx.dead)return;const s=ctx.$('status');s.classList.remove('no');s.textContent=m},
+    no(m){if(ctx.dead)return;const s=ctx.$('status');s.classList.add('no');s.textContent='مش هلأ: '+m},
+    lit(ids){document.querySelectorAll('#pic .lit').forEach(e=>e.classList.remove('lit'));(ids||[]).forEach(i=>{const e=ctx.$(i);if(e)e.classList.add('lit')})},
+    show(id,on){if(ctx.dead)return;const e=ctx.$(id);if(e)e.setAttribute('opacity',on?1:0)},
+    quiz(){if(ctx.dead||ctx.quizShown||!sh.quiz)return;ctx.quizShown=true;const q=ctx.$('quiz');q.hidden=false;
+      q.innerHTML=`<h3>سؤال سريع: ${sh.quiz.q}</h3>`+sh.quiz.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')+`<p class="fb" id="fb"></p>`;
+      q.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;q.querySelectorAll('button').forEach(x=>x.classList.remove('ok','bad'));b.classList.add(i===sh.quiz.a?'ok':'bad');ctx.$('fb').textContent=(i===sh.quiz.a?'صح! ':'مش هيك. ')+sh.quiz.why})},
+    move(el,pts,dur=800){return new Promise(res=>{if(ctx.dead||!el||!el.isConnected||pts.length<2){res();return}
+      const L=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d}
+      const t0=performance.now();(function f(now){let k=Math.min((now-t0)/dur,1),want=k*tot,i=0;while(i<L.length-1&&want>L[i]){want-=L[i];i++}
+        const a=pts[i],b=pts[i+1],r=L[i]?Math.min(want/L[i],1):1;el.setAttribute('transform',`translate(${a[0]+(b[0]-a[0])*r},${a[1]+(b[1]-a[1])*r})`);
+        if(k<1)requestAnimationFrame(f);else res()})(t0)})}
+  };
+  const bt=ctx.$('btns');
+  sh.buttons.forEach((b,i)=>{const B=document.createElement('button');B.textContent=b.label;if(b.main)B.className='main';
+    B.onclick=async()=>{if(ctx.busy)return;ctx.busy=true;try{await b.fn(ctx)}finally{ctx.busy=false}};bt.appendChild(B)});
+  const ul=ctx.$('rules');sh.rules.forEach(r=>{const li=document.createElement('li');li.textContent=r.t;li.onclick=()=>ctx.lit(r.lit);ul.appendChild(li)});
+  ctx.$('whyBtn').onclick=()=>{const w=ctx.$('why');w.hidden=!w.hidden};
+  sh.init(ctx);
+}
+
+/* table-driven machine: STATES + EVENTS */
+function machine(def){
+  async function enter(ctx,s){const S=def.states[s];ctx.st=s;ctx.lit(S.lit);if(S.enter)await S.enter(ctx);ctx.say(S.msg);if(s===def.final)ctx.quiz()}
+  async function fire(ctx,ev){
+    if(ev.reset){if(def.reset)def.reset(ctx);await enter(ctx,def.start);return}
+    if(ev.play){if(ctx.st===def.final){ctx.no(def.playDone);return}
+      const nx=def.events.find(e=>e.next);
+      if(ev.first&&ev.first[ctx.st]){const t=ev.first[ctx.st];if(def.go)await def.go(ctx,ctx.st,t);await enter(ctx,t);await sleep(700)}
+      while(nx.to[ctx.st]){const t=nx.to[ctx.st];if(def.go)await def.go(ctx,ctx.st,t);await enter(ctx,t);await sleep(700)}
+      if(ctx.st!==def.final)ctx.no(nx.refuse[ctx.st]||nx.other);return}
+    const t=ev.to[ctx.st];
+    if(!t){ctx.no((ev.refuse&&ev.refuse[ctx.st])||ev.other);return}
+    if(def.go)await def.go(ctx,ctx.st,t);await enter(ctx,t)}
+  return{buttons:def.events.map(ev=>({label:ev.label,main:ev.main,fn:ctx=>fire(ctx,ev)})),init:ctx=>{if(def.reset)def.reset(ctx);enter(ctx,def.start)},def};
+}
+
+/* ---------- shared: code + browser panes ---------- */
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function hl(line){let h=esc(line);
+  h=h.replace(/(&lt;!--.*?--&gt;)/g,'<span class="cm">$1</span>');
+  if(h.indexOf('class="cm"')<0){h=h.replace(/(&lt;\/?[a-zA-Z0-9!]+)/g,'<span class="tg">$1</span>').replace(/(\/?&gt;)/g,'<span class="tg">$1</span>');
+  h=h.replace(/ ([a-z-]+)=(&quot;)/g,' <span class="at">$1</span>=$2')}
+  return h}
+const WADI='data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><rect width="300" height="200" fill="#E6F1FB"/><circle cx="240" cy="40" r="18" fill="#FAC775"/><path d="M0 60 L70 70 L110 200 L0 200Z" fill="#D85A30"/><path d="M300 50 L220 75 L180 200 L300 200Z" fill="#993C1D"/><path d="M110 200 L130 120 Q150 100 170 120 L180 200Z" fill="#85B7EB"/><path d="M135 150 q15 -8 30 0" stroke="#fff" stroke-width="3" fill="none"/></svg>`);
+function codeHTML(lines,fresh){return lines.map((l,i)=>`<div class="cl ${fresh&&fresh.has(i)?'new':''}">${hl(l)||'&nbsp;'}</div>`).join('')}
+function twoPanes(){return `<div class="duo">
+  <div class="pane" id="ed"><p class="pt">محرّر الكود (مثل Notepad++) · index.html</p><div class="code" id="code"></div></div>
+  <div class="browser" id="br"><div class="bbar"><span>● ● ●</span><span class="tab" id="btab">بلا عنوان</span><span class="url" id="burl">index.html</span></div><div class="page" id="page"></div></div></div>`}
+function renderDoc(c,lines,fresh,opt={}){
+  c.$('code').innerHTML=codeHTML(lines,fresh);
+  let src=lines.join('\n').replace(/WadiGuier\.jpg/g,WADI);
+  const d=new DOMParser().parseFromString(src,'text/html');
+  d.querySelectorAll('video').forEach(v=>{const ph=d.createElement('div');ph.setAttribute('style','border:2px dashed #888;border-radius:8px;padding:18px;text-align:center;margin:6px 0;color:#444');ph.textContent='▶ مكان الفيديو (ملف WadiGh1.mp4 غير موجود في المحاكي)';v.replaceWith(ph)});
+  const t=d.querySelector('title');c.$('btab').textContent=t&&t.textContent.trim()?t.textContent:'بلا عنوان';
+  const pg=c.$('page');const hasBody=/<body/i.test(src);pg.innerHTML=hasBody?d.body.innerHTML:'';
+  const bst=d.body.getAttribute('style');pg.setAttribute('style',bst||'');
+  if(opt.after)opt.after(pg);
+  const last=[...c.$('code').querySelectorAll('.cl.new')].pop();if(last)last.scrollIntoView({block:'nearest'})}
+function diff(a,b){const s=new Set();b.forEach((l,i)=>{if(a[i]!==l)s.add(i)});return s}
+
+/* ---------- L1: intro to websites ---------- */
+const W={U:[860,330],D:[520,150],S:[520,520],B:[160,330]};
+const m1=machine({start:'s0',final:'s5',playDone:'الصفحة ظهرت خلص. اضغطي «من جديد».',
+  states:{
+    s0:{lit:['u'],msg:'المتصفح مفتوح وفاضي. اضغطي «اكتبي العنوان واضغطي Enter».'},
+    s1:{lit:['u','addr'],msg:'كتبتِ عنوان الموقع (URL) في شريط العنوان. اسم المجال (www.example.com) سهل على الناس، بس الأجهزة بتتعامل بالأرقام.'},
+    s2:{lit:['dns'],msg:'نظام اسم المجال (DNS) ترجم اسم المجال لعنوان رقمي بيحدد مكان الخادم على الإنترنت.'},
+    s3:{lit:['srv'],msg:'الطلب وصل خادم الويب (Web Server) عند مضيف الويب (Webhost)، وهو المكان اللي محفوظة فيه ملفات الموقع.'},
+    s4:{lit:['srv','files'],msg:'الخادم بعت ملفات الصفحة الرئيسية، ومنها ملف HTML، للمتصفح.'},
+    s5:{lit:['b'],msg:'المتصفح قرأ الكود وعرض الصفحة الرئيسية (Homepage) فيها نصوص وصور وروابط تشعبية بتنقلك لصفحات ثانية.'}
+  },
+  events:[
+    {label:'اكتبي العنوان واضغطي Enter',main:true,to:{s0:'s1'},other:'العنوان مكتوب أصلاً.'},
+    {label:'الخطوة التالية ←',next:true,to:{s1:'s2',s2:'s3',s3:'s4',s4:'s5'},refuse:{s0:'المتصفح ما بيعرف وين يروح. اكتبي عنوان الموقع أول.'},other:'الصفحة ظهرت. ما في خطوة بعدها.'},
+    {label:'▶ شغّلي الكل',play:true,first:{s0:'s1'}},
+    {label:'من جديد',reset:true}
+  ],
+  reset:c=>{c.show('pk',0);c.show('addrT',0);c.show('pageok',0)},
+  go:async(c,f,t)=>{const p=c.$('pk');
+    if(t==='s1'){c.show('addrT',1);return}
+    if(t==='s2'){p.setAttribute('opacity',1);await c.move(p,[W.U,W.D],900)}
+    if(t==='s3'){await c.move(p,[W.D,W.S],900)}
+    if(t==='s4'){c.$('pkc').setAttribute('fill','#FBEAF0');await c.move(p,[W.S,[W.B[0],W.S[1]],W.B],1100)}
+    if(t==='s5'){p.setAttribute('opacity',0);c.show('pageok',1)}}
+});
+const S1={vb:'0 60 1000 640',tab:'١ مقدمة المواقع',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس الأول',title:'مقدّمة إلى المواقع الإلكترونية',sub:'شو بصير من لحظة ما تكتبي عنوان الموقع لحد ما تظهر الصفحة؟',
+  foot:'من كتاب المهارات الرقمية للصف العاشر، الفصل الأول، الوحدة الثانية، ص ١١٥–١٢٤. العنوان www.example.com مثال توضيحي.',
+  draw:()=>`${dash(`M${W.U[0]} ${W.U[1]}L${W.D[0]} ${W.D[1]}L${W.S[0]} ${W.S[1]}L${W.B[0]} ${W.S[1]}L${W.B[0]} ${W.B[1]}`)}
+  ${laptop('u',...W.U,'blue')}${T(W.U[0],W.U[1]+75,'متصفحك',26)}
+  <g id="addr">${ringRect(640,180,330,56)}<rect x="650" y="190" width="310" height="36" rx="18" fill="#fff" stroke="${INK}" stroke-width="1.6" filter="url(#hand)"/><g id="addrT" opacity="0">${T(805,216,'www.example.com',22,'direction="ltr"')}</g></g>
+  ${server('dns',...W.D,'teal')}${T(W.D[0],W.D[1]+90,'نظام اسم المجال DNS',24)}
+  ${server('srv',...W.S,'purple')}${T(W.S[0],W.S[1]+90,'خادم الويب (عند مضيف الويب)',24)}
+  <g id="files">${ringRect(600,470,150,100)}${doc('',650,520)}${doc('',700,520)}${T(675,600,'ملفات الموقع',20)}</g>
+  <g id="b">${ringRect(40,180,240,300)}<rect x="50" y="190" width="220" height="280" rx="10" fill="#fff" stroke="${INK}" stroke-width="2" filter="url(#hand)"/><rect x="50" y="190" width="220" height="34" fill="#E8DFCC" stroke="${INK}" stroke-width="2"/>
+   <g id="pageok" opacity="0">${T(160,262,'الصفحة الرئيسية',22)}<rect x="70" y="280" width="180" height="70" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.6"/>${T(160,385,'رابط ← صفحة أخرى',20,'fill="#185FA5" text-decoration="underline"')}${T(160,420,'رابط ← موقع آخر',20,'fill="#185FA5" text-decoration="underline"')}</g></g>
+  ${T(160,510,'المتصفح يعرض',24)}
+  <g id="pk" opacity="0"><circle id="pkc" r="16" fill="#FAEEDA" stroke="#854F0B" stroke-width="2"/></g>`,
+  rules:[{t:'الموقع الإلكتروني: مجموعة صفحات ويب مرتبطة ببعض، أولها الصفحة الرئيسية.',lit:['b']},{t:'اسم المجال سهل الحفظ، ونظام DNS بيربطه بعنوان الخادم.',lit:['dns','addr']},{t:'ملفات الموقع مخزّنة على خادم ويب عند مضيف الويب.',lit:['srv','files']},{t:'الروابط التشعبية بتنقلك بين الصفحات والمواقع.',lit:['b']}],
+  chart:'متصفح فاضي ← (العنوان) ← DNS ← خادم الويب ← ملفات HTML ← المتصفح يعرض الصفحة',
+  quiz:{q:'وين بتكون ملفات الموقع محفوظة لحتى يقدر أي حد يفتحه؟',o:['على جهاز كل زائر','على خادم ويب عند مضيف الويب','داخل شريط العنوان'],a:1,why:'مضيف الويب بيوفّر خادم ويب متصل بالإنترنت محفوظ عليه ملفات الموقع.'},
+  ...m1};
+
+/* ---------- L2: creating pages ---------- */
+const L2={
+ s0:[],
+ s1:['<!DOCTYPE html>','<html lang="ar" dir="rtl">','</html>'],
+ s2:['<!DOCTYPE html>','<html lang="ar" dir="rtl">','<head>','  <title>صفحتي الأولى</title>','</head>','</html>'],
+ s3:['<!DOCTYPE html>','<html lang="ar" dir="rtl">','<head>','  <title>صفحتي الأولى</title>','</head>','<body>','  <h1>وادي غوير</h1>','  <p>هذه فقرتي الأولى</p>','</body>','</html>']};
+const m2=machine({start:'s0',final:'s3',
+  states:{
+    s0:{lit:['ed'],msg:'فتحتِ ملف جديد بالمحرّر وحفظتيه باسم index.html. اضغطي «أضيفي <html>».'},
+    s1:{lit:['ed'],msg:'وسم <html> هو حاوية الصفحة كلها. السمة dir="rtl" بتخلي اتجاه النص من اليمين لليسار، وlang بتحدد لغة الصفحة.'},
+    s2:{lit:['btab'],msg:'<head> فيه معلومات عن الصفحة ما بتظهر داخلها. شوفي: نص <title> ظهر على تبويب المتصفح، مش اسم الملف.'},
+    s3:{lit:['page'],msg:'<body> فيه كل المحتوى اللي بيظهر بالصفحة: العنوان <h1> والفقرة <p>. كل وسم بداية إله وسم نهاية فيه /.'}
+  },
+  events:[
+    {label:'أضيفي <html>',main:true,to:{s0:'s1'},other:'وسم <html> موجود. الصفحة الوحدة إلها وسم <html> واحد.'},
+    {label:'أضيفي <head> و<title>',to:{s1:'s2'},refuse:{s0:'كل وسوم الصفحة لازم تكون داخل <html>. أضيفيه أول.'},other:'<head> موجود أصلاً.'},
+    {label:'أضيفي <body> ومحتوى',to:{s2:'s3'},refuse:{s0:'كل وسوم الصفحة لازم تكون داخل <html>. أضيفيه أول.',s1:'حسب هيكل الصفحة، بييجي <head> (معلومات الصفحة) أول، وبعده <body> (المحتوى الظاهر).'},other:'<body> موجود. الصفحة الوحدة إلها <body> واحد.'},
+    {label:'من جديد',reset:true}
+  ],
+  go:async(c,f,t)=>{renderDoc(c,L2[t],diff(L2[f]||[],L2[t]))},
+  reset:c=>renderDoc(c,[],null)
+});
+const S2={tab:'٢ إنشاء الصفحات',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس الثاني',title:'إنشاء الصفحات الإلكترونية',sub:'ابني هيكل صفحة HTML قطعة قطعة، وشوفي شو بيظهر بالمتصفح',
+  foot:'من كتاب المهارات الرقمية للصف العاشر، الفصل الأول، الوحدة الثانية، ص ١٢٥–١٣٧.',
+  html:twoPanes,
+  rules:[{t:'الوسم: أمر بين < > بيحدد نوع العنصر، وأغلب الوسوم إلها وسم بداية ونهاية.',lit:['ed']},{t:'<title> بيحدد عنوان الصفحة اللي بيظهر على تبويب المتصفح، وهو غير اسم الملف.',lit:['btab','burl']},{t:'المحتوى الظاهر كله داخل <body>.',lit:['page']}],
+  chart:'ملف فاضي ← <html> ← <head><title> ← <body> + <h1> + <p>',
+  quiz:{q:'وين بيظهر النص المكتوب داخل <title>؟',o:['داخل الصفحة كعنوان كبير','على تبويب المتصفح','ما بيظهر أبداً'],a:1,why:'<title> داخل <head>، ونصّه بيظهر على تبويب المتصفح، أما العنوان الكبير داخل الصفحة فهو <h1>.'},
+  ...m2};
+
+/* ---------- L3: text formatting ---------- */
+const COL=[['','بدون'],['green','أخضر'],['red','أحمر'],['blue','أزرق']],BG=[['','بدون'],['pink','وردي'],['lavender','بنفسجي فاتح'],['yellow','أصفر']],SZ=['','16px','24px','32px'];
+function l3lines(m){const hs=[COL[m.col][0]?`color:${COL[m.col][0]};`:'',BG[m.bg][0]?`background-color:${BG[m.bg][0]};`:''].join('');
+  const h=`  <h${m.lv}${hs?` style="${hs}"`:''}>وادي غوير</h${m.lv}>`;const p=`  <p${SZ[m.sz]?` style="font-size:${SZ[m.sz]};"`:''}>يقع لواء الشوبك في الجزء الشمالي الغربي من محافظة معان</p>`;
+  return ['<html lang="ar" dir="rtl">','<head><title>وادي غوير</title></head>','<body>',h,p,'</body>','</html>']}
+function l3(c,msg,lit){const old=c.lines||[];c.lines=l3lines(c.m);renderDoc(c,c.lines,diff(old,c.lines));c.lit(lit);
+  const ok=c.m.lv===2&&c.m.col===1&&c.m.bg===1&&c.m.sz===2;c.say(msg+(ok?' طابقتِ المطلوب!':''));if(ok)c.quiz()}
+const S3={tab:'٣ تنسيق النصوص',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس الثالث',title:'تنسيق النصوص',sub:'المطلوب: عنوان <h2> لونه أخضر بخلفية وردية، وفقرة حجم خطها 24px',
+  foot:'من كتاب المهارات الرقمية للصف العاشر، الفصل الأول، الوحدة الثانية، ص ١٣٨–١٥٦ (مثال وادي غوير من الكتاب).',
+  html:twoPanes,
+  rules:[{t:'وسوم العناوين من <h1> (الأكبر) لـ <h6> (الأصغر).',lit:['page']},{t:'السمة style بتنكتب داخل وسم البداية: style="الخاصية: القيمة;".',lit:['ed']},{t:'color للون النص، background-color للون الخلفية، font-size لحجم الخط.',lit:['ed','page']}],
+  chart:'كل زر بيغيّر قيمة وحدة: مستوى العنوان · color · background-color · font-size',
+  quiz:{q:'أي كود بيخلي لون العنوان أخضر؟',o:['<h1 color="green">','<h1 style="color:green;">','<h1 style="background-color:green;">'],a:1,why:'الخاصية color داخل السمة style بتغيّر لون النص، أما background-color فبتغيّر لون الخلفية.'},
+  init(c){c.m={lv:1,col:0,bg:0,sz:0};c.lines=null;l3(c,'هاي صفحة وادي غوير بدون تنسيق. استخدمي الأزرار لحد ما تطابقي المطلوب فوق.',['page'])},
+  buttons:[
+    {label:'مستوى العنوان h1…h6',main:true,fn:async c=>{c.m.lv=c.m.lv%6+1;l3(c,`صار العنوان <h${c.m.lv}>. كل ما زاد الرقم صغر حجم العنوان.`,['page'])}},
+    {label:'لون العنوان color',fn:async c=>{c.m.col=(c.m.col+1)%4;l3(c,c.m.col?`أضفتِ color:${COL[c.m.col][0]} داخل style، فصار لون نص العنوان ${COL[c.m.col][1]}.`:'شلتِ خاصية اللون، فرجع اللون الافتراضي.',['ed'])}},
+    {label:'خلفية العنوان background-color',fn:async c=>{c.m.bg=(c.m.bg+1)%4;l3(c,c.m.bg?`background-color:${BG[c.m.bg][0]} لوّنت خلفية العنوان بـ ${BG[c.m.bg][1]}.`:'شلتِ لون الخلفية.',['ed'])}},
+    {label:'حجم خط الفقرة font-size',fn:async c=>{c.m.sz=(c.m.sz+1)%4;l3(c,c.m.sz?`font-size:${SZ[c.m.sz]} غيّرت حجم خط الفقرة. px وحدة قياس بالبكسل.`:'شلتِ حجم الخط، فرجع الحجم الافتراضي.',['ed'])}}
+  ]};
+
+/* ---------- L4: comments and lists ---------- */
+const CAS=['قلعة عجلون','قلعة الكرك','قلعة الشوبك'];
+function l4(c,msg,lit){const m=c.m,old=c.lines||[];const L=['<html lang="ar" dir="rtl">','<head><title>القوائم</title></head>','<body>'];
+  if(m.cm)L.push('  <!-- قائمة بأشهر القلاع في الأردن -->');L.push('  <h2>قلاع أردنية</h2>');
+  if(m.list){L.push(`  <${m.list}>`);for(let i=0;i<m.n;i++)L.push(`    <li>${CAS[i]}</li>`);L.push(`  </${m.list}>`)}
+  L.push('</body>','</html>');c.lines=L;renderDoc(c,L,diff(old,L));c.lit(lit);c.say(msg);if(m.cm&&m.n===3)c.quiz()}
+const S4={tab:'٤ التعليقات والقوائم',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس الرابع',title:'التعليقات والقوائم',sub:'ابني قائمة بالقلاع، وجرّبي ملحوظة ما بتظهر بالمتصفح',
+  foot:'من كتاب المهارات الرقمية للصف العاشر، الفصل الأول، الوحدة الثانية، ص ١٥٧–١٦٧ (مثال القلاع من الكتاب).',
+  html:twoPanes,
+  rules:[{t:'<ol> قائمة مرقّمة، و<ul> قائمة نقطية (غير مرتّبة).',lit:['page']},{t:'كل عنصر بالقائمة بيكون داخل <li>، و<li> لازم يكون داخل <ol> أو <ul>.',lit:['ed']},{t:'الملحوظة <!-- --> للمبرمج: بتظهر بالكود ومش بالمتصفح.',lit:['ed','page']}],
+  chart:'<ol> أو <ul> ← <li> × ٣ · ملحوظة <!-- --> بأي وقت',
+  quiz:{q:'شو بصير للملحوظة <!-- --> لما نفتح الصفحة بالمتصفح؟',o:['بتظهر بخط صغير','ما بتظهر، بس بتضل بالكود','بتظهر كعنوان'],a:1,why:'الملحوظات بتساعد المبرمج يفهم وينظّم الكود، والمتصفح بيتجاهلها.'},
+  init(c){c.m={list:null,n:0,cm:false};c.lines=null;l4(c,'صفحة فيها عنوان بس. اختاري نوع القائمة.',['page'])},
+  buttons:[
+    {label:'قائمة مرقّمة <ol>',main:true,fn:async c=>{const was=c.m.list;c.m.list='ol';l4(c,was==='ol'?'القائمة مرقّمة أصلاً.':was?'بدّلتِ <ul> بـ <ol>: نفس العناصر، بس صارت أرقام بدل النقاط.':'أضفتِ <ol>. هلأ أضيفي عناصرها بـ <li>.',['ed'])}},
+    {label:'قائمة نقطية <ul>',fn:async c=>{const was=c.m.list;c.m.list='ul';l4(c,was==='ul'?'القائمة نقطية أصلاً.':was?'بدّلتِ <ol> بـ <ul>: صارت نقاط بدل الأرقام.':'أضفتِ <ul>. هلأ أضيفي عناصرها بـ <li>.',['ed'])}},
+    {label:'أضيفي عنصر <li>',fn:async c=>{if(!c.m.list){c.no('<li> لازم يكون داخل <ol> أو <ul>. اختاري نوع القائمة أول.');return}if(c.m.n>=3){c.no('خلصت القلاع اللي بالمثال. جرّبي تبدّلي نوع القائمة أو تضيفي ملحوظة.');return}c.m.n++;l4(c,`أضفتِ «${CAS[c.m.n-1]}» داخل <li>.`,['page'])}},
+    {label:'أضيفي ملحوظة <!-- -->',fn:async c=>{if(c.m.cm){c.no('في ملحوظة أصلاً فوق العنوان.');return}c.m.cm=true;l4(c,'شوفي: الملحوظة ظهرت بالكود (بالرمادي) بس ما ظهرت بالمتصفح.',['ed','page'])}}
+  ]};
+
+/* ---------- L5: images ---------- */
+const SIZES=['','width:300px; height:200px;','width:150px; height:100px;'];
+function l5(c,msg,lit){const m=c.m,old=c.lines||[];const L=['<html lang="ar" dir="rtl">','<head><title>وادي غوير</title></head>',m.bg?'<body style="background: url(\'WadiGuier.jpg\');">':'<body>','  <h1>وادي غوير</h1>'];
+  if(m.img)L.push(`  <img src="WadiGuier.${m.bad?'png':'jpg'}" alt="وادي غوير"${SIZES[m.sz]?` style="${SIZES[m.sz]}"`:''}>`);
+  L.push('</body>','</html>');c.lines=L;renderDoc(c,L,diff(old,L),{after:pg=>{pg.querySelectorAll('img').forEach(i=>{if(!i.getAttribute('style'))i.style.maxWidth='100%'})}});c.lit(lit);c.say(msg);
+  c.done=c.done||{};c.done.bad=c.done.bad||m.bad;c.done.bg=c.done.bg||m.bg;if(c.done.bad&&c.done.bg)c.quiz()}
+const S5={tab:'٥ الصور',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس الخامس',title:'الصور',sub:'أضيفي صورة وادي غوير، غيّري حجمها، وشوفي شو بصير لو غلطتِ بالامتداد',
+  foot:'من كتاب المهارات الرقمية للصف العاشر، الفصل الأول، الوحدة الثانية، ص ١٦٨–١٧٦. الصورة في المحاكي رسمة توضيحية.',
+  html:twoPanes,
+  rules:[{t:'<img> وسم فارغ (ما إله وسم نهاية)، وsrc فيها اسم ملف الصورة مع امتداده.',lit:['ed']},{t:'alt نص بديل بيظهر إذا الصورة ما انفتحت، وبيساعد قارئ الشاشة.',lit:['page']},{t:'width وheight (داخل style) بيحددوا عرض الصورة وارتفاعها.',lit:['ed']},{t:'background بتخلي الصورة خلفية للصفحة.',lit:['page']}],
+  chart:'<img src alt> ← حجم ← امتداد غلط = alt ← خلفية الصفحة',
+  quiz:{q:'كتبتِ src="WadiGuier.png" والملف الحقيقي WadiGuier.jpg. شو رح يظهر؟',o:['الصورة عادي','النص البديل alt مكان الصورة','صفحة فاضية بالكامل'],a:1,why:'المتصفح ما لقى ملف بهذا الاسم والامتداد، فعرض النص البديل.'},
+  init(c){c.m={img:false,sz:0,bad:false,bg:false};c.lines=null;c.done=null;l5(c,'صفحة فيها عنوان بس. اضغطي «أضيفي صورة».',['page'])},
+  buttons:[
+    {label:'أضيفي صورة <img>',main:true,fn:async c=>{if(c.m.img){c.no('الصورة موجودة. جرّبي تغيّري حجمها.');return}c.m.img=true;l5(c,'أضفتِ <img> فيه src (اسم الملف) وalt (نص بديل). لاحظي إنه ما إله وسم نهاية.',['page'])}},
+    {label:'غيّري العرض والارتفاع',fn:async c=>{if(!c.m.img){c.no('ما في صورة لسا. أضيفي <img> أول.');return}c.m.sz=(c.m.sz+1)%3;l5(c,c.m.sz?`حددتِ ${SIZES[c.m.sz]} داخل style، فتغيّر حجم الصورة.`:'شلتِ الحجم، فرجعت الصورة لحجمها الأصلي.',['ed','page'])}},
+    {label:'غلّطي امتداد الملف',fn:async c=>{if(!c.m.img){c.no('ما في صورة لسا. أضيفي <img> أول.');return}c.m.bad=!c.m.bad;l5(c,c.m.bad?'غيّرتِ الامتداد لـ .png والملف الحقيقي .jpg، فما انفتحت الصورة وظهر مكانها النص البديل alt.':'رجّعتِ الامتداد الصحيح .jpg فرجعت الصورة.',['page'])}},
+    {label:'خلّيها خلفية الصفحة',fn:async c=>{c.m.bg=!c.m.bg;l5(c,c.m.bg?'الخاصية background داخل style وسم <body> خلّت الصورة خلفية للصفحة كلها.':'شلتِ صورة الخلفية.',['page'])}}
+  ]};
+
+/* ---------- L6: multimedia and hyperlinks ---------- */
+function l6(c,msg,lit){const m=c.m,old=c.lines||[];const L=['<html lang="ar" dir="rtl">','<head><title>وادي النخيل</title></head>','<body>','  <h1>وادي غوير</h1>'];
+  if(m.ext)L.push('  <a href="https://alrai.com/article/1764654">مقال عن وادي غوير</a>');
+  if(m.int)L.push('  <a href="facts.html">حقائق عن الوادي</a>');
+  if(m.vid)L.push('  <video width="640" height="360" controls>','    <source src="WadiGh1.mp4" type="video/mp4">','  </video>');
+  if(m.aud)L.push('  <audio controls>','    <source src="water.mp3" type="audio/mp3">','  </audio>');
+  L.push('</body>','</html>');c.lines=L;c.$('burl').textContent='index.html';
+  renderDoc(c,L,diff(old,L),{after:pg=>{pg.querySelectorAll('a').forEach(a=>{a.style.display='block';a.style.margin='6px 0';a.onclick=e=>{e.preventDefault();const h=a.getAttribute('href');
+    if(h.startsWith('http')){c.lit(['page']);c.say('هذا رابط خارجي: بيفتح موقع ثاني (alrai.com) خارج موقعك. href فيها العنوان الكامل.')}
+    else{c.$('burl').textContent='facts.html';c.$('btab').textContent='حقائق';c.$('page').innerHTML='<h2>حقائق عن الوادي</h2><p>هذه صفحة ثانية داخل نفس الموقع.</p><a href="#" id="back">← رجوع للصفحة الرئيسية</a>';c.$('back').onclick=ev=>{ev.preventDefault();c.lines=null;l6(c,'رجعتِ للصفحة الرئيسية برابط داخلي.',['page'])};c.say('هذا رابط داخلي: نقلك لصفحة facts.html داخل نفس الموقع. href فيها اسم الملف بس.')}}})}});
+  c.lit(lit);c.say(msg);if(m.ext&&m.int&&m.vid&&m.aud)c.quiz()}
+const S6={tab:'٦ الوسائط والروابط',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس السادس',title:'الوسائط المتعددة والارتباطات التشعّبية',sub:'أضيفي روابط وفيديو وصوت، وجرّبي تضغطي الروابط بالمتصفح',
+  foot:'من كتاب المهارات الرقمية للصف العاشر، الفصل الأول، الوحدة الثانية، ص ١٧٧–١٨٧ (الأمثلة من الكتاب). الفيديو والصوت غير موجودين فعلياً في المحاكي.',
+  html:twoPanes,
+  rules:[{t:'الوسم <a> ينشئ رابطاً تشعبياً، والسمة href تحدد وجهته.',lit:['ed']},{t:'الرابط الخارجي فيه عنوان موقع كامل، والداخلي فيه اسم صفحة من نفس الموقع.',lit:['page']},{t:'<video> للفيديو و<audio> للصوت، وcontrols بتظهر أزرار التشغيل، و<source> فيه الملف وامتداده (mp4، mp3).',lit:['ed','page']}],
+  chart:'رابط خارجي · رابط داخلي · فيديو · صوت (بأي ترتيب)',
+  quiz:{q:'أي رابط بيفتح صفحة من نفس موقعك؟',o:['<a href="https://alrai.com/...">','<a href="facts.html">','<video src="facts.html">'],a:1,why:'href فيها اسم صفحة من ملفات الموقع نفسه، فهو رابط داخلي.'},
+  init(c){c.m={ext:false,int:false,vid:false,aud:false};c.lines=null;l6(c,'صفحة فيها عنوان بس. أضيفي رابط أو وسيط.',['page'])},
+  buttons:[
+    {label:'رابط خارجي <a href>',main:true,fn:async c=>{if(c.m.ext){c.no('الرابط الخارجي موجود. اضغطيه بالمتصفح.');return}c.m.ext=true;l6(c,'أضفتِ رابط خارجي. اضغطي عليه بالمتصفح وشوفي.',['ed'])}},
+    {label:'رابط داخلي لصفحة ثانية',fn:async c=>{if(c.m.int){c.no('الرابط الداخلي موجود. اضغطيه بالمتصفح.');return}c.m.int=true;l6(c,'أضفتِ رابط داخلي لصفحة facts.html. اضغطي عليه بالمتصفح.',['ed'])}},
+    {label:'أضيفي فيديو <video>',fn:async c=>{if(c.m.vid){c.no('الفيديو موجود.');return}c.m.vid=true;l6(c,'أضفتِ <video> بالعرض والارتفاع وcontrols، والملف داخل <source> بامتداد mp4.',['ed','page'])}},
+    {label:'أضيفي صوت <audio>',fn:async c=>{if(c.m.aud){c.no('الصوت موجود.');return}c.m.aud=true;l6(c,'أضفتِ <audio controls>، فظهر مشغّل صوت. الملف water.mp3 داخل <source>.',['ed','page'])}}
+  ]};
+
+/* ---------- L7: tables ---------- */
+const GOV=[['عمّان','الوسط'],['إربد','الشمال'],['الكرك','الجنوب']];
+function l7(c,msg,lit){const m=c.m,old=c.lines||[];const L=['<html lang="ar" dir="rtl">','<head><title>المحافظات الأردنية</title></head>','<body>'];
+  if(m.t){L.push('  <table border="1">');if(m.cap)L.push('    <caption>المحافظات الأردنية</caption>');if(m.h)L.push('    <tr><th>اسم المحافظة</th><th>الموقع الجغرافي</th></tr>');for(let i=0;i<m.r;i++)L.push(`    <tr><td>${GOV[i][0]}</td><td>${GOV[i][1]}</td></tr>`);L.push('  </table>')}
+  L.push('</body>','</html>');c.lines=L;renderDoc(c,L,diff(old,L),{after:pg=>pg.querySelectorAll('td,th').forEach(x=>x.style.padding='4px 10px')});c.lit(lit);c.say(msg);if(m.cap&&m.h&&m.r>=2)c.quiz()}
+const S7={tab:'٧ الجداول',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس السابع',title:'الجداول',sub:'ابني جدول المحافظات صف صف',
+  foot:'من كتاب المهارات الرقمية للصف العاشر، الفصل الأول، الوحدة الثانية، ص ١٨٨–٢٠٦ (مثال المحافظات من الكتاب، بعمودين فقط).',
+  html:twoPanes,
+  rules:[{t:'<table> حاوية الجدول، و<tr> صف، و<th> خلية عنوان، و<td> خلية بيانات.',lit:['ed']},{t:'<caption> عنوان الجدول ويظهر فوقه.',lit:['page']},{t:'border يرسم حدود الجدول.',lit:['page']}],
+  chart:'<table> ← <tr><th> + <tr><td> × ٣ + <caption>',
+  quiz:{q:'أي وسم بنستخدمه لخلية البيانات العادية؟',o:['<th>','<td>','<tr>'],a:1,why:'<td> خلية بيانات، و<th> خلية عنوان، و<tr> صف كامل.'},
+  init(c){c.m={t:false,cap:false,h:false,r:0};c.lines=null;l7(c,'صفحة فاضية. ابدئي بـ <table>.',['ed'])},
+  buttons:[
+    {label:'أضيفي <table>',main:true,fn:async c=>{if(c.m.t){c.no('الجدول موجود. أضيفي صفوفه.');return}c.m.t=true;l7(c,'أضفتِ <table border="1">. لسا فاضي، أضيفي صفوف.',['ed'])}},
+    {label:'صف العناوين <tr><th>',fn:async c=>{if(!c.m.t){c.no('الصفوف لازم تكون داخل <table>. أضيفيه أول.');return}if(c.m.h){c.no('صف العناوين موجود.');return}c.m.h=true;l7(c,'صف عناوين: كل <th> خلية عنوان، والمتصفح بيعرضها بخط غامق.',['page'])}},
+    {label:'صف بيانات <tr><td>',fn:async c=>{if(!c.m.t){c.no('الصفوف لازم تكون داخل <table>. أضيفيه أول.');return}if(c.m.r>=3){c.no('خلصت المحافظات بالمثال.');return}c.m.r++;l7(c,`أضفتِ صف بيانات لمحافظة ${GOV[c.m.r-1][0]}: كل <td> خلية.`,['page'])}},
+    {label:'عنوان الجدول <caption>',fn:async c=>{if(!c.m.t){c.no('<caption> بينكتب داخل <table>. أضيفيه أول.');return}if(c.m.cap){c.no('العنوان موجود.');return}c.m.cap=true;l7(c,'<caption> ظهر كعنوان فوق الجدول.',['page'])}}
+  ]};
+
+const SHEETS=[S1,S2,S3,S4,S5,S6,S7];
+
+const tabs=document.getElementById('tabs');
+SHEETS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.tab;b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');mount(s)};tabs.appendChild(b)});
+tabs.firstChild.click();
+</script>
+</body></html>

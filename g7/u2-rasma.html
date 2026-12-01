@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وحدة شبكات الحاسوب · محاكيات الصف السابع</title>
+<link href="https://fonts.googleapis.com/css2?family=Marhey:wght@400;600&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#EDE6D6;font-family:'Marhey','Segoe UI',Tahoma,sans-serif;color:#2C2C2A}
+.wrap{max-width:900px;margin:0 auto;padding:14px 10px 30px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button{flex:1 1 120px;font:inherit;font-size:15px;padding:8px 6px;border:1.6px solid #2C2C2A;border-radius:10px;background:#F6F1E7;cursor:pointer;color:#2C2C2A}
+.tabs button.on{background:#2C2C2A;color:#F6F1E7}
+.sheet{background-color:#F6F1E7;background-image:linear-gradient(#E8DFCC 1px,transparent 1px),linear-gradient(90deg,#E8DFCC 1px,transparent 1px);background-size:24px 24px;border-radius:14px;border:1.6px solid #2C2C2A;padding:14px 16px 12px}
+.kicker{font-size:15px;color:#5F5E5A;margin:0}
+h1{font-family:'Aref Ruqaa','Marhey',serif;font-size:34px;margin:2px 0 4px;line-height:1.25}
+.sub{font-size:15px;color:#444441;margin:0 0 6px}
+svg.pic{width:100%;height:auto;display:block}
+svg text{font-family:'Marhey','Segoe UI',Tahoma,sans-serif;fill:#2C2C2A}
+.ring{fill:none;stroke:transparent;stroke-width:3.5;transition:stroke .2s}
+.lit .ring{stroke:#E24B4A}
+.row{display:flex;align-items:flex-start;gap:8px;margin:6px 0 8px}
+.status{flex:1;font-size:17px;line-height:1.6;min-height:56px;margin:0;padding:8px 10px;background:#FFFDF7;border:1.4px dashed #888780;border-radius:10px}
+.status.no{border-color:#E24B4A;color:#791F1F}
+.why-btn{font:inherit;font-size:15px;border:1.6px solid #2C2C2A;background:#FAEEDA;border-radius:10px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.btns button{font:inherit;font-size:15px;padding:10px 6px;border:1.8px solid #2C2C2A;border-radius:10px;background:#FFFDF7;cursor:pointer;color:#2C2C2A;line-height:1.35}
+.btns button:active{transform:scale(.97)}
+.btns button.main{background:#2C2C2A;color:#F6F1E7}
+.why{margin-top:10px;padding:10px 12px;border:1.4px solid #854F0B;background:#FAEEDA;border-radius:10px}
+.why h3,.quiz h3{margin:0 0 6px;font-size:18px}
+.why li{cursor:pointer;margin:4px 0;font-size:15px;line-height:1.6}
+.why li:hover{text-decoration:underline}
+.why .chart{font-size:14px;color:#633806;direction:rtl;margin-top:6px;line-height:1.8}
+.quiz{margin-top:10px;padding:10px 12px;border:1.4px solid #534AB7;background:#EEEDFE;border-radius:10px}
+.quiz button{display:block;width:100%;text-align:right;font:inherit;font-size:15px;margin:6px 0;padding:8px 10px;border:1.4px solid #534AB7;border-radius:8px;background:#fff;cursor:pointer;color:#26215C}
+.quiz button.ok{background:#E1F5EE;border-color:#0F6E56;color:#04342C}
+.quiz button.bad{background:#FCEBEB;border-color:#A32D2D;color:#501313}
+.fb{font-size:15px;margin:4px 0 0;line-height:1.6}
+.foot{font-size:13px;color:#5F5E5A;margin:10px 0 0;border-top:1px dashed #B4B2A9;padding-top:6px}
+@media (max-width:600px){.btns{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:27px}.status{font-size:16px}.tabs button{flex:1 1 30%;font-size:13px;padding:7px 4px}}
+</style>
+</head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<filter id="hand"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+</defs></svg>
+<div class="wrap">
+<nav class="tabs" id="tabs"></nav>
+<main class="sheet" id="sheet"></main>
+</div>
+<script>
+const INK='#2C2C2A', RED='#E24B4A';
+const F={blue:['#E6F1FB','#185FA5'],teal:['#E1F5EE','#0F6E56'],purple:['#EEEDFE','#534AB7'],amber:['#FAEEDA','#854F0B'],pink:['#FBEAF0','#993556']};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+function T(x,y,s,size=26,extra=''){return `<text x="${x}" y="${y}" font-size="${size}" text-anchor="middle" direction="rtl" ${extra}>${s}</text>`}
+function ringRect(x,y,w,h){return `<rect class="ring" x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/>`}
+function pc(id,x,y,fam='blue',s=1){const [f,k]=F[fam];return `<g id="${id}">${ringRect(x-62*s,y-52*s,124*s,112*s)}<g filter="url(#hand)"><rect x="${x-46*s}" y="${y-42*s}" width="${92*s}" height="${62*s}" rx="5" fill="${f}" stroke="${k}" stroke-width="2"/><rect x="${x-36*s}" y="${y-33*s}" width="${72*s}" height="${44*s}" rx="2" fill="#fff" stroke="${k}" stroke-width="1.4"/><path d="M${x-8*s} ${y+20*s}l-6 ${16*s}h${28*s}l-6 ${-16*s}" fill="${f}" stroke="${k}" stroke-width="2"/><path d="M${x-30*s} ${y+38*s}h${60*s}" stroke="${k}" stroke-width="2.4"/></g></g>`}
+function laptop(id,x,y,fam='blue'){const [f,k]=F[fam];return `<g id="${id}">${ringRect(x-66,y-50,132,96)}<g filter="url(#hand)"><rect x="${x-42}" y="${y-40}" width="84" height="56" rx="5" fill="${f}" stroke="${k}" stroke-width="2"/><rect x="${x-33}" y="${y-32}" width="66" height="40" fill="#fff" stroke="${k}" stroke-width="1.3"/><path d="M${x-56} ${y+18}h112l-10 16h-92z" fill="${f}" stroke="${k}" stroke-width="2"/></g></g>`}
+function printer(id,x,y){const [f,k]=F.blue;return `<g id="${id}">${ringRect(x-62,y-52,124,108)}<g filter="url(#hand)"><rect x="${x-30}" y="${y-44}" width="60" height="26" fill="#fff" stroke="${k}" stroke-width="2"/><rect x="${x-50}" y="${y-20}" width="100" height="44" rx="6" fill="${f}" stroke="${k}" stroke-width="2"/><rect x="${x-30}" y="${y+14}" width="60" height="30" fill="#fff" stroke="${k}" stroke-width="2"/><circle cx="${x+34}" cy="${y-4}" r="4" fill="${k}"/></g></g>`}
+function box(id,x,y,fam='teal',w=110,h=40,ports=4){const [f,k]=F[fam];let p='';for(let i=0;i<ports;i++)p+=`<rect x="${x-w/2+14+i*((w-28)/ports)}" y="${y-6}" width="${(w-28)/ports-6}" height="12" fill="#fff" stroke="${k}" stroke-width="1.2"/>`;return `<g id="${id}">${ringRect(x-w/2-12,y-h/2-12,w+24,h+24)}<g filter="url(#hand)"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="6" fill="${f}" stroke="${k}" stroke-width="2"/>${p}</g></g>`}
+function router(id,x,y,fam='teal'){const [f,k]=F[fam];return `<g id="${id}">${ringRect(x-62,y-58,124,96)}<g filter="url(#hand)"><path d="M${x-30} ${y-10}l-8 -38M${x+30} ${y-10}l8 -38M${x} ${y-10}v-40" stroke="${k}" stroke-width="2.4"/><rect x="${x-50}" y="${y-12}" width="100" height="40" rx="8" fill="${f}" stroke="${k}" stroke-width="2"/><circle cx="${x-30}" cy="${y+8}" r="4" fill="${k}"/><circle cx="${x-16}" cy="${y+8}" r="4" fill="${k}"/></g></g>`}
+function server(id,x,y,fam='purple'){const [f,k]=F[fam];let r='';for(let i=0;i<3;i++)r+=`<rect x="${x-34}" y="${y-48+i*32}" width="68" height="28" rx="4" fill="${f}" stroke="${k}" stroke-width="2"/><circle cx="${x+20}" cy="${y-34+i*32}" r="4" fill="${k}"/><path d="M${x-24} ${y-34+i*32}h22" stroke="${k}" stroke-width="2"/>`;return `<g id="${id}">${ringRect(x-52,y-62,104,120)}<g filter="url(#hand)">${r}</g></g>`}
+function cloud(id,x,y,fam='purple',s=1){const [f,k]=F[fam];return `<g id="${id}">${ringRect(x-95*s,y-62*s,190*s,120*s)}<g filter="url(#hand)"><path d="M${x-70*s} ${y+30*s}q${-30*s} 0 ${-25*s} ${-30*s}q${5*s} ${-28*s} ${35*s} ${-24*s}q${10*s} ${-34*s} ${50*s} ${-30*s}q${30*s} ${-20*s} ${55*s} ${8*s}q${35*s} ${-4*s} ${38*s} ${28*s}q${15*s} ${22*s} ${-12*s} ${48*s}z" fill="${f}" stroke="${k}" stroke-width="2"/></g></g>`}
+function phone(x,y,k){return `<g filter="url(#hand)"><rect x="${x-14}" y="${y-26}" width="28" height="52" rx="6" fill="#fff" stroke="${k}" stroke-width="2"/><path d="M${x-5} ${y+18}h10" stroke="${k}" stroke-width="2"/></g>`}
+function bld(x,y,w,h,fam='amber'){const [f,k]=F[fam];let win='';for(let i=0;i<Math.floor(w/22);i++)win+=`<rect x="${x+8+i*22}" y="${y+10}" width="11" height="13" fill="#fff" stroke="${k}" stroke-width="1"/>`;return `<g filter="url(#hand)"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke="${k}" stroke-width="1.8"/>${win}</g>`}
+function doc(id,x,y){return `<g id="${id}" filter="url(#hand)"><path d="M${x-20} ${y-26}h28l12 12v40h-40z" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M${x-12} ${y-6}h24M${x-12} ${y+4}h24M${x-12} ${y+14}h16" stroke="${INK}" stroke-width="1.4"/></g>`}
+function bug(id,x,y){return `<g id="${id}" opacity="0" filter="url(#hand)"><ellipse cx="${x}" cy="${y}" rx="13" ry="16" fill="#F7C1C1" stroke="#A32D2D" stroke-width="2"/><path d="M${x-13} ${y-6}h-9M${x-13} ${y+6}h-9M${x+13} ${y-6}h9M${x+13} ${y+6}h9M${x-5} ${y-16}l-4 -8M${x+5} ${y-16}l4 -8" stroke="#A32D2D" stroke-width="2"/></g>`}
+function dash(d,id='',extra=''){return `<path ${id?`id="${id}"`:''} d="${d}" fill="none" stroke="${INK}" stroke-width="2" stroke-dasharray="7 5" filter="url(#hand)" ${extra}/>`}
+
+/* ---------- engine ---------- */
+let cur=null, CTX=null;
+function mount(sh){
+  if(CTX){CTX.dead=true;if(CTX.stop)CTX.stop()}
+  const el=document.getElementById('sheet');
+  el.innerHTML=`<p class="kicker">${sh.kicker}</p><h1>${sh.title}</h1><p class="sub">${sh.sub}</p>
+  <svg class="pic" viewBox="${sh.vb||'0 0 1000 700'}" id="pic">${sh.draw()}</svg>
+  <div class="row"><p class="status" id="status"></p><button class="why-btn" id="whyBtn">ليش؟</button></div>
+  <div class="btns" id="btns"></div>
+  <section class="why" id="why" hidden><h3>قواعد العملية</h3><ul id="rules"></ul><div class="chart">${sh.chart||''}</div></section>
+  <section class="quiz" id="quiz" hidden></section>
+  <p class="foot">${sh.foot}</p>`;
+  const ctx=CTX={sh,busy:false,st:null,quizShown:false,timers:[],
+    $:id=>(ctx.dead?null:document.getElementById(id))||document.createElementNS('http://www.w3.org/2000/svg','g'),
+    say(m){if(ctx.dead)return;const s=ctx.$('status');s.classList.remove('no');s.textContent=m},
+    no(m){if(ctx.dead)return;const s=ctx.$('status');s.classList.add('no');s.textContent='مش هلأ: '+m},
+    lit(ids){document.querySelectorAll('#pic .lit').forEach(e=>e.classList.remove('lit'));(ids||[]).forEach(i=>{const e=ctx.$(i);if(e)e.classList.add('lit')})},
+    show(id,on){if(ctx.dead)return;const e=ctx.$(id);if(e)e.setAttribute('opacity',on?1:0)},
+    quiz(){if(ctx.dead||ctx.quizShown||!sh.quiz)return;ctx.quizShown=true;const q=ctx.$('quiz');q.hidden=false;
+      q.innerHTML=`<h3>سؤال سريع: ${sh.quiz.q}</h3>`+sh.quiz.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('')+`<p class="fb" id="fb"></p>`;
+      q.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;q.querySelectorAll('button').forEach(x=>x.classList.remove('ok','bad'));b.classList.add(i===sh.quiz.a?'ok':'bad');ctx.$('fb').textContent=(i===sh.quiz.a?'صح! ':'مش هيك. ')+sh.quiz.why})},
+    move(el,pts,dur=800){return new Promise(res=>{if(ctx.dead||!el||!el.isConnected||pts.length<2){res();return}
+      const L=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d}
+      const t0=performance.now();(function f(now){let k=Math.min((now-t0)/dur,1),want=k*tot,i=0;while(i<L.length-1&&want>L[i]){want-=L[i];i++}
+        const a=pts[i],b=pts[i+1],r=L[i]?Math.min(want/L[i],1):1;el.setAttribute('transform',`translate(${a[0]+(b[0]-a[0])*r},${a[1]+(b[1]-a[1])*r})`);
+        if(k<1)requestAnimationFrame(f);else res()})(t0)})}
+  };
+  const bt=ctx.$('btns');
+  sh.buttons.forEach((b,i)=>{const B=document.createElement('button');B.textContent=b.label;if(b.main)B.className='main';
+    B.onclick=async()=>{if(ctx.busy)return;ctx.busy=true;try{await b.fn(ctx)}finally{ctx.busy=false}};bt.appendChild(B)});
+  const ul=ctx.$('rules');sh.rules.forEach(r=>{const li=document.createElement('li');li.textContent=r.t;li.onclick=()=>ctx.lit(r.lit);ul.appendChild(li)});
+  ctx.$('whyBtn').onclick=()=>{const w=ctx.$('why');w.hidden=!w.hidden};
+  sh.init(ctx);
+}
+
+/* table-driven machine: STATES + EVENTS */
+function machine(def){
+  async function enter(ctx,s){const S=def.states[s];ctx.st=s;ctx.lit(S.lit);if(S.enter)await S.enter(ctx);ctx.say(S.msg);if(s===def.final)ctx.quiz()}
+  async function fire(ctx,ev){
+    if(ev.reset){if(def.reset)def.reset(ctx);await enter(ctx,def.start);return}
+    if(ev.play){if(ctx.st===def.final){ctx.no(def.playDone);return}
+      const nx=def.events.find(e=>e.next);
+      if(ev.first&&ev.first[ctx.st]){const t=ev.first[ctx.st];if(def.go)await def.go(ctx,ctx.st,t);await enter(ctx,t);await sleep(700)}
+      while(nx.to[ctx.st]){const t=nx.to[ctx.st];if(def.go)await def.go(ctx,ctx.st,t);await enter(ctx,t);await sleep(700)}
+      if(ctx.st!==def.final)ctx.no(nx.refuse[ctx.st]||nx.other);return}
+    const t=ev.to[ctx.st];
+    if(!t){ctx.no((ev.refuse&&ev.refuse[ctx.st])||ev.other);return}
+    if(def.go)await def.go(ctx,ctx.st,t);await enter(ctx,t)}
+  return{buttons:def.events.map(ev=>({label:ev.label,main:ev.main,fn:ctx=>fire(ctx,ev)})),init:ctx=>{if(def.reset)def.reset(ctx);enter(ctx,def.start)},def};
+}
+
+/* ---------- Sheet 1: intro ---------- */
+const P1={A:[250,190],B:[750,190],C:[250,520],PR:[750,520],SW:[500,355]};
+const m1=machine({start:'s0',final:'s3',
+  states:{
+    s0:{lit:['pA'],msg:'هاي أجهزة المختبر منفصلة عن بعض. اضغطي «وصّلي الأجهزة» عشان تصير شبكة.',enter:c=>{c.show('cables',0);c.show('pkt',0);['b1','b2','b3'].forEach(b=>c.show(b,0))}},
+    s1:{lit:['sw','cables'],msg:'صارت شبكة حاسوب: جهازين أو أكثر متصلة بجهاز اتصال، وبتقدر تتبادل البيانات وتشارك الموارد.',enter:c=>c.show('cables',1)},
+    s2:{lit:['pr'],msg:'طبعتِ من جهازك على طابعة مش موصولة فيه مباشرة! هاي «مشاركة الموارد»: طابعة وحدة بتخدم كل الأجهزة، وهيك بتقل التكلفة.'},
+    s3:{lit:['pB','pC'],msg:'انتقل الفيروس من جهازك لباقي أجهزة الشبكة. الشبكة بتنقل الملفات، وبتنقل الخطر كمان. لا تفتحي روابط من مصدر مجهول.'}
+  },
+  events:[
+    {label:'وصّلي الأجهزة',main:true,to:{s0:'s1'},other:'الأجهزة متصلة أصلاً بالشبكة.'},
+    {label:'اطبعي من جهاز بعيد',to:{s1:'s2'},refuse:{s0:'جهازك مش متصل بالطابعة. بدون شبكة ما في طريق توصل منه أوامر الطباعة.',s3:'الشبكة مصابة بفيروس. اضغطي «من جديد» وابدئي بشبكة نظيفة.'},other:'انطبعت الورقة خلص. جرّبي شو بصير لو فتحتِ رابط مجهول.'},
+    {label:'افتحي رابط مجهول',to:{s1:'s3',s2:'s3'},refuse:{s0:'جهازك مش متصل بشبكة، فالخطر هون على جهاز واحد بس. وصّليه أول عشان تشوفي كيف الشبكة بتنقل الخطر.'},other:'الضرر صار وانتشر. اضغطي «من جديد».'},
+    {label:'من جديد',reset:true}
+  ],
+  go:async(c,f,t)=>{const p=c.$('pkt');
+    if(t==='s2'){p.setAttribute('opacity',1);c.$('pktc').setAttribute('fill','#185FA5');await c.move(p,[P1.A,P1.SW,P1.PR],1000);p.setAttribute('opacity',0)}
+    if(t==='s3'){c.show('b1',1);p.setAttribute('opacity',1);c.$('pktc').setAttribute('fill',RED);await c.move(p,[P1.A,P1.SW],600);
+      await c.move(p,[P1.SW,P1.B],500);c.show('b2',1);await c.move(p,[P1.B,P1.SW,P1.C],800);c.show('b3',1);p.setAttribute('opacity',0)}}
+});
+const S1={vb:'0 120 1000 520',tab:'١ مقدمة',kicker:'المهارات الرقمية · الصف السابع · الدرس الأول',title:'مقدّمة إلى شبكات الحاسوب',sub:'شو بصير لما نوصّل أجهزة المختبر ببعض؟',
+  foot:'من كتاب المهارات الرقمية للصف السابع، الفصل الأول، وحدة شبكات الحاسوب، ص ٦٨–٧١.',
+  draw:()=>`<g id="cables">${dash(`M${P1.A} L${P1.SW} M${P1.B} L${P1.SW} M${P1.C} L${P1.SW} M${P1.PR} L${P1.SW}`.replace(/,/g,' '))}<rect class="ring" x="300" y="230" width="400" height="250" rx="20"/></g>
+  ${pc('pA',...P1.A)}${pc('pB',...P1.B)}${pc('pC',...P1.C)}${printer('pr',...P1.PR)}${box('sw',...P1.SW)}
+  ${T(250,280,'جهازي')}${T(750,280,'جهاز زميلتي')}${T(250,610,'جهاز المعلّمة')}${T(750,610,'الطابعة')}${T(500,415,'جهاز اتصال')}
+  ${bug('b1',300,150)}${bug('b2',800,150)}${bug('b3',300,480)}
+  <g id="pkt" opacity="0"><circle id="pktc" r="13" fill="#185FA5"/></g>`,
+  rules:[{t:'شبكة الحاسوب: جهازان أو أكثر متصلة بأجهزة اتصال، سلكياً أو لاسلكياً.',lit:['sw','cables']},{t:'مشاركة الموارد (مثل الطابعة) بتقلل التكلفة وبترفع الكفاءة.',lit:['pr']},{t:'من مخاطر الشبكات: الفيروسات والاختراقات وانتهاك الخصوصية.',lit:['pB','pC']}],
+  chart:'منفصلة ← (وصّلي) ← شبكة ← (اطبعي) ← مشاركة موارد ← (رابط مجهول) ← فيروس منتشر',
+  quiz:{q:'ليش انتقل الفيروس لكل الأجهزة؟',o:['لأن الأجهزة متصلة بشبكة وبتتبادل البيانات','لأن الطابعة كانت مطفية','لأن الشاشات صغيرة'],a:0,why:'الشبكة بتنقل البيانات بين الأجهزة المتصلة، والملف المصاب بيوصل لغيره من نفس الطريق.'},
+  ...m1};
+
+/* ---------- Sheet 2: components + TCP/IP ---------- */
+const X2=[900,767,633,500,367,233,100],Y2=330;
+const PK=[[34,-62],[0,-62],[-34,-62]];
+const m2=machine({start:'s0',final:'s6',playDone:'الملف وصل كامل. اضغطي «من جديد».',
+  states:{
+    s0:{lit:['n0'],msg:'عندك ملف بدك تبعتيه لحاسوب بعيد. أول خطوة: اضغطي «قسّمي الملف (TCP)».'},
+    s1:{lit:['n0','tcp1'],msg:'بروتوكول TCP قسّم الملف لحزم صغيرة مرقّمة. كرت الشبكة (NIC) بجهازك جاهز يبعتها.'},
+    s2:{lit:['n1'],msg:'الحزم وصلت المحوّل (Switch): بيوجّه البيانات للجهاز المقصود بس، مش لكل الأجهزة.'},
+    s3:{lit:['n2','ip1'],msg:'الموجّه (Router) قرأ عنوان IP على كل حزمة، ووجّهها للشبكة الثانية.'},
+    s4:{lit:['n3'],msg:'الحزم ماشية بالإنترنت، وممكن كل حزمة تاخد طريق مختلف.'},
+    s5:{lit:['n6'],msg:'الحزم وصلت الحاسوب المستقبل، بس مش بالترتيب: ٢ ثم ٣ ثم ١.'},
+    s6:{lit:['n6','tcp2'],msg:'TCP بالجهاز المستقبل رتّب الحزم وجمّعها، وتأكد إنه ما ضاع ولا وحدة. الملف وصل كامل!'}
+  },
+  events:[
+    {label:'قسّمي الملف (TCP)',main:true,to:{s0:'s1'},other:'الملف مقسوم أصلاً لحزم.'},
+    {label:'الخطوة التالية ←',next:true,to:{s1:'s2',s2:'s3',s3:'s4',s4:'s5',s5:'s6'},refuse:{s0:'الملف لازم يتقسّم لحزم أول. الشبكة ما بتنقل الملف الكبير قطعة وحدة.'},other:'الملف وصل كامل. ما في خطوة بعدها.'},
+    {label:'▶ شغّلي الكل',play:true,first:{s0:'s1'}},
+    {label:'من جديد',reset:true}
+  ],
+  reset:c=>{for(let i=0;i<3;i++){const p=c.$('k'+i);p.setAttribute('transform',`translate(${X2[0]},${Y2})`);p.setAttribute('opacity',0)}c.show('f0',1);c.show('f1',0)},
+  go:async(c,f,t)=>{const idx={s2:1,s3:2,s4:3,s5:6}[t];
+    if(t==='s1'){c.show('f0',0);for(let i=0;i<3;i++){const p=c.$('k'+i);p.setAttribute('opacity',1);await c.move(p,[[X2[0],Y2],[X2[0]+PK[i][0],Y2+PK[i][1]]],300)}return}
+    if(t==='s6'){for(let i=0;i<3;i++)c.$('k'+i).setAttribute('opacity',0);c.show('f1',1);return}
+    const from={s1:0,s2:1,s3:2,s4:3}[f], off=t==='s4'?[[-30,-80],[20,-40],[-10,30]]:t==='s5'?[[-34,-62],[34,-62],[0,-62]]:PK;
+    await Promise.all([0,1,2].map(i=>{const p=c.$('k'+i);if(!p)return Promise.resolve();const tr=(p.getAttribute('transform')||'translate(0,0)').match(/-?[\d.]+/g).map(Number);
+      const mid=t==='s5'?[[X2[3]+off[i][0],Y2+off[i][1]+90*(i-1)],[X2[6]+off[i][0],Y2+off[i][1]]]:[[X2[idx]+off[i][0],Y2+off[i][1]]];
+      return sleep(i*150).then(()=>c.move(p,[tr,...mid],900+i*200))}))}
+});
+const S2={vb:'0 180 1000 470',tab:'٢ المكوّنات',kicker:'المهارات الرقمية · الصف السابع · الدرس الثاني',title:'مكوّنات شبكات الحاسوب',sub:'رحلة ملف بالحزم: من كرت الشبكة للمحوّل للموجّه للإنترنت',
+  foot:'من كتاب المهارات الرقمية للصف السابع، الفصل الأول، وحدة شبكات الحاسوب، ص ٧٥–٨١. ترتيب وصول الحزم في الرسمة توضيحي.',
+  draw:()=>`${dash(`M${X2[0]} ${Y2}H${X2[6]}`)}
+  ${pc('n0',X2[0],Y2,'blue',.85)}${box('n1',X2[1],Y2,'teal',96,36,3)}${router('n2',X2[2],Y2)}${cloud('n3',X2[3],Y2,'purple',.8)}${router('n4',X2[4],Y2)}${box('n5',X2[5],Y2,'teal',96,36,3)}${pc('n6',X2[6],Y2,'blue',.85)}
+  ${T(X2[0],Y2+90,'الحاسوب المرسل',22)}${T(X2[1],Y2+90,'المحوّل',24)}${T(X2[2],Y2+90,'الموجّه',24)}${T(X2[3],Y2+90,'الإنترنت',24)}${T(X2[4],Y2+90,'الموجّه',24)}${T(X2[5],Y2+90,'المحوّل',24)}${T(X2[6],Y2+90,'الحاسوب',22)}${T(X2[6],Y2+118,'المستقبل',22)}
+  <g id="tcp1">${ringRect(830,505,140,56)}${T(900,543,'TCP: تقسيم',24)}</g>
+  <g id="ip1">${ringRect(563,505,140,56)}${T(633,543,'IP: العنوان',24)}</g>
+  <g id="tcp2">${ringRect(30,505,140,56)}${T(100,543,'TCP: تجميع',24)}</g>
+  <g id="nic">${ringRect(810,445,180,44)}${T(900,477,'كرت الشبكة NIC',22)}</g>
+  <g id="f0">${doc('',X2[0],Y2-110)}</g><g id="f1" opacity="0">${doc('',X2[6],Y2-110)}</g>
+  ${[0,1,2].map(i=>`<g id="k${i}" opacity="0"><circle r="17" fill="#FAEEDA" stroke="#854F0B" stroke-width="2"/>${T(0,8,['١','٢','٣'][i],22)}</g>`).join('')}
+  ${T(500,620,'الحزم بتتحرك على خطوط الاتصال: سلكية (كوابل) أو لاسلكية (موجات راديو، ميكروويف، أشعة تحت حمراء)',21,'fill="#5F5E5A"')}`,
+  rules:[{t:'كرت واجهة الشبكة (NIC) بيربط الحاسوب بالشبكة.',lit:['n0','nic']},{t:'المحوّل بيرسل البيانات للجهاز المستقبل فقط، والموزّع بيرسلها لكل الأجهزة.',lit:['n1','n5']},{t:'الموجّه بيربط بين الشبكات المختلفة وبيوجّه البيانات حسب عنوان IP.',lit:['n2','n4','ip1']},{t:'TCP بيقسّم البيانات لحزم بالمرسل، وبيعيد تجميعها وترتيبها بالمستقبل ويتحقق إنه ما ضاع شي.',lit:['tcp1','tcp2']}],
+  chart:'ملف ← (TCP يقسّم) ← حزم ← المحوّل ← الموجّه (IP) ← الإنترنت ← المستقبل ← (TCP يجمّع) ← ملف كامل',
+  quiz:{q:'مين بيقسّم الملف لحزم وبيعيد تجميعها بالجهاز المستقبل؟',o:['بروتوكول IP','بروتوكول TCP','المحوّل (Switch)'],a:1,why:'TCP مسؤول عن التقسيم وإعادة التجميع، أما IP فبيوجّه كل حزمة لعنوانها الصحيح.'},
+  ...m2};
+
+/* ---------- Sheet 3: topologies ---------- */
+const TOPO={
+  bus:{name:'النموذج الخطّي (Bus)',nodes:[[860,230],[680,470],[500,230],[320,470],[140,230]],
+    links:[],line:true,
+    path:(b)=>[[860,350],[140,350]],ok:'كل الأجهزة على خط اتصال رئيسي واحد، وفي نقطة بداية ونقطة نهاية.',
+    brk:'line',brkMsg:'انقطع خط الاتصال الرئيسي.',
+    fail:'البيانات ما وصلت! بالنموذج الخطّي، لما يتعطّل خط الاتصال الرئيسي بتوقف الشبكة كلها.',
+    pro:'ميزاته: سهل التركيب، تكلفته قليلة، وبتقدري توسّعيه بإضافة أجهزة.'},
+  star:{name:'النموذج النجمي (Star)',nodes:[[500,130],[780,260],[700,560],[300,560],[220,260]],hub:[500,370],
+    brk:'hub',brkMsg:'تعطّل الجهاز المركزي (الموزّع/المحوّل).',
+    fail:'البيانات ما وصلت! بالنموذج النجمي، كل البيانات بتمر بالجهاز المركزي، فلما يتعطّل بتوقف الشبكة كلها.',
+    pro:'ميزاته: سهل التركيب، سهل تحديد الأخطاء، وعطل جهاز طرفي واحد ما بأثّر على الباقي.'},
+  ring:{name:'النموذج الحلقي (Ring)',nodes:[[500,120],[770,290],[670,580],[330,580],[230,290]],
+    brk:'node',brkMsg:'تعطّل جهاز واحد بالحلقة.',
+    fail:'البيانات ما وصلت! بالحلقة البيانات بتمر بكل جهاز بالترتيب، فلما يتعطّل جهاز واحد بتوقف الشبكة كلها.',
+    pro:'ميزاته: بسيط التركيب، والبيانات بتمشي باتجاه واحد فما بصير تداخل بينها.'},
+  mesh:{name:'النموذج التشابكي (Mesh)',nodes:[[500,120],[770,290],[670,580],[330,580],[230,290]],
+    brk:'link',brkMsg:'انقطع السلك المباشر بين المرسل والمستقبل.',
+    pro:'ميزاته: موثوقية عالية؛ لو انقطع مسار، البيانات بتلاقي مسار بديل. عيبه: تكلفته مرتفعة جداً لأنه بحتاج أسلاك كثيرة.'}
+};
+const ORDER=['bus','star','ring','mesh'];
+function topoDraw(k,broken){const t=TOPO[k],N=t.nodes;let s='';
+  if(k==='bus'){s+=`<g id="tline">${ringRect(110,330,780,40)}<path d="M140 350H860" stroke="${broken?RED:INK}" stroke-width="5" ${broken?'stroke-dasharray="14 10"':''} filter="url(#hand)"/></g><rect x="120" y="338" width="22" height="24" fill="#F0997B" stroke="#712B13" stroke-width="2"/><rect x="858" y="338" width="22" height="24" fill="#F0997B" stroke="#712B13" stroke-width="2"/>`;N.forEach(n=>s+=dash(`M${n[0]} ${n[1]}V350`));
+    s+=T(500,410,'خط الاتصال الرئيسي (Bus)',22,'fill="#5F5E5A"');if(broken)s+=`<path d="M480 330l40 40M520 330l-40 40" stroke="${RED}" stroke-width="5"/>`}
+  if(k==='star'){N.forEach(n=>s+=dash(`M${n[0]} ${n[1]}L${t.hub[0]} ${t.hub[1]}`));s+=box('thub',...t.hub,'teal',110,40,4);s+=T(500,440,'الجهاز المركزي',22);if(broken)s+=`<path d="M470 340l60 60M530 340l-60 60" stroke="${RED}" stroke-width="6"/>`}
+  if(k==='ring'){for(let i=0;i<5;i++){const a=N[i],b=N[(i+1)%5];s+=dash(`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`)}s+=T(500,380,'اتجاه البيانات ↻',22,'fill="#5F5E5A"')}
+  if(k==='mesh'){for(let i=0;i<5;i++)for(let j=i+1;j<5;j++){const a=N[i],b=N[j];const direct=(i===0&&j===2);if(direct&&broken)s+=`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke="${RED}" stroke-width="3" stroke-dasharray="4 10"/>`;else s+=dash(`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`)}}
+  N.forEach((n,i)=>{s+=pc('t'+i,n[0],n[1],i===0?'pink':'blue',.8)});
+  s+=T(N[0][0],N[0][1]+(k==='bus'?-60:-60),'المرسل',22);const R=k==='bus'?N[4]:N[2];s+=T(R[0],R[1]+(k==='bus'?-60:85),'المستقبل',22);
+  if(k==='ring'&&broken){const m=N[1];s+=`<path d="M${m[0]-40} ${m[1]-40}l80 80M${m[0]+40} ${m[1]-40}l-80 80" stroke="${RED}" stroke-width="6"/>`}
+  return s+`<g id="tp" opacity="0"><circle r="14" fill="${RED}"/></g>`}
+const S3={tab:'٣ نماذج الربط',kicker:'المهارات الرقمية · الصف السابع · الدرس الثالث',title:'نماذج ربط الشبكة السلكية',sub:'أرسلي بيانات، بعدين عطّلي جزء، وشوفي مين بيصمد',
+  foot:'من كتاب المهارات الرقمية للصف السابع، الفصل الأول، وحدة شبكات الحاسوب، ص ٨٧–٩٠.',
+  draw:()=>`<g id="topo"></g><g id="tname"></g>`,
+  rules:[{t:'الخطّي: عطل خط الاتصال الرئيسي بيوقّف الشبكة كلها، وما بناسب الشبكات الكبيرة.',lit:['tline']},{t:'النجمي: عطل الجهاز المركزي بيوقّف الشبكة كلها، بس عطل جهاز طرفي ما بأثّر.',lit:['thub']},{t:'الحلقي: عطل جهاز واحد بيوقّف الشبكة كلها.',lit:['t1']},{t:'التشابكي: كل جهاز متصل بكل الأجهزة، فلو انقطع مسار في مسار بديل.',lit:['t0','t2']}],
+  chart:'لكل نموذج: سليم ← (أرسلي) ← وصلت ✓ · سليم ← (عطّلي) ← معطّل ← (أرسلي) ← ✗ ما وصلت، إلا التشابكي ← مسار بديل ✓',
+  quiz:{q:'بأي نموذج بتضل البيانات توصل لو انقطع سلك واحد؟',o:['الخطّي','الحلقي','التشابكي'],a:2,why:'بالتشابكي كل جهاز موصول بكل الأجهزة، فلو انقطع مسار بتمشي البيانات بمسار بديل.'},
+  init(c){c.k=0;c.broken=false;c.acts=0;c.tried=new Set();c.render=()=>{const k=ORDER[c.k];c.$('topo').innerHTML=topoDraw(k,c.broken);c.$('tname').innerHTML=T(210,50,TOPO[k].name+(c.broken?' · معطّل':' · سليم'),26)};c.render();c.lit(['t0']);c.say('هاي '+TOPO.bus.name+'. '+TOPO.bus.ok+' اضغطي «أرسلي بيانات».')},
+  buttons:[
+    {label:'أرسلي بيانات',main:true,fn:async c=>{const k=ORDER[c.k],t=TOPO[k],N=t.nodes,p=c.$('tp');c.acts++;
+      if(c.broken&&k!=='mesh'){c.lit([k==='bus'?'tline':k==='star'?'thub':'t1']);c.no(t.fail);c.tried.add(k);if(c.tried.size>=3)c.quiz();return}
+      p.setAttribute('opacity',1);let pts;
+      if(k==='bus')pts=[N[0],[N[0][0],350],[N[4][0],350],N[4]];
+      if(k==='star')pts=[N[0],t.hub,N[2]];
+      if(k==='ring')pts=[N[0],N[1],N[2]];
+      if(k==='mesh')pts=c.broken?[N[0],N[1],N[2]]:[N[0],N[2]];
+      c.lit(['t0']);await c.move(p,pts,1300);p.setAttribute('opacity',0);c.lit([k==='bus'?'t4':'t2']);
+      c.say(k==='mesh'&&c.broken?'وصلت! السلك المباشر مقطوع، بس البيانات لقت مسار بديل عن طريق جهاز ثاني. هاي قوة النموذج التشابكي.':'وصلت البيانات للمستقبل. '+t.pro);
+      if(k==='mesh'&&c.broken){c.tried.add('mesh');c.quiz()}}},
+    {label:'عطّلي جزء',fn:async c=>{const k=ORDER[c.k];if(c.broken){c.no('في عطل أصلاً. اضغطي «أرسلي بيانات» وشوفي شو بصير، أو «أصلحي».');return}c.broken=true;c.render();c.lit([k==='bus'?'tline':k==='star'?'thub':k==='ring'?'t1':'t0']);c.say(TOPO[k].brkMsg+' هلأ جرّبي «أرسلي بيانات».')}},
+    {label:'النموذج التالي ↻',fn:async c=>{c.k=(c.k+1)%4;c.broken=false;const k=ORDER[c.k];c.render();c.lit(['t0']);c.say('هاد '+TOPO[k].name+'. '+(TOPO[k].ok||TOPO[k].pro.split('؛')[0]+'.')+' أرسلي بيانات، بعدين عطّلي جزء.')}},
+    {label:'أصلحي',fn:async c=>{if(!c.broken){c.no('ما في عطل. الشبكة شغّالة.');return}c.broken=false;c.render();c.lit(['t0']);c.say('انصلح العطل ورجعت الشبكة تشتغل.')}}
+  ]};
+
+/* ---------- Sheet 4: network types ---------- */
+const RINGS=[['pan',75,'PAN'],['lan',150,'LAN'],['man',230,'MAN'],['wan',310,'WAN']];
+const S4M={pan:'شبكة المنطقة الشخصية (PAN): أصغر شبكة، بتربط أجهزة شخص واحد القريبة منه، مثل الهاتف وسمّاعة الرأس اللاسلكية بالبلوتوث.',
+  lan:'شبكة المنطقة المحلية (LAN): بتغطي منطقة صغيرة نسبياً، مثل البيت أو مختبر الحاسوب أو مكتبة المدرسة.',
+  man:'شبكة المنطقة الحضرية (MAN): أبعد من LAN وأقرب من WAN، ممكن تغطي مدينة كاملة أو جامعة، وبتربط عدة شبكات محلية.',
+  wan:'شبكة المنطقة الواسعة (WAN): أكبر الشبكات، بتغطي مناطق شاسعة بأنحاء العالم. أبرز مثال عليها: الإنترنت.'};
+const S4={vb:'0 30 1000 670',tab:'٤ أنواع الشبكات',kicker:'المهارات الرقمية · الصف السابع · الدرس الرابع',title:'أنواع شبكات الحاسوب',sub:'كبّري المدى الجغرافي دائرة دائرة، وبدّلي العلاقة بين الأجهزة',
+  foot:'من كتاب المهارات الرقمية للصف السابع، الفصل الأول، وحدة شبكات الحاسوب، ص ٩٤–٩٧.',
+  draw:()=>{let s='';const C=[560,360];
+    RINGS.slice().reverse().forEach(([id,r,l],i)=>{const fam=[F.purple,F.amber,F.teal,F.blue][i];s+=`<g id="${id}"><circle cx="${C[0]}" cy="${C[1]}" r="${r}" fill="${fam[0]}" stroke="${fam[1]}" stroke-width="2" filter="url(#hand)"/><circle class="ring" cx="${C[0]}" cy="${C[1]}" r="${r+3}"/></g>`});
+    s+=phone(C[0]-22,C[1]+5,'#185FA5')+`<g filter="url(#hand)"><path d="M${C[0]+14} ${C[1]+18}a16 16 0 0 1 32 0" fill="none" stroke="#185FA5" stroke-width="3"/><rect x="${C[0]+8}" y="${C[1]+14}" width="10" height="16" rx="3" fill="#185FA5"/><rect x="${C[0]+42}" y="${C[1]+14}" width="10" height="16" rx="3" fill="#185FA5"/></g>`;
+    s+=bld(C[0]-30,C[1]-140,60,46,'teal');s+=T(C[0],C[1]-80,'',20);
+    s+=bld(C[0]+140,C[1]-60,44,60,'amber')+bld(C[0]-190,C[1]-40,44,70,'amber')+bld(C[0]-60,C[1]+165,60,44,'amber');
+    s+=`<g filter="url(#hand)" stroke="#534AB7" stroke-width="2" fill="none"><circle cx="${C[0]+220}" cy="${C[1]+185}" r="30"/><path d="M${C[0]+190} ${C[1]+185}h60M${C[0]+220} ${C[1]+155}v60M${C[0]+200} ${C[1]+165}q20 20 0 40M${C[0]+240} ${C[1]+165}q-20 20 0 40"/></g>`;
+    s+=T(C[0],C[1]-35,'PAN',24)+T(C[0],C[1]-160,'LAN',24)+T(C[0]-150,C[1]-150,'MAN',24)+T(C[0]-230,C[1]-215,'WAN',24);
+    s+=`<g id="rel"></g>`;return s},
+  rules:[{t:'التصنيف حسب المدى الجغرافي: PAN ثم LAN ثم MAN ثم WAN.',lit:['pan','lan','man','wan']},{t:'MAN بتربط عدة شبكات محلية (LAN)، وWAN بتربط شبكات حضرية ومحلية.',lit:['man']},{t:'التصنيف حسب العلاقة بين الأجهزة: نظير لنظير، أو خادم ومستفيد.',lit:['rel']}],
+  chart:'PAN ⇄ LAN ⇄ MAN ⇄ WAN · العلاقة: نظير لنظير ⇄ خادم/مستفيد',
+  quiz:{q:'شبكة بتربط فروع بنك بين عمّان ودول ثانية، شو نوعها؟',o:['PAN','LAN','WAN'],a:2,why:'الفروع موزّعة بمناطق شاسعة بأنحاء العالم، وهاد بالزبط مدى شبكة WAN.'},
+  init(c){c.i=0;c.p2p=true;c.drawRel=()=>{const x=110,y=590;let s=`<g id="relbox">${ringRect(5,480,215,215)}<rect x="10" y="485" width="205" height="205" rx="12" fill="#FFFDF7" stroke="${INK}" stroke-width="1.6" filter="url(#hand)"/>`;
+      const pts=[[x-55,y-40],[x+55,y-40],[x+55,y+45],[x-55,y+45]];
+      if(c.p2p){for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)s+=`<path d="M${pts[i]} L${pts[j]}" stroke="${INK}" stroke-width="1.6" stroke-dasharray="5 4"/>`.replace(/,/g,' ')}
+      else{pts.forEach(p=>s+=`<path d="M${p[0]} ${p[1]}L${x} ${y}" stroke="${INK}" stroke-width="1.6" stroke-dasharray="5 4"/>`);s+=`<rect x="${x-16}" y="${y-22}" width="32" height="44" rx="4" fill="#EEEDFE" stroke="#534AB7" stroke-width="2"/>`}
+      pts.forEach(p=>s+=`<rect x="${p[0]-16}" y="${p[1]-12}" width="32" height="24" rx="3" fill="#E6F1FB" stroke="#185FA5" stroke-width="2"/>`);
+      s+=T(x,y+85,c.p2p?'نظير لنظير':'خادم/مستفيد',22)+'</g>';c.$('rel').innerHTML=s};c.drawRel();c.lit(['pan']);c.say(S4M.pan+' اضغطي «كبّري المدى ←».')},
+  buttons:[
+    {label:'كبّري المدى ←',main:true,fn:async c=>{if(c.i===3){c.no('WAN أكبر أنواع الشبكات حسب المدى الجغرافي، وأبرز مثال عليها الإنترنت.');return}c.i++;const id=RINGS[c.i][0];c.lit([id]);c.say(S4M[id]);if(c.i===3)c.quiz()}},
+    {label:'صغّري المدى',fn:async c=>{if(c.i===0){c.no('PAN أصغر شبكة حسب المدى الجغرافي، ما في أصغر منها بالكتاب.');return}c.i--;const id=RINGS[c.i][0];c.lit([id]);c.say(S4M[id])}},
+    {label:'بدّلي العلاقة بين الأجهزة',fn:async c=>{c.p2p=!c.p2p;c.drawRel();c.lit(['relbox']);c.say(c.p2p?'شبكة نظير لنظير (Peer to Peer): كل الأجهزة متساوية، وكل جهاز بيقدر يشارك ويستخدم الموارد مباشرة بدون جهاز مميّز.':'شبكة الخادم/المستفيد (Server/Client): جهاز واحد هو الخادم، بيدير الشبكة ويخزّن البرامج وبيتحكم بصلاحيات باقي الأجهزة (المستفيدين).')}},
+    {label:'من جديد',fn:async c=>{c.i=0;c.p2p=true;c.drawRel();c.lit(['pan']);c.say(S4M.pan+' اضغطي «كبّري المدى ←».')}}
+  ]};
+
+/* ---------- Sheet 5: email ---------- */
+const P5={S:[820,400],SV:[500,230],R:[180,400]};
+const m5=machine({start:'s0',final:'s3',playDone:'الرسالة انقرت خلص. اضغطي «من جديد».',
+  states:{
+    s0:{lit:['lock'],msg:'بدك تبعتي رسالة بالبريد الإلكتروني لزميلتك. أول إشي: سجّلي دخولك.'},
+    s1:{lit:['ms'],msg:'دخلتِ حسابك بكلمة مرور. هاي من ميزات البريد الإلكتروني: الخصوصية والأمان.'},
+    s2:{lit:['srv','smtp'],msg:'انبعتت الرسالة لخادم البريد باستخدام بروتوكول SMTP. الرسالة ممكن تحمل نص وملفات مرفقة وصور وروابط.'},
+    s3:{lit:['mr','imap'],msg:'زميلتك استلمت الرسالة من الخادم وقرأتها، باستخدام بروتوكول IMAP.'}
+  },
+  events:[
+    {label:'سجّلي الدخول',main:true,to:{s0:'s1'},other:'إنتِ داخل حسابك أصلاً.'},
+    {label:'اكتبي وأرسلي (SMTP)',to:{s1:'s2'},refuse:{s0:'لازم تسجّلي دخول بكلمة المرور أول. هيك بتحمي خصوصية بريدك.',s2:'الرسالة انبعتت وهي على الخادم.'},other:'الرسالة وصلت. اضغطي «من جديد» لرسالة جديدة.'},
+    {label:'استلمي (IMAP)',to:{s2:'s3'},refuse:{s0:'ما في رسالة على الخادم لسا. سجّلي دخول واكتبي الرسالة أول.',s1:'ما في رسالة على الخادم لسا. اكتبيها وأرسليها أول.'},other:'الرسالة انقرت خلص.'},
+    {label:'من جديد',reset:true}
+  ],
+  reset:c=>{const e=c.$('env');e.setAttribute('transform',`translate(${P5.S})`.replace(',',' '));e.setAttribute('opacity',0);c.show('lockc',1)},
+  go:async(c,f,t)=>{const e=c.$('env');if(t==='s1'){c.show('lockc',0)}if(t==='s2'){e.setAttribute('opacity',1);await c.move(e,[P5.S,[P5.S[0],P5.SV[1]],P5.SV],1000)}if(t==='s3'){await c.move(e,[P5.SV,[P5.R[0],P5.SV[1]],P5.R],1000)}}
+});
+const S5={vb:'0 130 1000 500',tab:'٥ التواصل',kicker:'المهارات الرقمية · الصف السابع · الدرس الخامس',title:'التواصل باستخدام الشبكات',sub:'رحلة رسالة بريد إلكتروني، من الكتابة للقراءة',
+  foot:'من كتاب المهارات الرقمية للصف السابع، الفصل الأول، وحدة شبكات الحاسوب، ص ١٠١–١٠٦.',
+  draw:()=>`${dash(`M${P5.S[0]} ${P5.S[1]-60}V${P5.SV[1]}H${P5.SV[0]+60}`)}${dash(`M${P5.SV[0]-60} ${P5.SV[1]}H${P5.R[0]}V${P5.R[1]-60}`)}
+  ${laptop('ms',...P5.S,'blue')}${server('srv',...P5.SV)}${laptop('mr',...P5.R,'blue')}
+  ${T(P5.S[0],P5.S[1]+80,'جهازك',24)}${T(P5.SV[0],P5.SV[1]+95,'خادم البريد',24)}${T(P5.R[0],P5.R[1]+80,'جهاز زميلتك',24)}
+  <g id="smtp">${ringRect(620,150,150,56)}${T(695,188,'SMTP: إرسال',24)}</g><g id="imap">${ringRect(230,150,150,56)}${T(305,188,'IMAP: استلام',24)}</g>
+  <g id="lock">${ringRect(870,280,90,90)}<g id="lockc" filter="url(#hand)"><rect x="895" y="315" width="40" height="34" rx="4" fill="#FAEEDA" stroke="#854F0B" stroke-width="2"/><path d="M903 315v-10a12 12 0 0 1 24 0v10" fill="none" stroke="#854F0B" stroke-width="2.4"/></g></g>
+  <g id="env" opacity="0"><g filter="url(#hand)"><rect x="-26" y="-18" width="52" height="36" rx="3" fill="#FBEAF0" stroke="#993556" stroke-width="2"/><path d="M-26 -18l26 20l26 -20" fill="none" stroke="#993556" stroke-width="2"/></g></g>
+  ${T(500,600,'التواصل الآمن: كلمة مرور قوية، ولا تفتحي مرفقات أو روابط من مُرسل مجهول',22,'fill="#5F5E5A"')}`,
+  rules:[{t:'البريد الإلكتروني بيستخدم بروتوكولات: SMTP للإرسال، وIMAP للاستلام.',lit:['smtp','imap']},{t:'من ميزاته: الخصوصية والأمان لأنه بستخدم كلمات مرور.',lit:['lock']},{t:'الرسالة ممكن تتضمن نصوص وملفات مرفقة وصور وروابط.',lit:['env','srv']}],
+  chart:'خارج الحساب ← (سجّلي الدخول) ← داخل الحساب ← (SMTP) ← على الخادم ← (IMAP) ← انقرت',
+  quiz:{q:'أي بروتوكول بنستخدمه لإرسال البريد الإلكتروني؟',o:['IMAP','SMTP','Bluetooth'],a:1,why:'SMTP للإرسال، وIMAP للاستلام من الخادم.'},
+  ...m5};
+
+/* ---------- Sheet 6: performance ---------- */
+const S6={vb:'0 50 1000 590',tab:'٦ أداء الشبكة',kicker:'المهارات الرقمية · الصف السابع · الدرس السادس',title:'أداء الشبكة وفاعليتها',sub:'زيدي الأجهزة، كبّري عرض النطاق، وشغّلي جدار الحماية، وراقبي التأخير',
+  foot:'من كتاب المهارات الرقمية للصف السابع، الفصل الأول، وحدة شبكات الحاسوب، ص ١١٣–١١٧. مؤشر التأخير والأرقام في الرسمة توضيحية.',
+  draw:()=>`<g id="isp">${cloud('ispc',120,330,'purple',.85)}</g>${T(120,430,'الإنترنت',24)}
+  <g id="pipe"></g><g id="fw" opacity="0">${ringRect(588,230,64,200)}<g filter="url(#hand)">${[0,1,2,3,4,5].map(i=>`<rect x="${600+(i%2)*8}" y="${245+i*29}" width="36" height="26" fill="#F0997B" stroke="#712B13" stroke-width="1.6"/>`).join('')}</g></g>
+  ${T(620,470,'جدار الحماية',22,'id="fwl" opacity="0"')}
+  ${router('rt',740,330)}${T(740,400,'الموجّه',22)}
+  <g id="home"></g>${T(880,85,'أجهزة البيت',22)}
+  <g id="gauge" transform="translate(500,120)">${ringRect(-120,-80,240,130)}<path d="M-90 30a90 90 0 0 1 180 0" fill="none" stroke="${INK}" stroke-width="2" filter="url(#hand)"/><path d="M-90 30a90 90 0 0 1 40 -74" fill="none" stroke="#1D9E75" stroke-width="8"/><path d="M-50 -44a90 90 0 0 1 100 0" fill="none" stroke="#EF9F27" stroke-width="8"/><path d="M50 -44a90 90 0 0 1 40 74" fill="none" stroke="${RED}" stroke-width="8"/><path id="needle" d="M0 30L0 -60" stroke="${INK}" stroke-width="4"/><circle cy="30" r="7" fill="${INK}"/></g>
+  ${T(500,190,'مؤشر التأخير',22)}<g id="gl">${T(500,225,'',24)}</g>
+  <g id="bwl">${T(380,520,'',22)}</g><g id="flow"></g>`,
+  rules:[{t:'زيادة حجم البيانات المتبادلة (الحمل) بتسبب تأخير في نقل البيانات وبتضعف الأداء.',lit:['home','gauge']},{t:'عرض النطاق الترددي: أكبر كمية بيانات بتنتقل بوقت محدد. كل ما زاد، زادت السرعة.',lit:['pipe']},{t:'جدار الحماية بيراقب حركة المرور وبيمنع الوصول غير المصرّح به للشبكة.',lit:['fw']}],
+  chart:'حمل ↑ ← تأخير ↑ · عرض نطاق ↑ ← تأخير ↓ · جدار حماية = هجمات ✗',
+  quiz:{q:'كل أفراد العيلة بيحضروا فيديو والنت صار بطيء. أي إجراء بيقلل التأخير؟',o:['زيادة عرض النطاق الترددي','إضافة أجهزة أكثر للشبكة','تعطيل جدار الحماية'],a:0,why:'عرض النطاق الأكبر بيسمح بنقل كمية بيانات أكبر بنفس الوقت، فبيقل التأخير.'},
+  init(c){c.load=1;c.bw=1;c.fw=false;c.acts=0;c.on=true;const draw=()=>{
+      const h=[0,34,60,90][c.bw];c.$('pipe').innerHTML=`${ringRect(180,330-h/2-12,410,h+24)}<rect x="190" y="${330-h/2}" width="390" height="${h}" rx="${h/2}" fill="#E6F1FB" stroke="#185FA5" stroke-width="2" filter="url(#hand)"/>`;
+      c.$('bwl').innerHTML=T(385,330+h/2+40,'عرض النطاق: '+['','صغير','متوسط','كبير'][c.bw],22);
+      let s='';for(let i=0;i<c.load;i++){const x=880,y=150+i*95;s+=`<g id="hd${i}">${laptop('',x,y,'blue')}</g>`+dash(`M${x-60} ${y}L790 330`)}c.$('home').innerHTML=s;
+      const r=c.load/(c.bw*1.6),lvl=r<=0.7?0:r<=1.4?1:2;c.lvl=lvl;const ang=[-55,0,55][lvl];c.$('needle').setAttribute('transform',`rotate(${ang} 0 30)`);
+      c.$('gl').innerHTML=T(500,225,['منخفض','متوسط','مرتفع'][lvl],24,`fill="${['#0F6E56','#854F0B','#A32D2D'][lvl]}"`);
+      c.show('fw',c.fw?1:0);c.show('fwl',c.fw?1:0)};c.draw=draw;draw();
+    c.lit(['gauge']);c.say('شبكة البيت فيها جهاز واحد، والتأخير منخفض. جرّبي «أضيفي جهاز +» وراقبي المؤشر.');
+    let last=0,att=0;const loop=now=>{if(!c.on)return;if(now-last>[0,520,360,220][c.bw]*(1+c.load*0.35)/1.6){last=now;att++;spawn(att%6===0)}requestAnimationFrame(loop)};
+    const spawn=async bad=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML=`<circle r="${bad?13:9}" fill="${bad?RED:'#185FA5'}"/>`;c.$('flow').appendChild(g);
+      const y=330+(Math.random()-.5)*[0,14,34,60][c.bw];const dur=1800*(1+c.lvl*0.9);
+      if(bad&&c.fw){await c.move(g,[[200,y],[585,y]],dur*0.7);g.innerHTML+=`<path d="M-12 -12l24 24M12 -12l-24 24" stroke="${RED}" stroke-width="4"/>`;await sleep(500);g.remove();return}
+      await c.move(g,[[200,y],[580,y],[740,330]],dur);
+      if(bad){const d=c.$('hd'+Math.floor(Math.random()*c.load));if(d){d.classList.add('lit');setTimeout(()=>d.classList.remove('lit'),900)}
+        if(!c.busy&&!c.fw&&c.acts>0&&performance.now()-(c.lastPress||0)>5000){c.say('انتبهي: دخلت حزمة ضارّة (الحمراء) لأحد أجهزة البيت لأنه جدار الحماية مطفي.');c.lastPress=performance.now()}}
+      g.remove()};
+    requestAnimationFrame(loop);c.stop=()=>{c.on=false}},
+  buttons:[
+    {label:'أضيفي جهاز +',main:true,fn:async c=>{c.lastPress=performance.now();if(c.load>=5){c.no('هاي أقصى حمل بالتجربة: ٥ أجهزة. جرّبي تكبّري عرض النطاق.');return}c.load++;c.acts++;c.draw();c.lit(['home','gauge']);
+      c.say(`صار في ${['','جهاز','جهازين','٣ أجهزة','٤ أجهزة','٥ أجهزة'][c.load]} بيتشاركوا نفس الخط. حجم البيانات المتبادلة (الحمل) زاد، فالتأخير صار ${['منخفض','متوسط','مرتفع'][c.lvl]}.`);if(c.acts>=4)c.quiz()}},
+    {label:'كبّري عرض النطاق',fn:async c=>{c.lastPress=performance.now();if(c.bw>=3){c.no('هذا أكبر عرض نطاق بالتجربة. لتقللي التأخير أكثر، خففي الحمل.');return}c.bw++;c.acts++;c.draw();c.lit(['pipe','gauge']);
+      c.say(`كبّرتِ عرض النطاق الترددي: صارت كمية بيانات أكبر تنتقل بنفس الوقت، فالتأخير صار ${['منخفض','متوسط','مرتفع'][c.lvl]}.`);if(c.acts>=4)c.quiz()}},
+    {label:'شغّلي/أطفئي جدار الحماية',fn:async c=>{c.lastPress=performance.now();c.fw=!c.fw;c.acts++;c.draw();c.lit(['fw']);c.say(c.fw?'جدار الحماية شغّال: بيراقب الحركة وبيمنع الحزم الضارّة (الحمراء) من دخول الشبكة.':'طفّيتِ جدار الحماية. راقبي الحزم الحمراء، رح توصل لأجهزة البيت.');if(c.acts>=4)c.quiz()}},
+    {label:'من جديد',fn:async c=>{c.lastPress=performance.now();c.load=1;c.bw=1;c.fw=false;c.draw();c.lit(['gauge']);c.say('رجعنا لجهاز واحد وعرض نطاق صغير.')}}
+  ]};
+
+const SHEETS=[S1,S2,S3,S4,S5,S6];
+const tabs=document.getElementById('tabs');
+SHEETS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.tab;b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');mount(s)};tabs.appendChild(b)});
+tabs.firstChild.click();
+</script>
+</body></html>
