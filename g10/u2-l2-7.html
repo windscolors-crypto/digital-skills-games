@@ -16,6 +16,8 @@ main{max-width:860px;margin:0 auto;padding:14px 12px 110px}
 .scr{display:none;background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 4px #0001}
 .scr.cur{display:block;animation:in .25s}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.tag.book{background:#fff3d6;color:#7a4b00}
+.pgref{display:inline-block;background:#fff3d6;color:#7a4b00;border-radius:8px;padding:0 8px;font-weight:700;font-size:14px}
 .tag{display:inline-block;background:var(--cl);color:var(--cd);border-radius:8px;padding:1px 10px;font-size:13px;font-weight:700}
 h2{margin:8px 0 6px;font-size:21px}
 p.lead{margin:4px 0 12px;color:#333}
@@ -106,21 +108,21 @@ function paint(s){
 /* ================== المحتوى ================== */
 const SCREENS=[
 {type:"names"},
-{type:"concept",tag:"المحطة ١ · هيكل الصفحة",title:"كل صفحة ويب لها هيكل ثابت",
+{type:"concept",pg:"١٢٧–١٣١",tag:"المحطة ١ · هيكل الصفحة",title:"كل صفحة ويب لها هيكل ثابت",
  lead:"الكود يُكتب في برنامج Notepad++ ويُحفظ بامتداد <b>.html</b> ثم يُفتح في المتصفح.",
  title2:"تمرين", tab:"صحتي",
  page:'<div data-r="b"><p style="margin:0">مرحبًا بكم في موقعي</p></div>',
  lines:[
-  {c:'<!DOCTYPE html>',e:`${C("<!DOCTYPE html>")} يخبر المتصفح أن هذا الملف مكتوب بلغة HTML.`},
-  {c:'<html dir="rtl">',r:"all",e:`${C("<html>")} هو الوعاء الذي يضم الصفحة كلها. السمة ${C('dir="rtl"')} تجعل الاتجاه من اليمين إلى اليسار.`},
-  {c:'<head>',e:`${C("<head>")} فيه معلومات عن الصفحة <b>لا تظهر</b> داخل الصفحة نفسها.`},
-  {c:'  <title>صحتي</title>',r:"t",e:`${C("<title>")} نصّه يظهر في <b>تبويب المتصفح</b> بالأعلى، لا داخل الصفحة.`},
+  {p:"١٢٧",c:'<!DOCTYPE html>',e:`${C("<!DOCTYPE html>")} يخبر المتصفح أن هذا الملف مكتوب بلغة HTML.`},
+  {p:"١٢٩ و١٣٤",c:'<html dir="rtl">',r:"all",e:`${C("<html>")} هو الوعاء الذي يضم الصفحة كلها. السمة ${C('dir="rtl"')} تجعل الاتجاه من اليمين إلى اليسار.`},
+  {p:"١٢٧",c:'<head>',e:`${C("<head>")} فيه معلومات عن الصفحة <b>لا تظهر</b> داخل الصفحة نفسها.`},
+  {p:"١٢٧",c:'  <title>صحتي</title>',r:"t",e:`${C("<title>")} نصّه يظهر في <b>تبويب المتصفح</b> بالأعلى، لا داخل الصفحة.`},
   {c:'</head>'},
-  {c:'<body>',r:"b",e:`${C("<body>")} كل ما يكتب بداخله <b>يظهر</b> في الصفحة.`},
+  {p:"١٢٧",c:'<body>',r:"b",e:`${C("<body>")} كل ما يكتب بداخله <b>يظهر</b> في الصفحة.`},
   {c:'  <p>مرحبًا بكم في موقعي</p>',r:"b"},
-  {c:'</body>',r:"b",e:`وسم النهاية مثل ${C("</body>")} فيه شرطة ${C("/")} قبل اسم الوسم.`},
+  {p:"١٢٨",c:'</body>',r:"b",e:`وسم النهاية مثل ${C("</body>")} فيه شرطة ${C("/")} قبل اسم الوسم.`},
   {c:'</html>',r:"all"}]},
-{type:"sim",tag:"المحطة ١ · تمرين في المحرّر",title:"اكتبا عنوان التبويب",
+{type:"sim",pg:"١٢٧–١٣١",tag:"المحطة ١ · تمرين في المحرّر",title:"اكتبا عنوان التبويب",
  task:`اكتبا <b>موقعي الصحي</b> بين ${C("<title>")} و ${C("</title>")} ثم اضغطا «تشغيل» وانظرا إلى التبويب.`,
  start:'<!DOCTYPE html>\n<html dir="rtl">\n<head>\n  <title></title>\n</head>\n<body>\n  <p>أهلًا بكم</p>\n</body>\n</html>',
  hint:'  <title>موقعي الصحي</title>',
@@ -128,61 +130,60 @@ const SCREENS=[
   [/<title>[\s\S]*<\/title>/i.test(s),`وسما البداية والنهاية ${C("<title>")} ${C("</title>")} موجودان`],
   [d.title.trim().length>0,"كتبتما نصًّا داخل title"],
   [/<\/body>/i.test(s)&&/<\/html>/i.test(s),"الهيكل ما زال كاملًا"]]},
-{type:"mcq",tag:"المحطة ١ · سؤال",q:`بماذا يتميّز <b>وسم النهاية</b> مثل ${C("</p>")}؟`,
+{type:"mcq",pg:"١٢٧–١٣١",tag:"المحطة ١ · سؤال",q:`بماذا يتميّز <b>وسم النهاية</b> مثل ${C("</p>")}؟`,
  o:[`شرطة ${C("/")} قبل اسم الوسم`,"علامة تعجّب قبل اسمه","رقم داخل القوسين","اسمه بحروف كبيرة"],a:0,
  x:`كل عنصر = وسم بداية + محتوى + وسم نهاية فيه ${C("/")}.`},
-{type:"mcq",tag:"المحطة ١ · سؤال",q:`أين يظهر النص المكتوب داخل ${C("<title>")}؟`,
+{type:"mcq",pg:"١٢٧–١٣١",tag:"المحطة ١ · سؤال",q:`أين يظهر النص المكتوب داخل ${C("<title>")}؟`,
  o:["في تبويب المتصفح","وسط الصفحة بخط كبير","في آخر الصفحة","لا يظهر نهائيًا"],a:0,
  x:`${C("<title>")} داخل ${C("<head>")}، ونصّه يظهر في تبويب المتصفح.`},
-{type:"mcq",tag:"المحطة ١ · سؤال",q:"بعد كتابة الكود في Notepad++ نحفظ الملف بامتداد:",
+{type:"mcq",pg:"١٢٧–١٣١",tag:"المحطة ١ · سؤال",q:"بعد كتابة الكود في Notepad++ نحفظ الملف بامتداد:",
  o:[C(".html"),C(".docx"),C(".txt"),C(".exe")],a:0,
  x:"نحفظ من File › Save As باسم مثل index.html، فيفتحه المتصفح كصفحة ويب."},
 
-{type:"concept",tag:"المحطة ٢ · النصوص",title:"العناوين والفقرات",lead:"اضغطا على كل سطر وشاهدا ما يقابله في الصفحة.",tab:"نصائح",
- page:'<h1 data-r="h1" style="margin:4px 0">نصائح صحية</h1><h3 data-r="h3" style="margin:4px 0">الماء</h3><p data-r="p" style="margin:4px 0">اشرب الماء<br><span data-r="br">كل يوم</span></p><p data-r="b2" style="margin:4px 0"><b>مهم جدًا</b></p>',
+{type:"concept",pg:"١٢٨–١٢٩ و١٤٠–١٤١",tag:"المحطة ٢ · النصوص",title:"العناوين والفقرات",lead:"اضغطا على كل سطر وشاهدا ما يقابله في الصفحة.",tab:"نصائح",
+ page:'<h1 data-r="h1" style="margin:4px 0">نصائح صحية</h1><h3 data-r="h3" style="margin:4px 0">الماء</h3><p data-r="p" style="margin:4px 0">اشرب الماء<br><span data-r="br">كل يوم</span></p>',
  lines:[
-  {c:'<h1>نصائح صحية</h1>',r:"h1",e:`${C("<h1>")} عنوان رئيس بأكبر خط. العناوين من ${C("<h1>")} (الأكبر) إلى ${C("<h6>")} (الأصغر).`},
-  {c:'<h3>الماء</h3>',r:"h3",e:`${C("<h3>")} عنوان فرعي أصغر من ${C("<h1>")}.`},
-  {c:'<p>اشرب الماء<br>كل يوم</p>',r:"p",e:`${C("<p>")} فقرة نصية.`},
-  {c:'<br>',r:"br",e:`${C("<br>")} ينزل إلى سطر جديد. هو <b>وسم فارغ</b>: ليس له محتوى ولا وسم نهاية.`},
-  {c:'<p><b>مهم جدًا</b></p>',r:"b2",e:`${C("<b>")} يجعل الخط عريضًا.`}]},
-{type:"sim",tag:"المحطة ٢ · تمرين في المحرّر",title:"عنوان وفقرة",
+  {p:"١٤٠–١٤١",c:'<h1>نصائح صحية</h1>',r:"h1",e:`${C("<h1>")} عنوان رئيس بأكبر خط. العناوين من ${C("<h1>")} (الأكبر) إلى ${C("<h6>")} (الأصغر).`},
+  {p:"١٤١",c:'<h3>الماء</h3>',r:"h3",e:`${C("<h3>")} عنوان فرعي أصغر من ${C("<h1>")}.`},
+  {p:"١٢٩",c:'<p>اشرب الماء<br>كل يوم</p>',r:"p",e:`${C("<p>")} فقرة نصية.`},
+  {c:'<br>',r:"br",e:`${C("<br>")} ينزل إلى سطر جديد. هو <b>وسم فارغ</b>: ليس له محتوى ولا وسم نهاية.`,p:"١٢٨"}]},
+{type:"sim",pg:"١٢٨–١٢٩ و١٤٠–١٤١",tag:"المحطة ٢ · تمرين في المحرّر",title:"عنوان وفقرة",
  task:`داخل ${C("<body>")} أضيفا <b>عنوانًا رئيسًا</b> بالوسم ${C("<h1>")} و<b>فقرة</b> بالوسم ${C("<p>")} عن نمط الحياة الصحي.`,
  start:'<!DOCTYPE html>\n<html dir="rtl">\n<head>\n  <title>موقعي الصحي</title>\n</head>\n<body>\n\n</body>\n</html>',
  hint:'  <h1>نمط حياة صحي</h1>\n  <p>النوم المبكر يمنحنا طاقة.</p>',
  check:(d,s)=>[
   [!!d.body.querySelector("h1")&&d.body.querySelector("h1").textContent.trim()!==""&&/<\/h1>/i.test(s),`عنوان ${C("<h1>")} فيه نص ومغلق بـ ${C("</h1>")}`],
   [[...d.body.querySelectorAll("p")].some(p=>p.textContent.trim())&&/<\/p>/i.test(s),`فقرة ${C("<p>")} فيها نص ومغلقة بـ ${C("</p>")}`]]},
-{type:"mcq",tag:"المحطة ٢ · سؤال",q:"أي وسم يعطي <b>أكبر</b> عنوان؟",o:[C("<h1>"),C("<h6>"),C("<p>"),C("<br>")],a:0,x:`${C("<h1>")} الأكبر و${C("<h6>")} الأصغر.`},
-{type:"mcq",tag:"المحطة ٢ · سؤال",q:"أي هذه الوسوم <b>وسم فارغ</b> لا يحتاج وسم نهاية؟",o:[C("<p>"),C("<br>"),C("<h1>"),C("<title>")],a:1,x:`${C("<br>")} يضيف سطرًا جديدًا وليس له وسم نهاية.`},
+{type:"mcq",pg:"١٢٨–١٢٩ و١٤٠–١٤١",tag:"المحطة ٢ · سؤال",q:"أي وسم يعطي <b>أكبر</b> عنوان؟",o:[C("<h1>"),C("<h6>"),C("<p>"),C("<br>")],a:0,x:`${C("<h1>")} الأكبر و${C("<h6>")} الأصغر.`},
+{type:"mcq",pg:"١٢٨–١٢٩ و١٤٠–١٤١",tag:"المحطة ٢ · سؤال",q:"أي هذه الوسوم <b>وسم فارغ</b> لا يحتاج وسم نهاية؟",o:[C("<p>"),C("<br>"),C("<h1>"),C("<title>")],a:1,x:`${C("<br>")} يضيف سطرًا جديدًا وليس له وسم نهاية.`},
 
-{type:"concept",tag:"المحطة ٣ · القوائم",title:"قائمة نقطية وقائمة مرقّمة",lead:"اضغطا على الأسطر.",tab:"القوائم",
+{type:"concept",pg:"١٦١–١٦٥",tag:"المحطة ٣ · القوائم",title:"قائمة نقطية وقائمة مرقّمة",lead:"اضغطا على الأسطر.",tab:"القوائم",
  page:'<b>قلاع أردنية</b><ul data-r="ul" style="margin:4px 0"><li data-r="li">قلعة عجلون</li><li>قلعة الكرك</li></ul><b>خطوات</b><ol data-r="ol" style="margin:4px 0"><li>أستيقظ</li><li>أتناول الفطور</li></ol>',
  lines:[
-  {c:'<ul>',r:"ul",e:`${C("<ul>")} قائمة <b>غير مرتّبة</b>: عناصرها بنقاط •.`},
-  {c:'  <li>قلعة عجلون</li>',r:"li",e:`${C("<li>")} عنصر واحد في القائمة. كل عنصر له ${C("<li>")} خاص.`},
+  {p:"١٦١–١٦٢",c:'<ul>',r:"ul",e:`${C("<ul>")} قائمة <b>غير مرتّبة</b>: عناصرها بنقاط •.`},
+  {p:"١٦١",c:'  <li>قلعة عجلون</li>',r:"li",e:`${C("<li>")} عنصر واحد في القائمة. كل عنصر له ${C("<li>")} خاص.`},
   {c:'  <li>قلعة الكرك</li>',r:"ul"},
   {c:'</ul>',r:"ul"},
-  {c:'<ol>',r:"ol",e:`${C("<ol>")} قائمة <b>مرتّبة</b>: عناصرها مرقّمة 1، 2، 3.`},
+  {p:"١٦٤–١٦٥",c:'<ol>',r:"ol",e:`${C("<ol>")} قائمة <b>مرتّبة</b>: عناصرها مرقّمة 1، 2، 3.`},
   {c:'  <li>أستيقظ</li>',r:"ol"},
   {c:'  <li>أتناول الفطور</li>',r:"ol"},
   {c:'</ol>',r:"ol"}]},
-{type:"sim",tag:"المحطة ٣ · تمرين في المحرّر",title:"قائمة من ثلاثة عناصر",
+{type:"sim",pg:"١٦١–١٦٥",tag:"المحطة ٣ · تمرين في المحرّر",title:"قائمة من ثلاثة عناصر",
  task:`أكملا القائمة النقطية ${C("<ul>")} لتصبح فيها <b>ثلاثة</b> عناصر ${C("<li>")} من العادات الصحية.`,
  start:'<!DOCTYPE html>\n<html dir="rtl">\n<head>\n  <title>عادات صحية</title>\n</head>\n<body>\n  <h1>عادات صحية</h1>\n  <ul>\n    <li>شرب الماء</li>\n\n  </ul>\n</body>\n</html>',
  hint:'    <li>النوم المبكر</li>\n    <li>المشي يوميًا</li>',
  check:(d,s)=>{const ul=d.body.querySelector("ul");const n=ul?[...ul.querySelectorAll("li")].filter(l=>l.textContent.trim()).length:0;
   return [[!!ul&&/<\/ul>/i.test(s),`القائمة داخل ${C("<ul>")} … ${C("</ul>")}`],[n>=3,`ثلاثة عناصر ${C("<li>")} على الأقل (الآن: ${n})`],[(s.match(/<li>/gi)||[]).length===(s.match(/<\/li>/gi)||[]).length,`كل ${C("<li>")} مغلق بـ ${C("</li>")}`]];}},
-{type:"mcq",tag:"المحطة ٣ · سؤال",q:"نريد خطوات مرقّمة 1، 2، 3. أي وسم نستخدم؟",o:[C("<ul>"),C("<ol>"),C("<li>"),C("<br>")],a:1,x:`${C("<ol>")} قائمة مرتّبة مرقّمة، و${C("<ul>")} قائمة نقطية.`},
-{type:"mcq",tag:"المحطة ٣ · سؤال",q:"كل عنصر داخل القائمة يُكتب بين:",o:[`${C("<p>")} و ${C("</p>")}`,`${C("<h1>")} و ${C("</h1>")}`,`${C("<li>")} و ${C("</li>")}`,`${C("<ol>")} و ${C("</ol>")}`],a:2,x:`${C("<li>")} = عنصر قائمة (list item).`},
+{type:"mcq",pg:"١٦١–١٦٥",tag:"المحطة ٣ · سؤال",q:"نريد خطوات مرقّمة 1، 2، 3. أي وسم نستخدم؟",o:[C("<ul>"),C("<ol>"),C("<li>"),C("<br>")],a:1,x:`${C("<ol>")} قائمة مرتّبة مرقّمة، و${C("<ul>")} قائمة نقطية.`},
+{type:"mcq",pg:"١٦١–١٦٥",tag:"المحطة ٣ · سؤال",q:"كل عنصر داخل القائمة يُكتب بين:",o:[`${C("<p>")} و ${C("</p>")}`,`${C("<h1>")} و ${C("</h1>")}`,`${C("<li>")} و ${C("</li>")}`,`${C("<ol>")} و ${C("</ol>")}`],a:2,x:`${C("<li>")} = عنصر قائمة (list item).`},
 
-{type:"concept",tag:"المحطة ٤ · الصورة والرابط",title:"نضيف صورة ورابطًا",lead:"الصورة fruit.jpg محفوظة في نفس مجلد الصفحة.",tab:"غذاء صحي",
+{type:"concept",pg:"١٦٨–١٧٢ و١٧٨–١٧٩",tag:"المحطة ٤ · الصورة والرابط",title:"نضيف صورة ورابطًا",lead:"الصورة fruit.jpg محفوظة في نفس مجلد الصفحة.",tab:"غذاء صحي",
  page:'<img data-r="img" src="'+FRUIT+'" alt="فواكه" width="160" style="display:block;margin:4px 0"><span data-r="a"><a href="#" onclick="return false" style="color:#1a0dab">وزارة التربية والتعليم الأردنية</a></span>',
  lines:[
-  {c:'<img src="fruit.jpg" alt="فواكه">',r:"img",e:`${C("<img>")} يعرض صورة، وهو <b>وسم فارغ</b>. السمة ${C("src")} = اسم ملف الصورة، و ${C("alt")} = نص بديل يظهر إذا لم تظهر الصورة.`},
-  {c:'<a href="https://www.moe.gov.jo">',r:"a",e:`${C("<a>")} ينشئ <b>رابطًا</b>. السمة ${C("href")} فيها عنوان الصفحة التي ننتقل إليها.`},
-  {c:'وزارة التربية والتعليم الأردنية</a>',r:"a",e:"النص بين الوسمين هو ما نضغط عليه في الصفحة."}]},
-{type:"sim",tag:"المحطة ٤ · تمرين في المحرّر",title:"صورة + رابط",
+  {p:"١٦٨–١٧٢",c:'<img src="fruit.jpg" alt="فواكه">',r:"img",e:`${C("<img>")} يعرض صورة، وهو <b>وسم فارغ</b>. السمة ${C("src")} = اسم ملف الصورة، و ${C("alt")} = نص بديل يظهر إذا لم تظهر الصورة.`},
+  {p:"١٧٨–١٧٩",c:'<a href="https://www.moe.gov.jo">',r:"a",e:`${C("<a>")} ينشئ <b>رابطًا</b>. السمة ${C("href")} فيها عنوان الصفحة التي ننتقل إليها.`},
+  {p:"١٧٩",c:'وزارة التربية والتعليم الأردنية</a>',r:"a",e:"النص بين الوسمين هو ما نضغط عليه في الصفحة."}]},
+{type:"sim",pg:"١٦٨–١٧٢ و١٧٨–١٧٩",tag:"المحطة ٤ · تمرين في المحرّر",title:"صورة + رابط",
  task:`أضيفا <b>صورة</b> ملفها fruit.jpg ومعها وصف في السمة ${C("alt")}، ثم <b>رابطًا</b> إلى موقع الوزارة https://www.moe.gov.jo نصّه «وزارة التربية».`,
  start:'<!DOCTYPE html>\n<html dir="rtl">\n<head>\n  <title>غذاء صحي</title>\n</head>\n<body>\n  <h1>غذاء صحي</h1>\n\n</body>\n</html>',
  hint:'  <img src="fruit.jpg" alt="فواكه">\n  <a href="https://www.moe.gov.jo">وزارة التربية</a>',
@@ -191,28 +192,28 @@ const SCREENS=[
   [!!im&&(im.getAttribute("alt")||"").trim()!=="",`السمة ${C("alt")} فيها وصف`],
   [!!a&&/^https?:\/\//i.test(a.getAttribute("href")||""),`رابط ${C("<a>")} فيه ${C("href")} يبدأ بـ https://`],
   [!!a&&a.textContent.trim()!==""&&/<\/a>/i.test(s),`للرابط نص ومغلق بـ ${C("</a>")}`]];}},
-{type:"mcq",tag:"المحطة ٤ · سؤال",q:`في الوسم ${C("<img>")}، أي سمة تحدّد <b>اسم ملف الصورة</b>؟`,o:[C("alt"),C("href"),C("src"),C("dir")],a:2,x:`${C("src")} = مصدر الصورة، و ${C("alt")} = النص البديل.`},
-{type:"mcq",tag:"المحطة ٤ · سؤال",q:`السمة ${C("href")} تُكتب داخل الوسم:`,o:[C("<img>"),C("<a>"),C("<li>"),C("<title>")],a:1,x:`${C("<a href=\"…\">")} يحدّد عنوان الصفحة التي يفتحها الرابط.`},
+{type:"mcq",pg:"١٦٨–١٧٢ و١٧٨–١٧٩",tag:"المحطة ٤ · سؤال",q:`في الوسم ${C("<img>")}، أي سمة تحدّد <b>اسم ملف الصورة</b>؟`,o:[C("alt"),C("href"),C("src"),C("dir")],a:2,x:`${C("src")} = مصدر الصورة، و ${C("alt")} = النص البديل.`},
+{type:"mcq",pg:"١٦٨–١٧٢ و١٧٨–١٧٩",tag:"المحطة ٤ · سؤال",q:`السمة ${C("href")} تُكتب داخل الوسم:`,o:[C("<img>"),C("<a>"),C("<li>"),C("<title>")],a:1,x:`${C("<a href=\"…\">")} يحدّد عنوان الصفحة التي يفتحها الرابط.`},
 
-{type:"concept",tag:"المحطة ٥ · الجداول",title:"الجدول: صفوف وخلايا",lead:"اضغطا على الأسطر.",tab:"جدول",
+{type:"concept",pg:"١٨٩–١٩٥",tag:"المحطة ٥ · الجداول",title:"الجدول: صفوف وخلايا",lead:"اضغطا على الأسطر.",tab:"جدول",
  page:'<table border="1" style="border-collapse:collapse;text-align:center"><caption data-r="cap">جدول نشاطي</caption><tr data-r="tr1"><th data-r="th" style="padding:4px 10px">اليوم</th><th style="padding:4px 10px">النشاط</th></tr><tr data-r="tr2"><td data-r="td" style="padding:4px 10px">الأحد</td><td style="padding:4px 10px">مشي</td></tr></table>',
  lines:[
-  {c:'<table border="1">',e:`${C("<table>")} يبدأ الجدول، و ${C('border="1"')} يرسم الحدود.`},
-  {c:'  <caption>جدول نشاطي</caption>',r:"cap",e:`${C("<caption>")} عنوان الجدول.`},
-  {c:'  <tr><th>اليوم</th><th>النشاط</th></tr>',r:"tr1",e:`${C("<tr>")} <b>صف</b> واحد في الجدول.`},
-  {c:'  <th>اليوم</th>',r:"th",e:`${C("<th>")} خلية <b>عنوان</b> (خطها عريض).`},
+  {p:"١٨٩ و١٩٥",c:'<table border="1">',e:`${C("<table>")} يبدأ الجدول، و ${C('border="1"')} يرسم الحدود.`},
+  {p:"١٩٢",c:'  <caption>جدول نشاطي</caption>',r:"cap",e:`${C("<caption>")} عنوان الجدول.`},
+  {p:"١٩٠",c:'  <tr><th>اليوم</th><th>النشاط</th></tr>',r:"tr1",e:`${C("<tr>")} <b>صف</b> واحد في الجدول.`},
+  {p:"١٩٠",c:'  <th>اليوم</th>',r:"th",e:`${C("<th>")} خلية <b>عنوان</b> (خطها عريض).`},
   {c:'  <tr><td>الأحد</td><td>مشي</td></tr>',r:"tr2"},
-  {c:'  <td>الأحد</td>',r:"td",e:`${C("<td>")} خلية <b>بيانات</b> عادية.`},
+  {p:"١٩٠",c:'  <td>الأحد</td>',r:"td",e:`${C("<td>")} خلية <b>بيانات</b> عادية.`},
   {c:'</table>'}]},
-{type:"sim",tag:"المحطة ٥ · تمرين في المحرّر",title:"أضيفا صفًّا",
+{type:"sim",pg:"١٨٩–١٩٥",tag:"المحطة ٥ · تمرين في المحرّر",title:"أضيفا صفًّا",
  task:`أضيفا <b>صفًّا جديدًا</b> ${C("<tr>")} فيه خليتان ${C("<td>")}: يوم ونشاط (مثل: الاثنين — سباحة).`,
  start:'<!DOCTYPE html>\n<html dir="rtl">\n<head>\n  <title>جدول نشاطي</title>\n</head>\n<body>\n  <table border="1">\n    <caption>جدول نشاطي</caption>\n    <tr><th>اليوم</th><th>النشاط</th></tr>\n\n  </table>\n</body>\n</html>',
  hint:'    <tr><td>الاثنين</td><td>سباحة</td></tr>',
  check:(d,s)=>{const rows=[...d.body.querySelectorAll("tr")].filter(r=>r.querySelectorAll("td").length>=2&&[...r.querySelectorAll("td")].every(t=>t.textContent.trim()));return [
   [rows.length>=1,`صف ${C("<tr>")} فيه خليتان ${C("<td>")} بهما نص`],
   [(s.match(/<td>/gi)||[]).length===(s.match(/<\/td>/gi)||[]).length&&(s.match(/<tr>/gi)||[]).length===(s.match(/<\/tr>/gi)||[]).length,`كل ${C("<td>")} و ${C("<tr>")} مغلق`]];}},
-{type:"mcq",tag:"المحطة ٥ · سؤال",q:`الوسم ${C("<tr>")} في الجدول يعني:`,o:["عمودًا","صفًّا","عنوان الجدول","خلية عنوان"],a:1,x:`${C("<tr>")} = table row = صف.`},
-{type:"mcq",tag:"المحطة ٥ · سؤال",q:"كم <b>صفًّا</b> في هذا الجدول؟<div class='pre'>&lt;table&gt;\n  &lt;tr&gt;&lt;th&gt;الاسم&lt;/th&gt;&lt;th&gt;العمر&lt;/th&gt;&lt;/tr&gt;\n  &lt;tr&gt;&lt;td&gt;سارة&lt;/td&gt;&lt;td&gt;15&lt;/td&gt;&lt;/tr&gt;\n  &lt;tr&gt;&lt;td&gt;علي&lt;/td&gt;&lt;td&gt;16&lt;/td&gt;&lt;/tr&gt;\n&lt;/table&gt;</div>",o:["2","3","6","4"],a:1,x:`نعدّ الوسوم ${C("<tr>")}: ثلاثة صفوف (صف عناوين + صفّا بيانات).`},
+{type:"mcq",pg:"١٨٩–١٩٥",tag:"المحطة ٥ · سؤال",q:`الوسم ${C("<tr>")} في الجدول يعني:`,o:["عمودًا","صفًّا","عنوان الجدول","خلية عنوان"],a:1,x:`${C("<tr>")} = table row = صف.`},
+{type:"mcq",pg:"١٨٩–١٩٥",tag:"المحطة ٥ · سؤال",q:"كم <b>صفًّا</b> في هذا الجدول؟<div class='pre'>&lt;table&gt;\n  &lt;tr&gt;&lt;th&gt;الاسم&lt;/th&gt;&lt;th&gt;العمر&lt;/th&gt;&lt;/tr&gt;\n  &lt;tr&gt;&lt;td&gt;سارة&lt;/td&gt;&lt;td&gt;15&lt;/td&gt;&lt;/tr&gt;\n  &lt;tr&gt;&lt;td&gt;علي&lt;/td&gt;&lt;td&gt;16&lt;/td&gt;&lt;/tr&gt;\n&lt;/table&gt;</div>",o:["2","3","6","4"],a:1,x:`نعدّ الوسوم ${C("<tr>")}: ثلاثة صفوف (صف عناوين + صفّا بيانات).`},
 {type:"final"}
 ];
 
@@ -234,6 +235,7 @@ function render(){
   main.innerHTML="";const i=st.i,s=SCREENS[i];
   const box=document.createElement("section");box.className="scr cur";main.append(box);
   if(s.tag)box.insertAdjacentHTML("beforeend",`<span class="tag">${s.tag}</span>`);
+  if(s.pg)box.insertAdjacentHTML("beforeend",` <span class="tag book">📖 كتاب الطالب ص ${s.pg}</span>`);
   ({names:rNames,concept:rConcept,sim:rSim,mcq:rMcq,final:rFinal})[s.type](box,s,i);
   upd();window.scrollTo(0,0);
 }
@@ -270,7 +272,7 @@ function rConcept(b,s,i){
     d.onclick=()=>{code.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));d.classList.add("on");
       b.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl"));
       if(l.r){const t=b.querySelector(`[data-r="${l.r}"]`);if(t){t.classList.add("hl");}}
-      if(l.e){exp.innerHTML=l.e;if(!seen.includes(k)){seen.push(k);d.classList.replace("tap","seen");save();upd();}}
+      if(l.e){exp.innerHTML=l.e+(l.p?` <span class="pgref">📖 ص ${l.p}</span>`:"");if(!seen.includes(k)){seen.push(k);d.classList.replace("tap","seen");save();upd();}}
       else exp.innerHTML="";};
     code.append(d);});
 }
@@ -302,7 +304,7 @@ function rSim(b,s,i){
     fr.srcdoc=src.replace(/(["'])fruit\.jpg\1/gi,'"'+FRUIT+'"').replace(/<body/i,'<body style="font-family:Tahoma,Arial;font-size:16px"');
     if(!grade)return;
     const res=s.check(d,src), ok=res.every(r=>r[0]);
-    fbx.innerHTML=`<div class="fb ${ok?"good":"bad"}"><ul class="checks">${res.map(r=>`<li>${r[0]?"✅":"⬜"} ${r[1]}</li>`).join("")}</ul>${ok?"أحسنتما! الكود صحيح 🎉":"عدّلا الكود ثم اضغطا «تشغيل» مرة أخرى."}</div>`;
+    fbx.innerHTML=`<div class="fb ${ok?"good":"bad"}"><ul class="checks">${res.map(r=>`<li>${r[0]?"✅":"⬜"} ${r[1]}</li>`).join("")}</ul>${ok?"أحسنتما! الكود صحيح 🎉":"عدّلا الكود ثم اضغطا «تشغيل» مرة أخرى."+(s.pg?` <span class="pgref">📖 ارجعا إلى كتاب الطالب ص ${s.pg}</span>`:"")}</div>`;
     if(ok&&!st.done[i]){st.done[i]=1;st.pts[i]=st.hint[i]?1:2;save();upd();b.querySelector(".tb").lastChild.textContent="C:\\website\\index.html - Notepad++";}
   }
   b.querySelector(".runbtn").onclick=()=>run(true);
@@ -319,7 +321,7 @@ function rMcq(b,s,i){
     if(st.done[i]&&k===s.a)o.classList.add("ok");
     o.onclick=()=>{if(st.done[i])return;
       if(k===s.a){o.classList.add("ok");if(st.pts[i]===undefined)st.pts[i]=1;st.done[i]=1;fb.className="fb good";fb.innerHTML="✔ "+s.x;}
-      else{o.classList.add("no");st.pts[i]=0;fb.className="fb bad";fb.innerHTML="ليس هذا. "+s.x+" جرّبا مرة أخرى.";}
+      else{o.classList.add("no");st.pts[i]=0;fb.className="fb bad";fb.innerHTML="ليس هذا. "+s.x+" جرّبا مرة أخرى."+(s.pg?` <span class="pgref">📖 ابحثا في كتاب الطالب ص ${s.pg}</span>`:"");}
       save();upd();};
     b.append(o);});
   if(st.done[i]){fb.className="fb good";fb.innerHTML="✔ "+s.x;}
