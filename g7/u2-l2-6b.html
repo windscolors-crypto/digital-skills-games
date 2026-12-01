@@ -804,6 +804,8 @@ function hintify(){
   if(t==="scale"){const r=[...document.querySelectorAll("#main .ring")].filter(x=>!seen.includes(+x.dataset.k));r.forEach(x=>x.classList.add("need"));if(r.length)cap(document.querySelector("#main .netbox"));}
   if(t==="diag"&&document.querySelector("#main .nd.tap"))cap(document.querySelector("#main .netbox"));
   if(t==="perf"&&!isDone(st.i))cap(document.querySelector("#main label"));
+  if(t==="scratch"&&!st.done[st.i]){if(document.querySelector("#main .prog .empty"))need([document.querySelector("#main .pal .blk")]);else need(document.querySelectorAll("#main .flagbtn"));}
+  if(t==="scene"&&!st.done[st.i])need([...document.querySelectorAll("#main .scrow")].filter(r=>!r.querySelector(".opt2.on")).map(r=>r.querySelector(".opt2")).slice(0,1));
 }
 document.addEventListener("click",()=>setTimeout(hintify,40),true);
 document.addEventListener("input",()=>setTimeout(hintify,40),true);
