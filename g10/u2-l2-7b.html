@@ -260,6 +260,25 @@ const ALL=[
 {type:"mcq",pg:"١٢٨–١٢٩ و١٤٠–١٤١",tag:"المحطة ٢ · سؤال",q:"أي وسم يعطي <b>أكبر</b> عنوان؟",o:[C("<h1>"),C("<h6>"),C("<p>"),C("<br>")],a:0,x:`${C("<h1>")} الأكبر و${C("<h6>")} الأصغر.`},
 {type:"mcq",pg:"١٢٨–١٢٩ و١٤٠–١٤١",tag:"المحطة ٢ · سؤال",q:"أي هذه الوسوم <b>وسم فارغ</b> لا يحتاج وسم نهاية؟",o:[C("<p>"),C("<br>"),C("<h1>"),C("<title>")],a:1,x:`${C("<br>")} يضيف سطرًا جديدًا وليس له وسم نهاية.`},
 
+{nu:5,type:"concept",pg:"١٤٥–١٥٠",tag:"المحطة ٢ · تنسيق النص",title:"نلوّن ونكبّر ونوسّط النص",lead:"نضيف السمة <b>style</b> داخل وسم البداية، وفيها <b>خاصية:قيمة;</b>. اضغطا على الأسطر.",tab:"تنسيق",
+ page:'<div data-r="bg" style="background:pink;padding:6px;border-radius:6px"><h3 data-r="al" style="text-align:center;margin:4px 0">عنوان في الوسط</h3><p data-r="co" style="color:green;margin:4px 0">نص أخضر</p><p data-r="fs" style="font-size:22px;margin:4px 0">خط كبير</p><p data-r="ff" style="font-family:Courier New;margin:4px 0">نوع خط مختلف</p></div>',
+ lines:[
+  {p:"١٤٥–١٤٧",c:'<p style="color:green;">نص أخضر</p>',r:"co",e:`${C("color")} تغيّر <b>لون النص</b>. نكتب اسم اللون مثل green، أو رمزه في النظام السادس عشر مثل ${C("#000000")} = <b>أسود</b>.`},
+  {p:"١٤٥",c:'<p style="font-size:22px;">خط كبير</p>',r:"fs",e:`${C("font-size")} تغيّر <b>حجم الخط</b>، ونكتب الرقم مع px (بكسل).`},
+  {p:"١٤٨",c:'<p style="font-family:Arial;">…</p>',r:"ff",e:`${C("font-family")} تحدّد <b>نوع الخط</b>.`},
+  {p:"١٤٩",c:'<h3 style="text-align:center;">…</h3>',r:"al",e:`${C("text-align")} تحدّد <b>المحاذاة</b>: center وسط، right يمين، left يسار.`},
+  {p:"١٥٠",c:'<body style="background-color:pink;">',r:"bg",e:`${C("background-color")} في وسم ${C("<body>")} تلوّن <b>خلفية الصفحة كلها</b>.`}]},
+{nu:5,type:"sim",pg:"١٤٥–١٤٩",tag:"المحطة ٢ · تمرين في المحرّر",title:"فقرة خضراء في الوسط",
+ ex:'<p style="color:blue; text-align:right;">مثال</p>',line:7,task:`أضيفا إلى وسم الفقرة السمة ${C("style")} لتجعلا النص <b>أخضر green</b> و<b>في الوسط center</b>.`,
+ start:'<!DOCTYPE html>\n<html dir="rtl">\n<head>\n  <title>تنسيق</title>\n</head>\n<body>\n  <p>أحب القراءة</p>\n</body>\n</html>',
+ hint:'  <p style="color:green; text-align:center;">أحب القراءة</p>',
+ check:(d,s)=>{const p=d.body.querySelector("p");const st=p?(p.getAttribute("style")||"").replace(/\s/g,"").toLowerCase():"";return [
+  [!!p&&/<p\s+style=/i.test(s),`السمة ${C("style")} داخل وسم البداية ${C("<p>")}`],
+  [/color:green/.test(st),`${C("color:green;")} لون أخضر`],
+  [/text-align:center/.test(st),`${C("text-align:center;")} في الوسط`]];}},
+{nu:5,type:"mcq",pg:"١٤٥",tag:"المحطة ٢ · سؤال",q:`أي خاصية داخل ${C("style")} تغيّر <b>حجم الخط</b>؟`,o:[C("font-size"),C("font-family"),C("color"),C("text-align")],a:0,x:`${C("font-size")} للحجم، و${C("font-family")} للنوع، و${C("color")} للون.`},
+{nu:5,type:"mcq",pg:"١٤٩",tag:"المحطة ٢ · سؤال",q:"أرادت رهف أن تكون محاذاة فقرتها إلى <b>اليمين</b>. ماذا تكتب؟",o:[C('style="text-align:right;"'),C('style="color:right;"'),C('style="font-size:right;"'),C('align="center"')],a:0,x:`${C("text-align")} للمحاذاة، وقيمتها right لليمين.`},
+{nu:5,type:"mcq",pg:"١٤٧",tag:"المحطة ٢ · سؤال",q:`الرمز ${C("#000000")} يمثّل اللون:`,o:["الأسود","الأبيض","الأحمر","الأخضر"],a:0,x:`${C("#000000")} أسود، و${C("#FFFFFF")} أبيض.`},
 {type:"concept",pg:"١٦١–١٦٥",tag:"المحطة ٣ · القوائم",title:"قائمة نقطية وقائمة مرقّمة",lead:"اضغطا على الأسطر.",tab:"القوائم",
  page:'<b>قلاع أردنية</b><ul data-r="ul" style="margin:4px 0"><li data-r="li">قلعة عجلون</li><li>قلعة الكرك</li></ul><b>خطوات</b><ol data-r="ol" style="margin:4px 0"><li>أستيقظ</li><li>أتناول الفطور</li></ol>',
  lines:[
@@ -270,7 +289,9 @@ const ALL=[
   {p:"١٦٤–١٦٥",c:'<ol>',r:"ol",e:`${C("<ol>")} قائمة <b>مرتّبة</b>: عناصرها مرقّمة 1، 2، 3.`},
   {c:'  <li>أستيقظ</li>',r:"ol"},
   {c:'  <li>أتناول الفطور</li>',r:"ol"},
-  {c:'</ol>',r:"ol"}]},
+  {c:'</ol>',r:"ol"},
+  {p:"١٦٢–١٦٣",c:'<ul style="list-style-type:square;">',r:"ul",e:`${C("list-style-type")} تغيّر شكل التنقيط، مثل square (مربع).`},
+  {p:"١٥٩–١٦٠",c:'<!-- قائمة القلاع -->',e:`${C("<!-- -->")} <b>تعليق (ملحوظة)</b>: نكتبه لنتذكّر ونوثّق الكود، و<b>لا يظهر</b> في المتصفح.`}]},
 {type:"sim",pg:"١٦١–١٦٥",tag:"المحطة ٣ · تمرين في المحرّر",title:"قائمة من ثلاثة عناصر",
  ex:'<li>قلعة الكرك</li>',line:10,task:`أكملا القائمة النقطية ${C("<ul>")} لتصبح فيها <b>ثلاثة</b> عناصر ${C("<li>")} من العادات الصحية.`,
  start:'<!DOCTYPE html>\n<html dir="rtl">\n<head>\n  <title>عادات صحية</title>\n</head>\n<body>\n  <h1>عادات صحية</h1>\n  <ul>\n    <li>شرب الماء</li>\n\n  </ul>\n</body>\n</html>',
@@ -280,10 +301,13 @@ const ALL=[
 {type:"mcq",pg:"١٦١–١٦٥",tag:"المحطة ٣ · سؤال",q:"نريد خطوات مرقّمة 1، 2، 3. أي وسم نستخدم؟",o:[C("<ul>"),C("<ol>"),C("<li>"),C("<br>")],a:1,x:`${C("<ol>")} قائمة مرتّبة مرقّمة، و${C("<ul>")} قائمة نقطية.`},
 {type:"mcq",pg:"١٦١–١٦٥",tag:"المحطة ٣ · سؤال",q:"كل عنصر داخل القائمة يُكتب بين:",o:[`${C("<p>")} و ${C("</p>")}`,`${C("<h1>")} و ${C("</h1>")}`,`${C("<li>")} و ${C("</li>")}`,`${C("<ol>")} و ${C("</ol>")}`],a:2,x:`${C("<li>")} = عنصر قائمة (list item).`},
 
+{nu:5,type:"mcq",pg:"١٥٩–١٦٠",tag:"المحطة ٣ · سؤال",q:"كتبت سارة ملاحظة لنفسها داخل الكود ولا تريدها أن تظهر في الصفحة. ماذا تستخدم؟",o:[`التعليق ${C("<!-- -->")}`,`الوسم ${C("<p>")}`,`الوسم ${C("<title>")}`,`الوسم ${C("<li>")}`],a:0,x:`التعليق ${C("<!-- ملحوظة -->")} لا يظهر في المتصفح.`},
 {type:"concept",pg:"١٦٨–١٧٢ و١٧٨–١٧٩",tag:"المحطة ٤ · الصورة والرابط",title:"نضيف صورة ورابطًا",lead:"الصورة fruit.jpg محفوظة في نفس مجلد الصفحة.",tab:"غذاء صحي",
  page:'<img data-r="img" src="'+FRUIT+'" alt="فواكه" width="160" style="display:block;margin:4px 0"><span data-r="a"><a href="#" onclick="return false" style="color:#1a0dab">وزارة التربية والتعليم الأردنية</a></span>',
  lines:[
   {p:"١٦٨–١٧٢",c:'<img src="fruit.jpg" alt="فواكه">',r:"img",e:`${C("<img>")} يعرض صورة، وهو <b>وسم فارغ</b>. السمة ${C("src")} = اسم ملف الصورة، و ${C("alt")} = نص بديل يظهر إذا لم تظهر الصورة.`},
+  {p:"١٧١",c:'<img src="fruit.jpg" width="160">',r:"img",e:`امتدادات الصور التي تقبلها HTML مثل ${C(".jpg")} و${C(".png")} و${C(".gif")}. و${C("width")} تحدّد <b>عرض</b> الصورة.`},
+  {p:"١٧٢–١٧٣",c:'<body style="background-image:url(wadi.jpg);">',e:`${C("background-image")} تجعل صورة <b>خلفية للصفحة كلها</b>.`},
   {p:"١٧٨–١٧٩",c:'<a href="https://www.moe.gov.jo">',r:"a",e:`${C("<a>")} ينشئ <b>رابطًا</b>. السمة ${C("href")} فيها عنوان الصفحة التي ننتقل إليها.`},
   {p:"١٧٩",c:'وزارة التربية والتعليم الأردنية</a>',r:"a",e:"النص بين الوسمين هو ما نضغط عليه في الصفحة."}]},
 {nu:4,type:"altdemo",pg:"١٦٨–١٧٢",tag:"المحطة ٤ · لماذا alt؟",title:"ماذا يحدث إذا لم تظهر الصورة؟",lead:"اضغطا «احذفا ملف الصورة» وانظرا ماذا يظهر مكانها، ثم أعيداها."},
@@ -300,6 +324,17 @@ const ALL=[
 {type:"mcq",pg:"١٦٨–١٧٢ و١٧٨–١٧٩",tag:"المحطة ٤ · سؤال",q:`السمة ${C("href")} تُكتب داخل الوسم:`,o:[C("<img>"),C("<a>"),C("<li>"),C("<title>")],a:1,x:`${C("<a href=\"…\">")} يحدّد عنوان الصفحة التي يفتحها الرابط.`},
 
 {nu:4,type:"mcq",pg:"١٦٨–١٧٢ و١٧٨–١٧٩",tag:"المحطة ٤ · سؤال",q:`ما الفرق بين ${C("src")} و ${C("href")}؟`,o:[`${C("src")} اسم ملف الصورة، و ${C("href")} عنوان الصفحة في الرابط`,`${C("src")} عنوان الرابط، و ${C("href")} اسم ملف الصورة`,`كلاهما لاسم الصورة`,`كلاهما لنص يظهر في الصفحة`],a:0,x:`${C("<img src=\"…\">")} للصورة، و ${C("<a href=\"…\">")} للرابط.`},
+{nu:5,type:"concept",pg:"١٨٠–١٨٣",tag:"المحطة ٤ · الفيديو والصوت",title:"نضيف فيديو وصوتًا",lead:"اضغطا على الأسطر.",tab:"وسائط",
+ page:'<div data-r="v" style="width:220px;height:120px;background:#263238;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:34px">🎬</div><div data-r="c" style="width:220px;background:#eceff1;border-radius:0 0 8px 8px;padding:2px 6px;font-size:14px;direction:ltr">▶️ ⏸ ━━━━○──── 🔊</div><div data-r="a" style="margin-top:8px;width:220px;background:#eceff1;border-radius:18px;padding:4px 8px;font-size:14px;direction:ltr">▶️ 0:00 ━━━○──── 🔊 🎵</div>',
+ lines:[
+  {p:"١٨٠–١٨١",c:'<video src="trip.mp4" width="220" controls>',r:"v",e:`${C("<video>")} يضيف <b>مقطع فيديو</b>. و${C("width")} و${C("height")} تحدّدان عرض مساحته وطولها.`},
+  {p:"١٨٠–١٨١",c:'controls',r:"c",e:`${C("controls")} تُظهر <b>أدوات التحكّم</b>: التشغيل والإيقاف والصوت. بدونها لا تظهر الأزرار!`},
+  {p:"١٨٢",c:'autoplay muted',r:"v",e:`${C("autoplay")} يبدأ الفيديو <b>تلقائيًّا</b>، و${C("muted")} <b>بلا صوت</b>.`},
+  {p:"١٨٠",c:'</video>',r:"v",e:`${C("<video>")} يحتاج إلى <b>وسم نهاية</b> ${C("</video>")}.`},
+  {p:"١٨٣",c:'<audio src="song.mp3" controls></audio>',r:"a",e:`${C("<audio>")} يضيف <b>ملفًّا صوتيًّا</b>، ومعه ${C("controls")} لتظهر أزرار التشغيل.`}]},
+{nu:5,type:"mcq",pg:"١٨٠–١٨١",tag:"المحطة ٤ · سؤال",q:"أضافت غنى فيديو إلى صفحتها لكن <b>لم تظهر أزرار التشغيل</b>. ماذا نسيت؟",o:[C("controls"),C("autoplay"),C("muted"),C("width")],a:0,x:`${C("controls")} تُظهر أدوات التحكّم في الفيديو.`},
+{nu:5,type:"mcq",pg:"١٨٣",tag:"المحطة ٤ · سؤال",q:"الوسم المستخدم لإضافة <b>ملف صوتي</b> إلى الصفحة هو:",o:[C("<audio>"),C("<video>"),C("<img>"),C("<a>")],a:0,x:`${C("<audio>")} للصوت، و${C("<video>")} للفيديو.`},
+{nu:5,type:"mcq",pg:"١٧٢–١٧٣",tag:"المحطة ٤ · سؤال",q:"تريد هيا أن تكون صورة wadi.jpg <b>خلفية للصفحة كلها</b>. أي خاصية تستخدم؟",o:[C("background-image"),C("background-color"),C("src"),C("alt")],a:0,x:`${C("background-image")} لصورة الخلفية، و${C("background-color")} للون الخلفية.`},
 {type:"concept",pg:"١٨٩–١٩٥",tag:"المحطة ٥ · الجداول",title:"الجدول: صفوف وخلايا",lead:"اضغطا على الأسطر.",tab:"جدول",
  page:'<table border="1" style="border-collapse:collapse;text-align:center"><caption data-r="cap">جدول نشاطي</caption><tr data-r="tr1"><th data-r="th" style="padding:4px 10px">اليوم</th><th style="padding:4px 10px">النشاط</th></tr><tr data-r="tr2"><td data-r="td" style="padding:4px 10px">الأحد</td><td style="padding:4px 10px">مشي</td></tr></table>',
  lines:[
@@ -349,13 +384,13 @@ function tagCard(host){
 const paintBlock=t=>t.split("\n").map(paint).join("\n");
 
 /* ================== الحالة ================== */
-let st={v:4,i:0,pts:{},done:{},hint:{},code:{},seen:{},n1:"",n2:"",cls:"",start:Date.now(),end:null,counted:0};
+let st={v:5,i:0,pts:{},done:{},hint:{},code:{},seen:{},n1:"",n2:"",cls:"",start:Date.now(),end:null,counted:0};
 let OLD=false;try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){OLD=!s.v;st=Object.assign(st,s);if(OLD)st.v=0;}}catch(e){}
-{const V=4,sv=OLD?1:(st.v||1);if(sv<V){const old=[];ALL.forEach((x,k)=>{if((x.nu||1)<=sv)old.push(k);});const m=k=>{k=+k;return old[k]!==undefined?old[k]:k;};
+{const V=5,sv=OLD?1:(st.v||1);if(sv<V){const old=[];(PART===1?ALL:SCREENS).forEach((x,k)=>{if((x.nu||1)<=sv)old.push(k);});const m=k=>{k=+k;return old[k]!==undefined?old[k]:k;};
  const sh=o=>{const n={};for(const k in (o||{}))n[m(k)]=o[k];return n;};["pts","done","hint","code","seen"].forEach(k=>st[k]=sh(st[k]));st.i=m(st.i||0);}
  st.v=V;}
 if(!st.n1){try{const o=JSON.parse(localStorage.getItem("jofeh:g10-u2-l2-7")||"null");if(o){st.n1=o.n1||"";st.n2=o.n2||"";st.cls=o.cls||"";}}catch(e){}}
-if(PART===1&&st.v===4&&!st.p1){["pts","done","hint","code","seen"].forEach(k=>{for(const x in (st[k]||{}))if(+x>=CUT)delete st[k][x];});
+if(PART===1&&st.v>=4&&!st.p1){["pts","done","hint","code","seen"].forEach(k=>{for(const x in (st[k]||{}))if(+x>=CUT)delete st[k][x];});
  if(st.i>=CUT){st.i=SCREENS.length-1;if(!st.end)st.end=Date.now();st.counted=0;}st.p1=1;}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
 const TOTAL=SCREENS.reduce((t,s)=>t+(s.type==="sim"||s.type==="sort"?2:s.type==="mcq"?1:0),0);
@@ -623,7 +658,7 @@ function rFinal(b){
   <ol class="steps"><li>اكتبا الكود في Notepad++.</li><li>احفظا من <b>File › Save As</b> باسم <b>index.html</b>.</li><li>افتحا الملف في المتصفح من <b>Run › Launch in Chrome</b> أو بالنقر المزدوج عليه.</li></ol>
   <button class="hintbtn" id="again" style="margin-top:12px">↺ اللعب من جديد</button>`;
   let armed=false;b.querySelector("#again").onclick=e=>{if(!armed){armed=true;e.target.textContent="اضغطا مرة ثانية للتأكيد";return;}
-    const keep={n1:st.n1,n2:st.n2,cls:st.cls};st={v:4,i:1,pts:{},done:{},hint:{},code:{},seen:{},...keep,start:Date.now(),end:null,counted:0};save();render();};
+    const keep={n1:st.n1,n2:st.n2,cls:st.cls};st={v:5,i:1,pts:{},done:{},hint:{},code:{},seen:{},...keep,start:Date.now(),end:null,counted:0};save();render();};
 }
 $("#tagsbtn").onclick=()=>{tagCard($("#ovc"));$("#ov").hidden=false;};$("#ovx").onclick=()=>$("#ov").hidden=true;$("#ov").onclick=e=>{if(e.target.id==="ov")$("#ov").hidden=true;};
 /* ===== صندوق التعليق أمام السؤال ===== */
