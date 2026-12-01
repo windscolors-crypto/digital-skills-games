@@ -389,22 +389,22 @@ const GC={
   "أ": [
    {
     "date": "2026-12-10",
-    "from": "07:00",
-    "to": "18:30"
+    "from": "12:40",
+    "to": "14:10"
    }
   ],
   "ب": [
    {
     "date": "2026-12-09",
-    "from": "07:00",
-    "to": "18:30"
+    "from": "15:10",
+    "to": "16:30"
    }
   ],
   "ج": [
    {
     "date": "2026-12-09",
-    "from": "07:00",
-    "to": "18:30"
+    "from": "14:10",
+    "to": "15:30"
    }
   ]
  },
@@ -482,7 +482,7 @@ const CFG={
   minutes:GC.minutes||60,                   // مدة الامتحان للاثنتين معًا
   /* مواعيد الامتحان لكل شعبة (توقيت الجهاز). خارجها لا يبدأ الامتحان إلا برمز المعلمة. */
   schedule:GC.schedule,
-  sendGraceMin:10,                          // دقائق مسموحة للإرسال بعد نهاية الحصة
+  sendGraceMin:75,                          // دقائق مسموحة للإرسال بعد نهاية الحصة
   pinHash:GC.pinHash,                       // رمز المعلمة محفوظ كبصمة مشفّرة فقط
   secret:GC.secret,                // سرّ رمز التحقق — لا تغيّريه بعد بدء الامتحانات
   plan:GC.plan, // = ٣٠ سؤالًا لكل طالبة
@@ -786,7 +786,7 @@ function startExam(force){
   if(!n2)seq=seq.filter(x=>x.s===0);
   const now=NOW();
   let dl=now+CFG.minutes*60000;
-  if(w.open&&w.en&&!force) dl=Math.min(dl,w.en);
+  
   S={v:2,names:NM,sec:sec.dataset.s,start:now,deadline:dl,winEnd:(w.en||null),forced:!!force,seq,idx:0,ans:[],done:false};
   save(); runExam();
 }
