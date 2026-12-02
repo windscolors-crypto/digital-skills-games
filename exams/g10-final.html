@@ -395,16 +395,16 @@ const GC={
  "schedule": {
   "أ": [
    {
-    "date": "2026-12-08",
-    "from": "14:40",
-    "to": "16:00"
+    "date": "2026-12-13",
+    "from": "12:05",
+    "to": "16:30"
    }
   ],
   "ب": [
    {
-    "date": "2026-12-14",
+    "date": "2026-12-13",
     "from": "12:05",
-    "to": "13:35"
+    "to": "16:30"
    }
   ]
  },
@@ -696,6 +696,7 @@ const SIM={
   lines();run();
  }
 };
+SIM.pages=["120", "137–140", "153–155", "160–172", "181"];
 
 const BY_ID=Object.fromEntries(BANK.map(q=>[q.id,q]));
 BY_ID[SIM_ID]={id:SIM_ID,t:"sim",l:9,q:""};
