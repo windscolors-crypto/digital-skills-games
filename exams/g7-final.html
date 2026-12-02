@@ -266,8 +266,8 @@ mark.kw{background:#FFE58A;color:inherit;border-radius:4px;padding:0 3px;font-we
   <div class="card">
     <h2 id="rulesH">📋 قواعد التحدّي</h2>
     <ul class="rules" id="rulesUl">
-      <li>🎯 لكلٍّ منكما <b>٢٠ سؤالًا</b> خاصة بها، كل سؤال بـ<b>١٫٢٥</b> علامة = <b>٢٥</b> علامة.</li>
-      <li>🛠️ يبدأ الامتحان بـ<b>مشروع عملي</b> لكلٍّ منكما بالدور داخل صفحة الامتحان (تصميم شبكة في أداة تصميم الشبكات)، من ٥ خطوات، كل خطوة ٣ علامات = <b>١٥</b> علامة. لا حاجة لفتح أي برنامج أو صفحة أخرى.</li>
+      <li>🎯 لكلٍّ منكما <b>٢٠ سؤالًا</b> خاصة بها، كل سؤال بـ<b>١٫٦</b> علامة = <b>٣٢</b> علامة.</li>
+      <li>🛠️ يبدأ الامتحان بـ<b>مشروع عملي</b> لكلٍّ منكما بالدور داخل صفحة الامتحان (تصميم شبكة في أداة تصميم الشبكات)، من ٥ خطوات = <b>٨</b> علامات. لا حاجة لفتح أي برنامج أو صفحة أخرى.</li>
       <li>🏆 العلامة الكاملة لكلٍّ منكما <b>٤٠</b>، وتُقرَّب إلى أقرب نصف علامة.</li>
       <li>🔄 بعد المشروعين تأتي الأسئلة بالتناوب، واسم صاحبة السؤال يظهر في أعلاه، وتُحسب علامته لها.</li>
       <li>📘🤝 يُسمح باستخدام الكتاب والتعاون بينكما.</li>
@@ -468,8 +468,8 @@ const GC={
  "easyAfter": 11,
  "easyBelow": 3.5,
  "rules": [
-  "🎯 لكلٍّ منكما <b>٢٠ سؤالًا</b> خاصة بها، كل سؤال بـ<b>١٫٢٥</b> علامة = <b>٢٥</b> علامة.",
-  "🛠️ يبدأ الامتحان بـ<b>مشروع عملي</b> لكلٍّ منكما بالدور داخل صفحة الامتحان (تصميم شبكة في أداة تصميم الشبكات)، من ٥ خطوات، كل خطوة ٣ علامات = <b>١٥</b> علامة. لا حاجة لفتح أي برنامج أو صفحة أخرى.",
+  "🎯 لكلٍّ منكما <b>٢٠ سؤالًا</b> خاصة بها، كل سؤال بـ<b>١٫٦</b> علامة = <b>٣٢</b> علامة.",
+  "🛠️ يبدأ الامتحان بـ<b>مشروع عملي</b> لكلٍّ منكما بالدور داخل صفحة الامتحان (تصميم شبكة في أداة تصميم الشبكات)، من ٥ خطوات = <b>٨</b> علامات. لا حاجة لفتح أي برنامج أو صفحة أخرى.",
   "🏆 العلامة الكاملة لكلٍّ منكما <b>٤٠</b>، وتُقرَّب إلى أقرب نصف علامة.",
   "🔄 بعد المشروعين تأتي الأسئلة بالتناوب، واسم صاحبة السؤال يظهر في أعلاه، وتُحسب علامته لها.",
   "📘🤝 يُسمح باستخدام الكتاب والتعاون بينكما.",
@@ -567,13 +567,14 @@ function show(id){["scrStart","scrExam","scrEnd","scrTeacher"].forEach(s=>$(s).c
 /* ======================= مشروع المحاكاة (جزء عملي داخل الامتحان) ======================= */
 /* SIM يُعرَّف في ملف الصف: {max,title,intro(v),steps:[{t(v),pts(state,v)->[[ok,label]...]}],init(v),mount(box,state,v,save,stepIdx)} */
 const SIM_ID="SIM";
-const QW=1.25; // علامة السؤال العادي
+const QW=1.6; // علامة السؤال العادي (٢٠ سؤال = ٣٢)
+const SIM_PTS=8; // علامة المشروع (٥ خطوات، تُحسب نسبةً من نقاط المحاكي)
 function simNorm(x){return String(x||"").replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/\s+/g," ").trim().toLowerCase();}
 function simHas(a,b){return simNorm(a).includes(simNorm(b));}
 function simScore(val,v){
   if(!val||val==="SKIP"||typeof val!=="object")return 0;
   let s=0;for(const st of SIM.steps){try{for(const r of st.pts(val,v))if(r[0])s+=1;}catch(e){}}
-  return Math.min(SIM.max,s);
+  return Math.round(Math.min(SIM.raw||SIM.max,s)*SIM_PTS/(SIM.raw||SIM.max)*100)/100;
 }
 function simDetail(val,v){
   return SIM.steps.map((st,i)=>{let r=[];try{r=st.pts(val||{},v);}catch(e){}return {n:i+1,got:r.filter(x=>x[0]).length,of:r.length};});
@@ -711,7 +712,7 @@ const SIM={
 SIM.pages=["79–80", "88–90", "78–81", "82", "95–96"];
 
 const BY_ID=Object.fromEntries(BANK.map(q=>[q.id,q]));
-BY_ID[SIM_ID]={id:SIM_ID,t:"sim",l:9,q:""};
+SIM.raw=SIM.raw||SIM.max;SIM.max=SIM_PTS;BY_ID[SIM_ID]={id:SIM_ID,t:"sim",l:9,q:""};
 function MAXK(k){return S.seq.filter(x=>x.s===k).reduce((a,x)=>a+(BY_ID[x.id].t==="sim"?SIM.max:QW),0);}
 
 /* ======================= اختيار الأسئلة ======================= */
@@ -1114,7 +1115,7 @@ function renderEnd(){
       '<div class="msg">'+endMsg(+r.score*30/MAXK(k))+'</div>'+
       ((S.shots||{})[k]?'<div class="sub">📸 لقطة الشاشة التي سلّمتها:</div><img class="shot" style="max-height:160px" src="'+S.shots[k]+'" onclick="$(\'zoomImg\').src=this.src;$(\'zoom\').classList.remove(\'hide\')">':'')+
       '<table>'+LKEYS.map(l=>'<tr><td>'+LESSONS[l]+'</td><td><bdi>'+AR(scoreStr(t.byL[l][0]*QM))+' / '+AR(scoreStr(t.byL[l][1]*QM))+'</bdi></td></tr>').join("")+
-      (function(){const i=S.seq.findIndex(x=>x.s===k&&x.id===SIM_ID);if(i<0)return '';return simDetail(S.ans[i]==='SKIP'?{}:S.ans[i],S.seq[i].v||0).map(d=>'<tr><td>&nbsp;&nbsp;• المشروع — الخطوة '+AR(d.n)+'</td><td><bdi>'+AR(d.got)+' / '+AR(d.of)+'</bdi></td></tr>').join('');})()+
+      (function(){const i=S.seq.findIndex(x=>x.s===k&&x.id===SIM_ID);if(i<0)return '';return simDetail(S.ans[i]==='SKIP'?{}:S.ans[i],S.seq[i].v||0).map(d=>'<tr><td>&nbsp;&nbsp;• المشروع — الخطوة '+AR(d.n)+'</td><td><bdi>'+AR(Math.round(d.got*SIM_PTS/SIM.raw*100)/100)+' / '+AR(Math.round(d.of*SIM_PTS/SIM.raw*100)/100)+'</bdi></td></tr>').join('');})()+
       '<tr><td>الأسئلة المُجاب عنها</td><td><bdi>'+AR(answered)+' / '+AR(S.seq.filter(x=>x.s===k).length)+'</bdi></td></tr></table>'+(CFG.practice?reviewHTML(k):'')+
       (CFG.practice?'':'<div class="sub">رمز التحقق: <span class="code">'+r.code+'</span></div>')+
       bonusBlock(k)+'</div>';
