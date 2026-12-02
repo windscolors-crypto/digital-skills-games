@@ -108,7 +108,7 @@ function dash(d,id='',extra=''){return `<path ${id?`id="${id}"`:''} d="${d}" fil
 
 /* ---------- engine ---------- */
 let cur=null, CTX=null;
-function modal(html,wire){closeModal();const o=document.createElement('div');o.className='mdl';o.id='mdl';o.innerHTML=`<div class="mb" role="dialog">${html}<button class="mclose">فهمت ✓</button></div>`;o.onclick=ev=>{if(ev.target===o)closeModal()};document.body.appendChild(o);o.querySelector('.mclose').onclick=closeModal;if(wire)wire(o.querySelector('.mb'))}
+function modal(html,wire){closeModal();const o=document.createElement('div');o.className='mdl';o.id='mdl';o.innerHTML=`<div class="mb" role="dialog">${html}<button class="mclose">فهمنا ✓</button></div>`;o.onclick=ev=>{if(ev.target===o)closeModal()};document.body.appendChild(o);o.querySelector('.mclose').onclick=closeModal;if(wire)wire(o.querySelector('.mb'))}
 function closeModal(){const o=document.getElementById('mdl');if(o)o.remove()}
 function confetti(){const cs=['#E24B4A','#FAC775','#5DCAA5','#85B7EB','#ED93B1'];for(let i=0;i<40;i++){const s=document.createElement('i');s.className='cf';s.style.left=Math.random()*100+'vw';s.style.background=cs[i%5];s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
 const escT=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -116,21 +116,21 @@ function mount(sh){
   closeModal();if(CTX){CTX.dead=true;if(CTX.stop)CTX.stop()}
   const el=document.getElementById('sheet');
   el.innerHTML=`<p class="kicker">${sh.kicker}</p><h1>${sh.title}</h1><p class="sub">${escT(sh.sub)}</p>
-  ${sh.html?`<div class="pic" id="pic">${sh.html()}</div>`:`<p class="swipe">↔ اسحبوا الرسمة يمين ويسار لتشوفوها كاملة</p><div class="pw"><svg class="pic" viewBox="${sh.vb||'0 0 1000 700'}" id="pic">${sh.draw()}</svg></div>`}
-  <div class="row"><p class="status" id="status"></p><div style="display:flex;flex-direction:column;gap:6px"><button class="why-btn" id="whyBtn">ليش؟</button><button class="why-btn" id="qBtn" hidden style="background:#EEEDFE">سؤال</button></div></div>
+  ${sh.html?`<div class="pic" id="pic">${sh.html()}</div>`:`<p class="swipe">↔ اسحبا الرسمة يميناً ويساراً لتشاهداها كاملة</p><div class="pw"><svg class="pic" viewBox="${sh.vb||'0 0 1000 700'}" id="pic">${sh.draw()}</svg></div>`}
+  <div class="row"><p class="status" id="status"></p><div style="display:flex;flex-direction:column;gap:6px"><button class="why-btn" id="whyBtn">لماذا؟</button><button class="why-btn" id="qBtn" hidden style="background:#EEEDFE">سؤال</button></div></div>
   <div class="btns" id="btns"></div>
 
   <p class="foot">${sh.foot}</p>`;
   const ctx=CTX={sh,busy:false,st:null,quizShown:false,timers:[],
     $:id=>(ctx.dead?null:document.getElementById(id))||document.createElementNS('http://www.w3.org/2000/svg','g'),
     say(m){if(ctx.dead)return;const s=ctx.$('status');s.classList.remove('no');s.textContent=m},
-    no(m){if(ctx.dead)return;const s=ctx.$('status');s.classList.add('no');s.textContent='مش هلأ: '+m},
+    no(m){if(ctx.dead)return;const s=ctx.$('status');s.classList.add('no');s.textContent='ليس الآن: '+m},
     lit(ids){ctx.cur=ids||[];document.querySelectorAll('#pic .lit').forEach(e=>e.classList.remove('lit'));(ids||[]).forEach(i=>{const e=ctx.$(i);if(e)e.classList.add('lit')})},
     show(id,on){if(ctx.dead)return;const e=ctx.$(id);if(e)e.setAttribute('opacity',on?1:0)},
     quiz(){if(ctx.dead||!sh.quiz)return;const first=!ctx.quizShown;ctx.quizShown=true;ctx.$('qBtn').hidden=false;if(!first&&!ctx.forceQ)return;ctx.forceQ=false;
       setTimeout(()=>{if(ctx.dead)return;modal(`<h3>سؤال سريع</h3><p class="mq">${escT(sh.quiz.q)}</p><div class="qopts">`+sh.quiz.o.map((o,i)=>`<button data-i="${i}">${escT(o)}</button>`).join('')+`</div><p class="fb" id="fb"></p>`,box=>{
         box.querySelectorAll('.qopts button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===sh.quiz.a;box.querySelectorAll('.qopts button').forEach(x=>x.classList.remove('ok','bad'));b.classList.add(ok?'ok':'bad');
-          const fb=box.querySelector('#fb');fb.textContent=(ok?'صح! ':'مش هيك. ')+(ok?sh.quiz.why:'فكّروا مرة ثانية.');box.classList.remove('shake');void box.offsetWidth;if(ok)confetti();else box.classList.add('shake')})})},first?900:0)},
+          const fb=box.querySelector('#fb');fb.textContent=(ok?'أحسنتما! ':'ليس كذلك. ')+(ok?sh.quiz.why:'فكّرا مرة أخرى.');box.classList.remove('shake');void box.offsetWidth;if(ok)confetti();else box.classList.add('shake')})})},first?900:0)},
     move(el,pts,dur=800){return new Promise(res=>{if(ctx.dead||!el||!el.isConnected||pts.length<2){res();return}
       const L=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d}
       const t0=performance.now();(function f(now){let k=Math.min((now-t0)/dur,1),want=k*tot,i=0;while(i<L.length-1&&want>L[i]){want-=L[i];i++}
@@ -143,7 +143,7 @@ function mount(sh){
   ctx.$('qBtn').onclick=()=>{ctx.forceQ=true;ctx.quiz()};
   ctx.$('whyBtn').onclick=()=>{const st=ctx.$('status'),isNo=st.classList.contains('no'),cur=ctx.cur||[];
     let rs=sh.rules.filter(r=>r.lit.some(x=>cur.includes(x)));const all=!rs.length;if(all)rs=sh.rules;
-    modal(`<p class="pt">الجملة:</p><p class="mq ${isNo?'no':''}">${escT(st.textContent)}</p><h3>ليش؟</h3><p style="margin:0 0 4px">${isNo?'لأنه حسب قواعد العملية:':'لأنه:'}</p><ul class="mr">${rs.map((r,i)=>`<li data-i="${sh.rules.indexOf(r)}">${escT(r.t)}</li>`).join('')}</ul>
+    modal(`<p class="pt">الجملة:</p><p class="mq ${isNo?'no':''}">${escT(st.textContent)}</p><h3>لماذا؟</h3><p style="margin:0 0 4px">${isNo?'لأنه حسب قواعد العملية:':'لأنه:'}</p><ul class="mr">${rs.map((r,i)=>`<li data-i="${sh.rules.indexOf(r)}">${escT(r.t)}</li>`).join('')}</ul>
       <details><summary>كل قواعد الدرس والمخطط</summary><ul class="mr">${sh.rules.map((r,i)=>`<li data-i="${i}">${escT(r.t)}</li>`).join('')}</ul><div class="chart">${escT(sh.chart||'')}</div></details>`,
       box=>box.querySelectorAll('li[data-i]').forEach(li=>li.onclick=()=>{ctx.lit(sh.rules[+li.dataset.i].lit);closeModal()}))};
 
@@ -184,22 +184,22 @@ const P1code={s0:'',s1:blk(`عند نقر ${FLAG}`,'events',{hat:1}),s2:blk(`ع�
 P1code.s3=P1code.s2;P1code.s4=P1code.s2;
 const m81=machine({start:'s0',final:'s4',
   states:{
-    s0:{lit:['pal'],msg:'هاي واجهة سكراتش. لوحة اللبنات فيها فئات ملوّنة (الحركة، الهيئة، الصوت، التحكّم…). اسحبوا لبنة لمنطقة البرمجة.'},
-    s1:{lit:['ca'],msg:'سحبتم لبنة حدث «عند نقر العلم» لمنطقة البرمجة. هاي بتحدد متى يبدأ البرنامج، بس لسا ما في أوامر تحتها.'},
-    s2:{lit:['ca'],msg:'تحت لبنة الحدث صار في أمر حركة. هيك بنينا نص برمجي (Script). جرّبوا العلم الأخضر.'},
-    s3:{lit:['st','spr'],msg:'ضغطتم العلم الأخضر، فنفّذ الكائن الأوامر على المنصّة: تحرّك ١٠٠ خطوة.'},
-    s4:{lit:['menu'],msg:'حفظتم المشروع من القائمة (ملف). المشروع بيضم الكائنات والخلفيات والنصوص البرمجية.'}
+    s0:{lit:['pal'],msg:'هذه واجهة سكراتش. في لوحة اللبنات فئات ملوّنة (الحركة، الهيئة، الصوت، التحكّم…). اسحبا لبنة إلى منطقة البرمجة.'},
+    s1:{lit:['ca'],msg:'سحبتما لبنة حدث «عند نقر العلم» إلى منطقة البرمجة. هي تحدد متى يبدأ البرنامج، لكن لا توجد أوامر تحتها بعد.'},
+    s2:{lit:['ca'],msg:'أصبح تحت لبنة الحدث أمر حركة. هكذا بنينا نصاً برمجياً (Script). جرّبا العلم الأخضر.'},
+    s3:{lit:['st','spr'],msg:'ضغطتما العلم الأخضر، فنفّذ الكائن الأوامر على المنصّة: تحرّك ١٠٠ خطوة.'},
+    s4:{lit:['menu'],msg:'حفظتما المشروع من القائمة (ملف). يضم المشروع الكائنات والخلفيات والنصوص البرمجية.'}
   },
   events:[
-    {label:'اسحبوا لبنة لمنطقة البرمجة',main:true,to:{s0:'s1',s1:'s2'},other:'البرنامج جاهز. اضغطوا العلم الأخضر.'},
-    {label:'اضغطوا العلم الأخضر',to:{s2:'s3',s3:'s3',s4:'s3'},refuse:{s0:'منطقة البرمجة فاضية: الكائن ما عنده أوامر ينفّذها.',s1:'في لبنة حدث بس. بدون أوامر تحتها ما رح يصير إشي. اسحبوا لبنة كمان.'}},
-    {label:'احفظوا المشروع',to:{s2:'s4',s3:'s4'},refuse:{s0:'ما في برنامج تحفظوه لسا.',s1:'البرنامج مش كامل لسا: أضيفوا أمر تحت لبنة الحدث.'},other:'المشروع محفوظ.'},
+    {label:'اسحبا لبنة إلى منطقة البرمجة',main:true,to:{s0:'s1',s1:'s2'},other:'البرنامج جاهز. اضغطا العلم الأخضر.'},
+    {label:'اضغطا العلم الأخضر',to:{s2:'s3',s3:'s3',s4:'s3'},refuse:{s0:'منطقة البرمجة فارغة: ليس لدى الكائن أوامر ينفّذها.',s1:'توجد لبنة حدث فقط. من دون أوامر تحتها لن يحدث شيء. اسحبا لبنة أخرى.'}},
+    {label:'احفظا المشروع',to:{s2:'s4',s3:'s4'},refuse:{s0:'لا يوجد برنامج تحفظانه بعد.',s1:'البرنامج غير مكتمل بعد: أضيفا أمراً تحت لبنة الحدث.'},other:'المشروع محفوظ.'},
     {label:'من جديد',reset:true}
   ],
   reset:c=>{c.$('spr').setAttribute('transform','translate(110,200)');c.$('code').innerHTML=''},
   go:async(c,f,t)=>{c.$('code').innerHTML=P1code[t];if(t==='s3'){const s=c.$('spr');s.setAttribute('transform','translate(110,200)');await sleep(200);await c.move(s,[[110,200],[330,200]],900)}}
 });
-const G1={tab:'١ مقدمة سكراتش',kicker:'المهارات الرقمية · الصف الثامن · الوحدة الثانية · الدرس الأول',title:'مقدّمة في برمجة سكراتش',sub:'تعرّفوا على أجزاء الشاشة الرئيسية، وشغّلوا أول برنامج',
+const G1={tab:'١ مقدمة سكراتش',kicker:'المهارات الرقمية · الصف الثامن · الوحدة الثانية · الدرس الأول',title:'مقدّمة في برمجة سكراتش',sub:'تعرّفا على أجزاء الشاشة الرئيسية، وشغّلا أول برنامج',
   foot:'من كتاب المهارات الرقمية للصف الثامن، الفصل الأول، الوحدة الثانية، ص ٩٨–١١٠. الواجهة مرسومة بشكل مبسّط والكائن رسمة توضيحية.',
   html:()=>`<div class="pane" id="menu" style="min-height:0;padding:6px 12px;margin-bottom:8px;display:flex;gap:16px;align-items:center;font-size:15px"><b>القائمة:</b> ملف · تعديل · الدروس <span id="login" style="margin-right:auto;border:1.6px solid #2C2C2A;border-radius:8px;padding:2px 10px">تسجيل الدخول</span></div>
    <div class="duo" style="grid-template-columns:1fr 1.3fr"><div class="pane" id="pal"><p class="pt">لوحة اللبنات البرمجية</p>${Object.keys(CATN).map(k=>`<span class="cat"><i style="background:${BC[k]}"></i>${CATN[k]}</span>`).join('')}
@@ -207,9 +207,9 @@ const G1={tab:'١ مقدمة سكراتش',kicker:'المهارات الرقمي
    <div class="pane" id="ca"><p class="pt">منطقة البرمجة</p><div id="code"></div></div></div>
    <div class="duo"><div class="pane" id="st"><p class="pt">المنصّة ${FLAG}</p><svg class="stage" viewBox="0 0 480 300" id="stg">${sprite('spr',110,200)}</svg></div>
    <div class="pane" id="sp"><p class="pt">لوحة الكائنات</p><div style="display:inline-block;border:2px solid #185FA5;border-radius:8px;padding:6px 12px;background:#E6F1FB">الكائن ١</div><p class="pt" style="margin-top:12px">الخلفيات: خلفية بيضاء</p></div></div>`,
-  rules:[{t:'لوحة اللبنات: فيها اللبنات مصنّفة بفئات ملوّنة، بنسحبها لمنطقة البرمجة.',lit:['pal']},{t:'منطقة البرمجة: بنرتّب فيها اللبنات لنبني النص البرمجي.',lit:['ca']},{t:'المنصّة: بتعرض الكائنات والخلفيات والنتيجة النهائية.',lit:['st']},{t:'لوحة الكائنات: لإضافة الكائنات وتعديلها وحذفها.',lit:['sp']},{t:'زر تسجيل الدخول: للدخول لحسابكم وحفظ مشاريعكم ومشاركتها.',lit:['login']}],
-  chart:'فاضية ← (لبنة حدث) ← (لبنة حركة) ← (العلم) ← الكائن يتحرك ← (احفظوا)',
-  quiz:{q:'وين بنشوف نتيجة البرنامج لما نضغط العلم الأخضر؟',o:['لوحة اللبنات','المنصّة','القائمة'],a:1,why:'المنصّة بتعرض الكائنات والخلفيات وحركتها أثناء التنفيذ.'},
+  rules:[{t:'لوحة اللبنات: فيها اللبنات مصنّفة في فئات ملوّنة، نسحبها إلى منطقة البرمجة.',lit:['pal']},{t:'منطقة البرمجة: نرتّب فيها اللبنات لنبني النص البرمجي.',lit:['ca']},{t:'المنصّة: تعرض الكائنات والخلفيات والنتيجة النهائية.',lit:['st']},{t:'لوحة الكائنات: لإضافة الكائنات وتعديلها وحذفها.',lit:['sp']},{t:'زر تسجيل الدخول: للدخول إلى حسابكما وحفظ مشاريعكما ومشاركتها.',lit:['login']}],
+  chart:'فارغة ← (لبنة حدث) ← (لبنة حركة) ← (العلم) ← الكائن يتحرك ← (احفظا)',
+  quiz:{q:'أين نرى نتيجة البرنامج عند الضغط على العلم الأخضر؟',o:['لوحة اللبنات','المنصّة','القائمة'],a:1,why:'تعرض المنصّة الكائنات والخلفيات وحركتها أثناء التنفيذ.'},
   ...m81};
 
 /* ---------- G8 L2: design elements ---------- */
@@ -221,79 +221,79 @@ function bkg(k){if(k==='forest')return `<rect width="480" height="300" fill="#E1
 const BIRD=`<g id="bird" transform="translate(360,110)"><ellipse class="ring" rx="44" ry="36"/><g filter="url(#hand)"><ellipse rx="26" ry="18" fill="#B5D4F4" stroke="#185FA5" stroke-width="2.5"/><path d="M-6 -4q-14 -20 -26 -6q14 2 26 6" fill="#E6F1FB" stroke="#185FA5" stroke-width="2"/><circle cx="14" cy="-6" r="3" fill="#2C2C2A"/><path d="M24 -2l10 3l-10 3" fill="#EF9F27"/></g><g id="birdb"></g></g>`;
 function g2draw(c){const m=c.m;c.$('stg').innerHTML=`<g id="bk">${bkg(BKG[m.bg][0])}</g>${m.spr>=1?sprite('spr',120,200):''}${m.spr>=2?BIRD:''}${m.snd?`<g id="note" transform="translate(170,130)" filter="url(#hand)"><path d="M0 0v-30l18 -6v30" fill="none" stroke="#993556" stroke-width="3"/><circle cx="-4" cy="2" r="6" fill="#993556"/><circle cx="14" cy="-4" r="6" fill="#993556"/></g>`:''}`;
   c.$('mons').innerHTML=`<p class="pt" style="margin-top:8px">لوحة الكائنات: ${m.spr?['','الشخصية الرئيسية','الشخصية الرئيسية + شخصية ثانوية'][m.spr]:'لا يوجد'} · الخلفية: ${BKG[m.bg][1]}${m.snd?' · صوت: تصفيق':''}</p>`;
-  c.$('code').innerHTML=m.spr?blk(`عند نقر ${FLAG}`,'events',{hat:1})+blk(`قل ${ov('أهلاً بكم في يوم الطفل!')} لمدة ${ov('2')} ثانية`,'looks')+(m.snd?blk(`ابدأ الصوت ${ov('تصفيق')}`,'sound'):''):'<p class="pt">(اختاروا كائن عشان يصير إله نص برمجي)</p>'}
-const G2={tab:'٢ عناصر التصميم',kicker:'المهارات الرقمية · الصف الثامن · الوحدة الثانية · الدرس الثاني',title:'عناصر التصميم في سكراتش',sub:'صمّموا مشهد للعبة يوم الطفل العالمي: خلفية، كائنات، وصوت',
+  c.$('code').innerHTML=m.spr?blk(`عند نقر ${FLAG}`,'events',{hat:1})+blk(`قل ${ov('أهلاً بكم في يوم الطفل!')} لمدة ${ov('2')} ثانية`,'looks')+(m.snd?blk(`ابدأ الصوت ${ov('تصفيق')}`,'sound'):''):'<p class="pt">(اختارا كائناً ليصبح له نص برمجي)</p>'}
+const G2={tab:'٢ عناصر التصميم',kicker:'المهارات الرقمية · الصف الثامن · الوحدة الثانية · الدرس الثاني',title:'عناصر التصميم في سكراتش',sub:'صمّما مشهداً للعبة يوم الطفل العالمي: خلفية، وكائنات، وصوت',
   foot:'من كتاب المهارات الرقمية للصف الثامن، الفصل الأول، الوحدة الثانية، ص ١١١–١٣٠. الكائنات والخلفيات رسومات توضيحية.',
   html:scr,
-  rules:[{t:'الكائنات (Sprites): الشخصيات والعناصر اللي بتتحرك وبتتفاعل بالمشروع.',lit:['spr','bird']},{t:'الخلفيات (Backdrops): البيئة اللي بتدور فيها الأحداث، جاهزة أو برسمها.',lit:['st']},{t:'الأصوات (Sounds): بتنضاف لكائن أو خلفية، وبتخلي المشروع تفاعلي وجذاب.',lit:['note']},{t:'المشهد = خلفية + شخصيات رئيسية وثانوية + أحداث.',lit:['st']}],
+  rules:[{t:'الكائنات (Sprites): الشخصيات والعناصر التي تتحرك وتتفاعل في المشروع.',lit:['spr','bird']},{t:'الخلفيات (Backdrops): البيئة التي تدور فيها الأحداث، جاهزة أو نرسمها.',lit:['st']},{t:'الأصوات (Sounds): تُضاف إلى كائن أو خلفية، وتجعل المشروع تفاعلياً وجذاباً.',lit:['note']},{t:'المشهد = خلفية + شخصيات رئيسية وثانوية + أحداث.',lit:['st']}],
   chart:'خلفية + كائن رئيسي (+ ثانوي) + صوت ← ▶ تشغيل المشهد',
-  quiz:{q:'شو اسم البيئة أو المكان اللي بتدور فيه أحداث المشهد بسكراتش؟',o:['الكائن','الخلفية','الصوت'],a:1,why:'الخلفية (Backdrop) هي البيئة، والكائنات هي الشخصيات اللي بتتحرك فيها.'},
-  init(c){c.m={bg:0,spr:0,snd:false};g2draw(c);c.lit(['st']);c.say('المنصّة فاضية بخلفية بيضاء. ابدؤوا باختيار خلفية أو كائن.')},
+  quiz:{q:'ما اسم البيئة أو المكان الذي تدور فيه أحداث المشهد في سكراتش؟',o:['الكائن','الخلفية','الصوت'],a:1,why:'الخلفية (Backdrop) هي البيئة، والكائنات هي الشخصيات التي تتحرك فيها.'},
+  init(c){c.m={bg:0,spr:0,snd:false};g2draw(c);c.lit(['st']);c.say('المنصّة فارغة بخلفية بيضاء. ابدآ باختيار خلفية أو كائن.')},
   buttons:[
-    {label:'اختاروا خلفية',main:true,fn:async c=>{c.m.bg=c.m.bg%3+1;g2draw(c);c.lit(['st']);c.say(`اخترتم خلفية «${BKG[c.m.bg][1]}». الخلفية بتحدد بيئة المشهد. اضغطوا مرة ثانية لخلفية غيرها.`)}},
-    {label:'أضيفوا كائن',fn:async c=>{if(c.m.spr>=2){c.no('في شخصية رئيسية وثانوية. هيك المشهد واضح، جرّبوا الصوت أو التشغيل.');return}c.m.spr++;g2draw(c);c.lit([c.m.spr===1?'spr':'bird']);c.say(c.m.spr===1?'أضفتم الشخصية الرئيسية: هي اللي بتقود أحداث المشهد.':'أضفتم شخصية ثانوية (عصفور) بتدعم القصة.')}},
-    {label:'أضيفوا صوت',fn:async c=>{if(!c.m.spr){c.no('الصوت بينضاف لكائن أو خلفية من تبويب الأصوات. أضيفوا كائن أول.');return}if(c.m.snd){c.no('في صوت أصلاً.');return}c.m.snd=true;g2draw(c);c.lit(['note']);c.say('أضفتم صوت «تصفيق» للشخصية الرئيسية، وظهرت لبنة صوت بالنص البرمجي.')}},
-    {label:'▶ شغّلوا المشهد',fn:async c=>{if(!c.m.bg||!c.m.spr){c.no('المشهد بحاجة خلفية وشخصية رئيسية على الأقل.');return}g2draw(c);c.lit(['st']);bubble(c,'spr','أهلاً بكم في يوم الطفل!');
+    {label:'اختارا خلفية',main:true,fn:async c=>{c.m.bg=c.m.bg%3+1;g2draw(c);c.lit(['st']);c.say(`اخترتما خلفية «${BKG[c.m.bg][1]}». الخلفية تحدد بيئة المشهد. اضغطا مرة أخرى لخلفية غيرها.`)}},
+    {label:'أضيفا كائناً',fn:async c=>{if(c.m.spr>=2){c.no('توجد شخصية رئيسية وثانوية. أصبح المشهد واضحاً، جرّبا الصوت أو التشغيل.');return}c.m.spr++;g2draw(c);c.lit([c.m.spr===1?'spr':'bird']);c.say(c.m.spr===1?'أضفتما الشخصية الرئيسية: هي التي تقود أحداث المشهد.':'أضفتما شخصية ثانوية (عصفوراً) تدعم القصة.')}},
+    {label:'أضيفا صوتاً',fn:async c=>{if(!c.m.spr){c.no('يُضاف الصوت إلى كائن أو خلفية من تبويب الأصوات. أضيفا كائناً أولاً.');return}if(c.m.snd){c.no('في صوت أصلاً.');return}c.m.snd=true;g2draw(c);c.lit(['note']);c.say('أضفتما صوت «تصفيق» للشخصية الرئيسية، وظهرت لبنة صوت في النص البرمجي.')}},
+    {label:'▶ شغّلا المشهد',fn:async c=>{if(!c.m.bg||!c.m.spr){c.no('يحتاج المشهد إلى خلفية وشخصية رئيسية على الأقل.');return}g2draw(c);c.lit(['st']);bubble(c,'spr','أهلاً بكم في يوم الطفل!');
       if(c.m.spr>=2){const b=c.$('bird');await c.move(b,[[360,110],[300,80],[250,110]],900)}await c.move(c.$('spr'),[[120,200],[170,190],[120,200]],800);
-      c.say('اشتغل المشهد: الخلفية + الشخصيات + '+(c.m.snd?'الصوت.':'بدون صوت. جرّبوا تضيفوا صوت.'));if(c.m.snd)c.quiz()}}
+      c.say('اشتغل المشهد: الخلفية + الشخصيات + '+(c.m.snd?'الصوت.':'بلا صوت. جرّبا إضافة صوت.'));if(c.m.snd)c.quiz()}}
   ]};
 
 /* ---------- G8 L3: blocks ---------- */
 const B3={hat:()=>blk(`عند نقر ${FLAG}`,'events',{hat:1}),move:()=>blk(`تحرّك ${ov('60')} خطوة`,'motion'),say:()=>blk(`قل ${ov('مرحباً!')} لمدة ${ov('1')} ثانية`,'looks')};
-function g3draw(c){c.$('code').innerHTML=(c.prog.length?c.prog.map((k,i)=>B3[k]().replace('class="blk','id="b'+i+'" class="blk')).join(''):'<p class="pt">(فاضية)</p>')}
-const G3={tab:'٣ اللبنات البرمجية',kicker:'المهارات الرقمية · الصف الثامن · الوحدة الثانية · الدرس الثالث',title:'عناصر البرمجة: اللبنات البرمجية',sub:'كل فئة إلها لون. رتّبوا اللبنات بتسلسل، وشغّلوا',
+function g3draw(c){c.$('code').innerHTML=(c.prog.length?c.prog.map((k,i)=>B3[k]().replace('class="blk','id="b'+i+'" class="blk')).join(''):'<p class="pt">(فارغة)</p>')}
+const G3={tab:'٣ اللبنات البرمجية',kicker:'المهارات الرقمية · الصف الثامن · الوحدة الثانية · الدرس الثالث',title:'عناصر البرمجة: اللبنات البرمجية',sub:'لكل فئة لون. رتّبا اللبنات بتسلسل، وشغّلا',
   foot:'من كتاب المهارات الرقمية للصف الثامن، الفصل الأول، الوحدة الثانية، ص ١٣١–١٥٣.',
   html:()=>`<div class="pane" id="cats" style="min-height:0;margin-bottom:8px"><p class="pt">فئات اللبنات</p>${Object.keys(CATN).filter(k=>k!=='my').map(k=>`<span class="cat" id="cat_${k}"><i style="background:${BC[k]}"></i>${CATN[k]}</span>`).join('')}</div>${scr()}`,
-  rules:[{t:'لبنات الأحداث (الأصفر) مثل «عند نقر العلم» بتبدأ البرنامج.',lit:['cat_events']},{t:'لبنات الحركة (الأزرق) بتحرّك الكائن، ولبنات الهيئة (البنفسجي) بتغيّر شكله وبتخليه يحكي.',lit:['cat_motion','cat_looks']},{t:'التسلسل: الأوامر بتتنفّذ بالترتيب من فوق لتحت.',lit:['ca']}],
+  rules:[{t:'لبنات الأحداث (الأصفر) مثل «عند نقر العلم» تبدأ البرنامج.',lit:['cat_events']},{t:'لبنات الحركة (الأزرق) تحرّك الكائن، ولبنات الهيئة (البنفسجي) تغيّر شكله وتجعله يتكلم.',lit:['cat_motion','cat_looks']},{t:'التسلسل: تُنفّذ الأوامر بالترتيب من الأعلى إلى الأسفل.',lit:['ca']}],
   chart:'لبنة حدث أولاً ← أوامر (حركة، هيئة) بالترتيب ← العلم الأخضر',
-  quiz:{q:'ليش لازم تكون لبنة «عند نقر العلم» أول وحدة؟',o:['لأنها أطول لبنة','لأنها لبنة حدث بتحدد متى يبدأ تنفيذ الأوامر اللي تحتها','لأن لونها أصفر'],a:1,why:'لبنات الأحداث بتشغّل النص البرمجي، والأوامر تحتها بتتنفّذ بالتسلسل.'},
-  init(c){c.prog=[];g3draw(c);c.$('stg').innerHTML=sprite('spr',80,200);c.lit(['cats']);c.say('ابنوا برنامج يخلي الكائن يتحرك ويحكي. ابدؤوا بلبنة الحدث.')},
+  quiz:{q:'لماذا يجب أن تكون لبنة «عند نقر العلم» أولاً؟',o:['لأنها أطول لبنة','لأنها لبنة حدث تحدد متى يبدأ تنفيذ الأوامر التي تحتها','لأن لونها أصفر'],a:1,why:'لبنات الأحداث تشغّل النص البرمجي، والأوامر تحتها تُنفّذ بالتسلسل.'},
+  init(c){c.prog=[];g3draw(c);c.$('stg').innerHTML=sprite('spr',80,200);c.lit(['cats']);c.say('ابنيا برنامجاً يجعل الكائن يتحرك ويتكلم. ابدآ بلبنة الحدث.')},
   buttons:[
-    {label:'لبنة حدث: عند نقر العلم',main:true,fn:async c=>{if(c.prog.length){c.prog=[];c.$('stg').innerHTML=sprite('spr',80,200)}c.prog.push('hat');g3draw(c);c.lit(['cat_events','b0']);c.say('لبنة الحدث بالبداية: لما ينضغط العلم، الأوامر اللي تحتها بتتنفّذ.')}},
-    {label:'لبنة حركة: تحرّك ٦٠',fn:async c=>{if(!c.prog.length){c.no('ابدؤوا بلبنة حدث: البرنامج بحاجة إشي يشغّله.');return}if(c.prog.length>=6){c.no('البرنامج طويل كفاية. اضغطوا العلم الأخضر.');return}c.prog.push('move');g3draw(c);c.lit(['cat_motion','b'+(c.prog.length-1)]);c.say('أضفتم لبنة حركة (أزرق) تحت آخر لبنة.')}},
-    {label:'لبنة هيئة: قل مرحباً',fn:async c=>{if(!c.prog.length){c.no('ابدؤوا بلبنة حدث: البرنامج بحاجة إشي يشغّله.');return}if(c.prog.length>=6){c.no('البرنامج طويل كفاية. اضغطوا العلم الأخضر.');return}c.prog.push('say');g3draw(c);c.lit(['cat_looks','b'+(c.prog.length-1)]);c.say('أضفتم لبنة هيئة (بنفسجي): بتخلي الكائن يحكي.')}},
-    {label:'▶ العلم الأخضر',fn:async c=>{if(!c.prog.length){c.no('منطقة البرمجة فاضية.');return}if(c.prog.length===1){c.no('في لبنة حدث بس. أضيفوا أوامر تحتها.');return}
+    {label:'لبنة حدث: عند نقر العلم',main:true,fn:async c=>{if(c.prog.length){c.prog=[];c.$('stg').innerHTML=sprite('spr',80,200)}c.prog.push('hat');g3draw(c);c.lit(['cat_events','b0']);c.say('لبنة الحدث في البداية: عند الضغط على العلم تُنفّذ الأوامر التي تحتها.')}},
+    {label:'لبنة حركة: تحرّك ٦٠',fn:async c=>{if(!c.prog.length){c.no('ابدآ بلبنة حدث: يحتاج البرنامج إلى ما يشغّله.');return}if(c.prog.length>=6){c.no('البرنامج طويل بما يكفي. اضغطا العلم الأخضر.');return}c.prog.push('move');g3draw(c);c.lit(['cat_motion','b'+(c.prog.length-1)]);c.say('أضفتما لبنة حركة (أزرق) تحت آخر لبنة.')}},
+    {label:'لبنة هيئة: قل مرحباً',fn:async c=>{if(!c.prog.length){c.no('ابدآ بلبنة حدث: يحتاج البرنامج إلى ما يشغّله.');return}if(c.prog.length>=6){c.no('البرنامج طويل بما يكفي. اضغطا العلم الأخضر.');return}c.prog.push('say');g3draw(c);c.lit(['cat_looks','b'+(c.prog.length-1)]);c.say('أضفتما لبنة هيئة (بنفسجي): تجعل الكائن يتكلم.')}},
+    {label:'▶ العلم الأخضر',fn:async c=>{if(!c.prog.length){c.no('منطقة البرمجة فارغة.');return}if(c.prog.length===1){c.no('توجد لبنة حدث فقط. أضيفا أوامر تحتها.');return}
       c.$('stg').innerHTML=sprite('spr',80,200);const s=c.$('spr');let x=80;
       for(let i=0;i<c.prog.length;i++){c.lit(['b'+i]);const k=c.prog[i];if(k==='move'){const nx=Math.min(x+60,430);await c.move(s,[[x,200],[nx,200]],500);x=nx}else if(k==='say'){bubble(c,'spr','مرحباً!');await sleep(900);bubble(c,'spr','')}else await sleep(400)}
-      c.lit(['st']);c.say('اتنفّذت اللبنات بالتسلسل من فوق لتحت. جرّبوا تغيّروا الترتيب: اضغطوا «لبنة حدث» لتبدؤوا برنامج جديد.');c.runs=(c.runs||0)+1;if(c.runs>=2||c.prog.length>=4)c.quiz()}}
+      c.lit(['st']);c.say('نُفّذت اللبنات بالتسلسل من الأعلى إلى الأسفل. جرّبا تغيير الترتيب: اضغطا «لبنة حدث» لتبدآ برنامجاً جديداً.');c.runs=(c.runs||0)+1;if(c.runs>=2||c.prog.length>=4)c.quiz()}}
   ]};
 
 /* ---------- G8 L4: variables ---------- */
 function g4draw(c){const m=c.m;c.$('mons').innerHTML=(m.made?`<span class="mon" id="mon1"><b>النقاط</b>${m.score}</span>`:'')+(m.tries!==null?`<span class="mon" id="mon2"><b>عدد المحاولات المتبقية</b>${m.tries}</span>`:'');
   c.$('code').innerHTML=blk(`عند نقر ${FLAG}`,'events',{hat:1})+(m.tries!==null?blk(`اجعل ${ov('عدد المحاولات المتبقية')} مساوياً ${ov('3')}`,'vars',{id:'k2'}):'')+(m.set?blk(`اجعل ${ov('النقاط')} مساوياً ${ov('0')}`,'vars',{id:'k0'}):'')+(m.chg?blk(`غيّر ${ov('النقاط')} بمقدار ${ov('1')}`,'vars',{id:'k1'}):'')}
-const G4={tab:'٤ المتغيّرات',kicker:'المهارات الرقمية · الصف الثامن · الوحدة الثانية · الدرس الرابع',title:'المتغيّرات في برمجة سكراتش',sub:'المتغيّر صندوق بالذاكرة بنحفظ فيه قيمة. التقطوا النجوم وراقبوا النقاط',
+const G4={tab:'٤ المتغيّرات',kicker:'المهارات الرقمية · الصف الثامن · الوحدة الثانية · الدرس الرابع',title:'المتغيّرات في برمجة سكراتش',sub:'المتغيّر صندوق في الذاكرة نحفظ فيه قيمة. التقطا النجوم وراقبا النقاط',
   foot:'من كتاب المهارات الرقمية للصف الثامن، الفصل الأول، الوحدة الثانية، ص ١٥٤–١٦٤ (مثال «عدد المحاولات المتبقية» من الكتاب).',
   html:scr,
-  rules:[{t:'المتغيّر: مكان بذاكرة الحاسوب بنخزّن فيه قيمة بنقدر نغيّرها.',lit:['mons']},{t:'المتغيّر الثابت: قيمته ما بتتغير أثناء اللعب، مثل عدد المحاولات المتبقية = 3 عند البداية.',lit:['mon2']},{t:'المتغيّر الديناميكي: قيمته بتتغير أثناء التشغيل، مثل النقاط والوقت.',lit:['mon1']},{t:'«اجعل» بتحط قيمة جديدة، و«غيّر بمقدار» بتزيد على القيمة الموجودة.',lit:['k0','k1']}],
-  chart:'أنشئوا المتغيّر ← اجعل = 0 ← غيّر بمقدار 1 (كل نجمة) · ثابت: اجعل المحاولات = 3',
-  quiz:{q:'أي متغيّر قيمته بتتغير أثناء اللعب؟',o:['عدد المحاولات المتبقية بمثال الكتاب','النقاط','اسم اللعبة'],a:1,why:'النقاط بتزيد مع كل إنجاز، فهي متغيّر ديناميكي.'},
-  init(c){c.m={made:false,set:false,chg:false,score:0,tries:null};c.$('stg').innerHTML=sprite('spr',240,230)+`<g id="star" opacity="0"><path d="M0 -16l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1z" fill="#FAC775" stroke="#854F0B" stroke-width="2"/></g>`;g4draw(c);c.lit(['ca']);c.say('ابدؤوا بإنشاء متغيّر اسمه «النقاط» (من فئة المتغيّرات ← أنشئ متغيّراً).')},
+  rules:[{t:'المتغيّر: مكان في ذاكرة الحاسوب نخزّن فيه قيمة يمكن تغييرها.',lit:['mons']},{t:'المتغيّر الثابت: لا تتغير قيمته أثناء اللعب، مثل عدد المحاولات المتبقية = 3 عند البداية.',lit:['mon2']},{t:'المتغيّر الديناميكي: تتغير قيمته أثناء التشغيل، مثل النقاط والوقت.',lit:['mon1']},{t:'«اجعل» تضع قيمة جديدة، و«غيّر بمقدار» تزيد على القيمة الموجودة.',lit:['k0','k1']}],
+  chart:'أنشئا المتغيّر ← اجعل = 0 ← غيّر بمقدار 1 (كل نجمة) · ثابت: اجعل المحاولات = 3',
+  quiz:{q:'أي متغيّر تتغير قيمته أثناء اللعب؟',o:['عدد المحاولات المتبقية بمثال الكتاب','النقاط','اسم اللعبة'],a:1,why:'تزيد النقاط مع كل إنجاز، فهي متغيّر ديناميكي.'},
+  init(c){c.m={made:false,set:false,chg:false,score:0,tries:null};c.$('stg').innerHTML=sprite('spr',240,230)+`<g id="star" opacity="0"><path d="M0 -16l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1z" fill="#FAC775" stroke="#854F0B" stroke-width="2"/></g>`;g4draw(c);c.lit(['ca']);c.say('ابدآ بإنشاء متغيّر اسمه «النقاط» (من فئة المتغيّرات ← أنشئ متغيّراً).')},
   buttons:[
-    {label:'أنشئوا متغيّر: النقاط',main:true,fn:async c=>{if(c.m.made){c.no('المتغيّر «النقاط» موجود. ما بنكرر نفس الاسم.');return}c.m.made=true;g4draw(c);c.lit(['mon1']);c.say('أنشأتم متغيّر «النقاط» وظهر صندوقه على المنصّة. الاسم بيدل على وظيفته.')}},
-    {label:'اجعل النقاط = ٠',fn:async c=>{if(!c.m.made){c.no('لازم تنشئوا المتغيّر أول: هو الصندوق اللي رح نحط فيه القيمة.');return}c.m.set=true;c.m.score=0;g4draw(c);c.lit(['k0','mon1']);c.say('«اجعل» حطّت القيمة 0 بالصندوق. هيك كل لعبة بتبدأ من صفر.')}},
-    {label:'غيّر النقاط بمقدار ١',fn:async c=>{if(!c.m.made){c.no('لازم تنشئوا المتغيّر أول.');return}c.m.chg=true;const st=c.$('star');st.setAttribute('opacity',1);const x=60+Math.random()*360;await c.move(st,[[x,20],[240,200]],800);st.setAttribute('opacity',0);c.m.score++;g4draw(c);c.lit(['k1','mon1']);
-      c.say(`الكائن التقط نجمة، فـ «غيّر بمقدار 1» زادت النقاط لـ ${c.m.score}. هذا متغيّر ديناميكي.`);if(c.m.score>=3&&c.m.tries!==null)c.quiz()}},
-    {label:'متغيّر ثابت: المحاولات = ٣',fn:async c=>{if(c.m.tries!==null){c.no('المتغيّر الثابت قيمته ما بتتغير أثناء اللعب، فما في داعي نغيّره.');return}c.m.tries=3;g4draw(c);c.lit(['mon2','k2']);c.say('أنشأتم «عدد المحاولات المتبقية» وثبّتم قيمته 3 عند النقر على العلم، مثل مثال الكتاب.');if(c.m.score>=3)c.quiz()}}
+    {label:'أنشئا متغيّراً: النقاط',main:true,fn:async c=>{if(c.m.made){c.no('المتغيّر «النقاط» موجود. لا نكرر الاسم نفسه.');return}c.m.made=true;g4draw(c);c.lit(['mon1']);c.say('أنشأتما متغيّر «النقاط» وظهر صندوقه على المنصّة. الاسم يدل على وظيفته.')}},
+    {label:'اجعل النقاط = ٠',fn:async c=>{if(!c.m.made){c.no('يجب إنشاء المتغيّر أولاً: هو الصندوق الذي سنضع فيه القيمة.');return}c.m.set=true;c.m.score=0;g4draw(c);c.lit(['k0','mon1']);c.say('وضعت «اجعل» القيمة 0 في الصندوق. هكذا تبدأ كل لعبة من الصفر.')}},
+    {label:'غيّر النقاط بمقدار ١',fn:async c=>{if(!c.m.made){c.no('يجب إنشاء المتغيّر أولاً.');return}c.m.chg=true;const st=c.$('star');st.setAttribute('opacity',1);const x=60+Math.random()*360;await c.move(st,[[x,20],[240,200]],800);st.setAttribute('opacity',0);c.m.score++;g4draw(c);c.lit(['k1','mon1']);
+      c.say(`التقط الكائن نجمة، فزادت «غيّر بمقدار 1» النقاط إلى ${c.m.score}. هذا متغيّر ديناميكي.`);if(c.m.score>=3&&c.m.tries!==null)c.quiz()}},
+    {label:'متغيّر ثابت: المحاولات = ٣',fn:async c=>{if(c.m.tries!==null){c.no('المتغيّر الثابت لا تتغير قيمته أثناء اللعب، فلا داعي لتغييره.');return}c.m.tries=3;g4draw(c);c.lit(['mon2','k2']);c.say('أنشأتما «عدد المحاولات المتبقية» وثبّتّما قيمته 3 عند النقر على العلم، كمثال الكتاب.');if(c.m.score>=3)c.quiz()}}
   ]};
 
 /* ---------- G8 L5: control blocks ---------- */
 function g5code(c){const m=c.m;const mv=blk(`تحرّك ${ov('90')} خطوة`,'motion')+(m.wait?blk(`انتظر ${ov('0.5')} ثانية`,'control'):'');
   c.$('code').innerHTML=blk(`عند نقر ${FLAG}`,'events',{hat:1})+(m.rep?cblk(`كرّر ${ov('4')} مرة`,'control',mv,{id:'rep'}):mv)+(m.iff?cblk(`إذا ${ov('ملامس للعلم؟')} إذن`,'control',blk(`قل ${ov('فزت!')}`,'looks'),{id:'iff'}):'')}
-const G5={tab:'٥ لبنات التحكّم',kicker:'المهارات الرقمية · الصف الثامن · الوحدة الثانية · الدرس الخامس',title:'لبنات التحكّم في برمجة سكراتش',sub:'وصّلوا الكائن للعلم باستخدام التكرار والشرط',
+const G5={tab:'٥ لبنات التحكّم',kicker:'المهارات الرقمية · الصف الثامن · الوحدة الثانية · الدرس الخامس',title:'لبنات التحكّم في برمجة سكراتش',sub:'أوصلا الكائن إلى العلم باستخدام التكرار والشرط',
   foot:'من كتاب المهارات الرقمية للصف الثامن، الفصل الأول، الوحدة الثانية، ص ١٦٥–١٨٤.',
   html:scr,
-  rules:[{t:'التكرار: «كرّر» بتعيد الأوامر اللي داخلها عدد محدد من المرات.',lit:['rep']},{t:'الشرط: «إذا» بتنفّذ الأوامر اللي داخلها بس إذا تحقق الشرط.',lit:['iff']},{t:'«انتظر» بتوقّف التنفيذ فترة زمنية مؤقتة قبل الأمر التالي.',lit:['ca']},{t:'التتابع: الأوامر بتتنفذ بالترتيب.',lit:['ca']}],
-  chart:'تحرّك مرة ← (كرّر 4) ← يوصل العلم ← (إذا ملامس) ← قل فزت',
-  quiz:{q:'شو وظيفة لبنة «إذا»؟',o:['تكرّر الأوامر 4 مرات','تنفّذ الأوامر بس إذا تحقق الشرط','توقّف البرنامج للأبد'],a:1,why:'«إذا» لبنة شرطية: بتفحص الشرط، وإذا تحقق بتنفّذ اللي داخلها.'},
-  init(c){c.m={rep:false,iff:false,wait:false};g5code(c);c.$('stg').innerHTML=`<g id="goal" filter="url(#hand)"><path d="M430 250v-70" stroke="#2C2C2A" stroke-width="3"/><path d="M432 180h34l-8 12 8 12h-34z" fill="#97C459" stroke="#3B6D11" stroke-width="2"/></g><rect y="250" width="480" height="50" fill="#F1EFE8"/>`+sprite('spr',60,215);c.lit(['ca']);c.say('البرنامج فيه حركة وحدة. شغّلوه وشوفوا إذا الكائن بيوصل للعلم.')},
+  rules:[{t:'التكرار: «كرّر» تعيد الأوامر التي بداخلها عدداً محدداً من المرات.',lit:['rep']},{t:'الشرط: «إذا» تنفّذ الأوامر التي بداخلها فقط إذا تحقق الشرط.',lit:['iff']},{t:'«انتظر» توقف التنفيذ فترة زمنية مؤقتة قبل الأمر التالي.',lit:['ca']},{t:'التتابع: تُنفّذ الأوامر بالترتيب.',lit:['ca']}],
+  chart:'تحرّك مرة ← (كرّر 4) ← يصل إلى العلم ← (إذا ملامس) ← قل فزت',
+  quiz:{q:'ما وظيفة لبنة «إذا»؟',o:['تكرّر الأوامر 4 مرات','تنفّذ الأوامر فقط إذا تحقق الشرط','توقّف البرنامج للأبد'],a:1,why:'«إذا» لبنة شرطية: تفحص الشرط، وإذا تحقق تنفّذ ما بداخلها.'},
+  init(c){c.m={rep:false,iff:false,wait:false};g5code(c);c.$('stg').innerHTML=`<g id="goal" filter="url(#hand)"><path d="M430 250v-70" stroke="#2C2C2A" stroke-width="3"/><path d="M432 180h34l-8 12 8 12h-34z" fill="#97C459" stroke="#3B6D11" stroke-width="2"/></g><rect y="250" width="480" height="50" fill="#F1EFE8"/>`+sprite('spr',60,215);c.lit(['ca']);c.say('في البرنامج حركة واحدة. شغّلاه ولاحظا هل يصل الكائن إلى العلم.')},
   buttons:[
     {label:'▶ العلم الأخضر',main:true,fn:async c=>{const s=c.$('spr');s.setAttribute('transform','translate(60,215)');bubble(c,'spr','');let x=60;const n=c.m.rep?4:1;
       for(let i=0;i<n;i++){const nx=x+90;c.lit([c.m.rep?'rep':'ca']);await c.move(s,[[x,215],[nx,215]],450);x=nx;if(c.m.wait)await sleep(500)}
-      if(c.m.iff){c.lit(['iff']);await sleep(300);if(x>=420){bubble(c,'spr','فزت!');c.say('الكائن كرّر الحركة 4 مرات ووصل، والشرط «ملامس للعلم؟» تحقق فقال «فزت!».');c.quiz()}else c.say('الشرط ما تحقق لأنه الكائن ما وصل العلم، فما نفّذ «قل فزت!».')}
-      else c.say(x>=420?'وصل الكائن للعلم بعد 4 تكرارات! أضيفوا شرط «إذا» عشان يعرف إنه فاز.':'الكائن تحرك مرة وحدة بس ووقف بعيد. استخدموا «كرّر» بدل ما تنسخوا اللبنة كذا مرة.')}},
-    {label:'أضيفوا «كرّر ٤ مرة»',fn:async c=>{if(c.m.rep){c.no('في «كرّر» أصلاً حول الحركة.');return}c.m.rep=true;g5code(c);c.lit(['rep']);c.say('حطّيتم الحركة داخل «كرّر 4 مرة». شغّلوا العلم.')}},
-    {label:'أضيفوا «إذا ملامس للعلم»',fn:async c=>{if(c.m.iff){c.no('الشرط موجود.');return}c.m.iff=true;g5code(c);c.lit(['iff']);c.say('أضفتم لبنة شرطية: إذا الكائن ملامس للعلم، بيقول «فزت!».')}},
-    {label:'أضيفوا «انتظر ٠.٥ ثانية»',fn:async c=>{c.m.wait=!c.m.wait;g5code(c);c.lit(['ca']);c.say(c.m.wait?'أضفتم «انتظر»: الكائن رح يوقف نص ثانية بعد كل حركة.':'شلتم «انتظر»، فصارت الحركة متواصلة.')}}
+      if(c.m.iff){c.lit(['iff']);await sleep(300);if(x>=420){bubble(c,'spr','فزت!');c.say('الكائن كرّر الحركة 4 مرات ووصل، والشرط «ملامس للعلم؟» تحقق فقال «فزت!».');c.quiz()}else c.say('لم يتحقق الشرط لأن الكائن لم يصل إلى العلم، فلم يُنفّذ «قل فزت!».')}
+      else c.say(x>=420?'وصل الكائن إلى العلم بعد 4 تكرارات! أضيفا شرط «إذا» ليعرف أنه فاز.':'تحرك الكائن مرة واحدة فقط وتوقف بعيداً. استخدما «كرّر» بدل نسخ اللبنة عدة مرات.')}},
+    {label:'أضيفا «كرّر ٤ مرة»',fn:async c=>{if(c.m.rep){c.no('توجد «كرّر» حول الحركة أصلاً.');return}c.m.rep=true;g5code(c);c.lit(['rep']);c.say('وضعتما الحركة داخل «كرّر 4 مرة». شغّلا العلم.')}},
+    {label:'أضيفا «إذا ملامس للعلم»',fn:async c=>{if(c.m.iff){c.no('الشرط موجود.');return}c.m.iff=true;g5code(c);c.lit(['iff']);c.say('أضفتما لبنة شرطية: إذا كان الكائن ملامساً للعلم، يقول «فزت!».')}},
+    {label:'أضيفا «انتظر ٠.٥ ثانية»',fn:async c=>{c.m.wait=!c.m.wait;g5code(c);c.lit(['ca']);c.say(c.m.wait?'أضفتما «انتظر»: سيتوقف الكائن نصف ثانية بعد كل حركة.':'حذفتما «انتظر»، فأصبحت الحركة متواصلة.')}}
   ]};
 
 const SHEETS=[G1,G2,G3,G4,G5];

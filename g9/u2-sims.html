@@ -108,7 +108,7 @@ function dash(d,id='',extra=''){return `<path ${id?`id="${id}"`:''} d="${d}" fil
 
 /* ---------- engine ---------- */
 let cur=null, CTX=null;
-function modal(html,wire){closeModal();const o=document.createElement('div');o.className='mdl';o.id='mdl';o.innerHTML=`<div class="mb" role="dialog">${html}<button class="mclose">فهمت ✓</button></div>`;o.onclick=ev=>{if(ev.target===o)closeModal()};document.body.appendChild(o);o.querySelector('.mclose').onclick=closeModal;if(wire)wire(o.querySelector('.mb'))}
+function modal(html,wire){closeModal();const o=document.createElement('div');o.className='mdl';o.id='mdl';o.innerHTML=`<div class="mb" role="dialog">${html}<button class="mclose">فهمنا ✓</button></div>`;o.onclick=ev=>{if(ev.target===o)closeModal()};document.body.appendChild(o);o.querySelector('.mclose').onclick=closeModal;if(wire)wire(o.querySelector('.mb'))}
 function closeModal(){const o=document.getElementById('mdl');if(o)o.remove()}
 function confetti(){const cs=['#E24B4A','#FAC775','#5DCAA5','#85B7EB','#ED93B1'];for(let i=0;i<40;i++){const s=document.createElement('i');s.className='cf';s.style.left=Math.random()*100+'vw';s.style.background=cs[i%5];s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
 const escT=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -116,21 +116,21 @@ function mount(sh){
   closeModal();if(CTX){CTX.dead=true;if(CTX.stop)CTX.stop()}
   const el=document.getElementById('sheet');
   el.innerHTML=`<p class="kicker">${sh.kicker}</p><h1>${sh.title}</h1><p class="sub">${escT(sh.sub)}</p>
-  ${sh.html?`<div class="pic" id="pic">${sh.html()}</div>`:`<p class="swipe">↔ اسحبوا الرسمة يمين ويسار لتشوفوها كاملة</p><div class="pw"><svg class="pic" viewBox="${sh.vb||'0 0 1000 700'}" id="pic">${sh.draw()}</svg></div>`}
-  <div class="row"><p class="status" id="status"></p><div style="display:flex;flex-direction:column;gap:6px"><button class="why-btn" id="whyBtn">ليش؟</button><button class="why-btn" id="qBtn" hidden style="background:#EEEDFE">سؤال</button></div></div>
+  ${sh.html?`<div class="pic" id="pic">${sh.html()}</div>`:`<p class="swipe">↔ اسحبا الرسمة يميناً ويساراً لتشاهداها كاملة</p><div class="pw"><svg class="pic" viewBox="${sh.vb||'0 0 1000 700'}" id="pic">${sh.draw()}</svg></div>`}
+  <div class="row"><p class="status" id="status"></p><div style="display:flex;flex-direction:column;gap:6px"><button class="why-btn" id="whyBtn">لماذا؟</button><button class="why-btn" id="qBtn" hidden style="background:#EEEDFE">سؤال</button></div></div>
   <div class="btns" id="btns"></div>
 
   <p class="foot">${sh.foot}</p>`;
   const ctx=CTX={sh,busy:false,st:null,quizShown:false,timers:[],
     $:id=>(ctx.dead?null:document.getElementById(id))||document.createElementNS('http://www.w3.org/2000/svg','g'),
     say(m){if(ctx.dead)return;const s=ctx.$('status');s.classList.remove('no');s.textContent=m},
-    no(m){if(ctx.dead)return;const s=ctx.$('status');s.classList.add('no');s.textContent='مش هلأ: '+m},
+    no(m){if(ctx.dead)return;const s=ctx.$('status');s.classList.add('no');s.textContent='ليس الآن: '+m},
     lit(ids){ctx.cur=ids||[];document.querySelectorAll('#pic .lit').forEach(e=>e.classList.remove('lit'));(ids||[]).forEach(i=>{const e=ctx.$(i);if(e)e.classList.add('lit')})},
     show(id,on){if(ctx.dead)return;const e=ctx.$(id);if(e)e.setAttribute('opacity',on?1:0)},
     quiz(){if(ctx.dead||!sh.quiz)return;const first=!ctx.quizShown;ctx.quizShown=true;ctx.$('qBtn').hidden=false;if(!first&&!ctx.forceQ)return;ctx.forceQ=false;
       setTimeout(()=>{if(ctx.dead)return;modal(`<h3>سؤال سريع</h3><p class="mq">${escT(sh.quiz.q)}</p><div class="qopts">`+sh.quiz.o.map((o,i)=>`<button data-i="${i}">${escT(o)}</button>`).join('')+`</div><p class="fb" id="fb"></p>`,box=>{
         box.querySelectorAll('.qopts button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===sh.quiz.a;box.querySelectorAll('.qopts button').forEach(x=>x.classList.remove('ok','bad'));b.classList.add(ok?'ok':'bad');
-          const fb=box.querySelector('#fb');fb.textContent=(ok?'صح! ':'مش هيك. ')+(ok?sh.quiz.why:'فكّروا مرة ثانية.');box.classList.remove('shake');void box.offsetWidth;if(ok)confetti();else box.classList.add('shake')})})},first?900:0)},
+          const fb=box.querySelector('#fb');fb.textContent=(ok?'أحسنتما! ':'ليس كذلك. ')+(ok?sh.quiz.why:'فكّرا مرة أخرى.');box.classList.remove('shake');void box.offsetWidth;if(ok)confetti();else box.classList.add('shake')})})},first?900:0)},
     move(el,pts,dur=800){return new Promise(res=>{if(ctx.dead||!el||!el.isConnected||pts.length<2){res();return}
       const L=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d}
       const t0=performance.now();(function f(now){let k=Math.min((now-t0)/dur,1),want=k*tot,i=0;while(i<L.length-1&&want>L[i]){want-=L[i];i++}
@@ -143,7 +143,7 @@ function mount(sh){
   ctx.$('qBtn').onclick=()=>{ctx.forceQ=true;ctx.quiz()};
   ctx.$('whyBtn').onclick=()=>{const st=ctx.$('status'),isNo=st.classList.contains('no'),cur=ctx.cur||[];
     let rs=sh.rules.filter(r=>r.lit.some(x=>cur.includes(x)));const all=!rs.length;if(all)rs=sh.rules;
-    modal(`<p class="pt">الجملة:</p><p class="mq ${isNo?'no':''}">${escT(st.textContent)}</p><h3>ليش؟</h3><p style="margin:0 0 4px">${isNo?'لأنه حسب قواعد العملية:':'لأنه:'}</p><ul class="mr">${rs.map((r,i)=>`<li data-i="${sh.rules.indexOf(r)}">${escT(r.t)}</li>`).join('')}</ul>
+    modal(`<p class="pt">الجملة:</p><p class="mq ${isNo?'no':''}">${escT(st.textContent)}</p><h3>لماذا؟</h3><p style="margin:0 0 4px">${isNo?'لأنه حسب قواعد العملية:':'لأنه:'}</p><ul class="mr">${rs.map((r,i)=>`<li data-i="${sh.rules.indexOf(r)}">${escT(r.t)}</li>`).join('')}</ul>
       <details><summary>كل قواعد الدرس والمخطط</summary><ul class="mr">${sh.rules.map((r,i)=>`<li data-i="${i}">${escT(r.t)}</li>`).join('')}</ul><div class="chart">${escT(sh.chart||'')}</div></details>`,
       box=>box.querySelectorAll('li[data-i]').forEach(li=>li.onclick=()=>{ctx.lit(sh.rules[+li.dataset.i].lit);closeModal()}))};
 
@@ -183,20 +183,20 @@ function posOf(el){const m=(el.getAttribute('transform')||'translate(0,0)').matc
 const TYP={int:['عدد صحيح (Integer)','العمر','14'],str:['نص (String)','اسم اللاعب','مرحبا'],bool:['قيمة منطقية (Boolean)','انتهت اللعبة؟','خطأ']};
 function v1draw(c){const m=c.m;c.$('mons').innerHTML=Object.keys(TYP).filter(k=>m[k]).map(k=>`<span class="mon" id="mon_${k}"><b>${TYP[k][1]}</b>${TYP[k][2]} · ${TYP[k][0]}</span>`).join('');
   c.$('code').innerHTML=blk(`عند نقر ${FLAG}`,'events',{hat:1})+Object.keys(TYP).filter(k=>m[k]).map(k=>blk(`اجعل ${ov(TYP[k][1])} مساوياً ${ov(TYP[k][2])}`,'vars')).join('')+`<p class="pt" style="margin-top:8px">نطاق المتغيّرات: <b>${m.glob?'لجميع الكائنات (عام Global)':'لهذا الكائن فقط (محلي Local)'}</b></p>`}
-const H1={tab:'١ المتغيّرات',kicker:'المهارات الرقمية · الصف التاسع · الوحدة الثانية · الدرس الأول',title:'المتغيّرات البرمجية في برمجة سكراتش',sub:'خزّنوا أنواع بيانات مختلفة، وشوفوا مين من الكائنات بيقدر يستخدمها',
+const H1={tab:'١ المتغيّرات',kicker:'المهارات الرقمية · الصف التاسع · الوحدة الثانية · الدرس الأول',title:'المتغيّرات البرمجية في برمجة سكراتش',sub:'خزّنا أنواع بيانات مختلفة، ولاحظا أي الكائنات يستطيع استخدامها',
   foot:'من كتاب المهارات الرقمية للصف التاسع، الفصل الأول، الوحدة الثانية، ص ٦٨–٨٢. الكائنات رسومات توضيحية.',
   html:scr,
-  rules:[{t:'كل متغيّر إله اسم وقيمة ونوع بيانات.',lit:['mons']},{t:'أنواع البيانات: العدد الصحيح (مثل 1، 2، 3)، النص (حروف وكلمات)، القيمة المنطقية (صواب أو خطأ).',lit:['mons']},{t:'اسم المتغيّر يدل على المعنى، وتجنّبوا أسماء مثل (س) و(ص).',lit:['ca']},{t:'المتغيّر العام لكل الكائنات، والمحلي لكائن واحد فقط.',lit:['st']}],
-  chart:'عدد صحيح · نص · قيمة منطقية ← بدّلي النطاق: عام ⇄ محلي',
-  quiz:{q:'«انتهت اللعبة؟» قيمتها صواب أو خطأ. شو نوع بياناتها؟',o:['عدد صحيح','نص','قيمة منطقية'],a:2,why:'القيمة المنطقية (Boolean) بتاخد قيمتين بس: صواب أو خطأ.'},
-  init(c){c.m={int:false,str:false,bool:false,glob:true};c.$('stg').innerHTML=sprite('spr',140,180)+sprite('sp2',340,180,['#B5D4F4','#185FA5']);v1draw(c);c.lit(['ca']);c.say('في كائنين على المنصّة. أنشئوا متغيّرات بأنواع بيانات مختلفة.')},
+  rules:[{t:'لكل متغيّر اسم وقيمة ونوع بيانات.',lit:['mons']},{t:'أنواع البيانات: العدد الصحيح (مثل 1، 2، 3)، النص (حروف وكلمات)، القيمة المنطقية (صواب أو خطأ).',lit:['mons']},{t:'اسم المتغيّر يدل على معناه، وتجنّبا أسماء مثل (س) و(ص).',lit:['ca']},{t:'المتغيّر العام لكل الكائنات، والمحلي لكائن واحد فقط.',lit:['st']}],
+  chart:'عدد صحيح · نص · قيمة منطقية ← بدّلا النطاق: عام ⇄ محلي',
+  quiz:{q:'«انتهت اللعبة؟» قيمتها صواب أو خطأ. ما نوع بياناتها؟',o:['عدد صحيح','نص','قيمة منطقية'],a:2,why:'القيمة المنطقية (Boolean) تأخذ قيمتين فقط: صواب أو خطأ.'},
+  init(c){c.m={int:false,str:false,bool:false,glob:true};c.$('stg').innerHTML=sprite('spr',140,180)+sprite('sp2',340,180,['#B5D4F4','#185FA5']);v1draw(c);c.lit(['ca']);c.say('على المنصّة كائنان. أنشئا متغيّرات بأنواع بيانات مختلفة.')},
   buttons:[
-    {label:'متغيّر عدد صحيح',main:true,fn:async c=>{if(c.m.int){c.no('المتغيّر «العمر» موجود.');return}c.m.int=true;v1draw(c);c.lit(['mon_int']);c.say('«العمر» = 14: نوعه عدد صحيح (Integer)، بنقدر نعمل عليه عمليات حسابية.')}},
+    {label:'متغيّر عدد صحيح',main:true,fn:async c=>{if(c.m.int){c.no('المتغيّر «العمر» موجود.');return}c.m.int=true;v1draw(c);c.lit(['mon_int']);c.say('«العمر» = 14: نوعه عدد صحيح (Integer)، ويمكن إجراء عمليات حسابية عليه.')}},
     {label:'متغيّر نص',fn:async c=>{if(c.m.str){c.no('المتغيّر «اسم اللاعب» موجود.');return}c.m.str=true;v1draw(c);c.lit(['mon_str']);c.say('«اسم اللاعب» = مرحبا: نوعه نص (String)، فيه حروف وكلمات.')}},
-    {label:'متغيّر قيمة منطقية',fn:async c=>{if(c.m.bool){c.no('المتغيّر «انتهت اللعبة؟» موجود.');return}c.m.bool=true;v1draw(c);c.lit(['mon_bool']);c.say('«انتهت اللعبة؟» = خطأ: نوعه قيمة منطقية (Boolean)، يا صواب يا خطأ.')}},
-    {label:'بدّلي: عام / محلي',fn:async c=>{if(!(c.m.int||c.m.str||c.m.bool)){c.no('ما في متغيّرات لسا. أنشئوا متغيّر أول.');return}c.m.glob=!c.m.glob;v1draw(c);
-      bubble(c,'spr','بعرفها!');bubble(c,'sp2',c.m.glob?'وأنا كمان!':'ما بشوفها');c.lit(['sp2']);
-      c.say(c.m.glob?'صار المتغيّر عام (لجميع الكائنات): الكائنين بيقدروا يقروه ويغيّروه.':'صار المتغيّر محلي (لهذا الكائن فقط): الكائن الثاني ما بيقدر يستخدمه.');c.toggled=true;if(c.m.bool&&c.toggled)c.quiz()}}
+    {label:'متغيّر قيمة منطقية',fn:async c=>{if(c.m.bool){c.no('المتغيّر «انتهت اللعبة؟» موجود.');return}c.m.bool=true;v1draw(c);c.lit(['mon_bool']);c.say('«انتهت اللعبة؟» = خطأ: نوعه قيمة منطقية (Boolean)، إما صواب أو خطأ.')}},
+    {label:'بدّلا: عام / محلي',fn:async c=>{if(!(c.m.int||c.m.str||c.m.bool)){c.no('لا توجد متغيّرات بعد. أنشئا متغيّراً أولاً.');return}c.m.glob=!c.m.glob;v1draw(c);
+      bubble(c,'spr','بعرفها!');bubble(c,'sp2',c.m.glob?'وأنا أيضاً!':'ما بشوفها');c.lit(['sp2']);
+      c.say(c.m.glob?'أصبح المتغيّر عاماً (لجميع الكائنات): يستطيع الكائنان قراءته وتغييره.':'أصبح المتغيّر محلياً (لهذا الكائن فقط): لا يستطيع الكائن الثاني استخدامه.');c.toggled=true;if(c.m.bool&&c.toggled)c.quiz()}}
   ]};
 
 /* ---------- G9 L2: nested conditionals ---------- */
@@ -212,62 +212,62 @@ function n2code(c){c.$('code').innerHTML=blk(`عند نقر ${FLAG}`,'events',{h
   cblk(`إذا ${ov('العدد > 0')} إذن`,'control',blk(`قل ${ov('موجب')}`,'looks'),{id:'cx1'})+`<div style="color:#3a2500;background:${BC.control};width:max-content;padding:2px 12px;border-radius:4px">وإلا</div>`+
   `<div style="margin-right:16px">${cblk(`إذا ${ov('العدد < 0')} إذن`,'control',blk(`قل ${ov('سالب')}`,'looks'),{id:'cx2'})}<div style="color:#3a2500;background:${BC.control};width:max-content;padding:2px 12px;border-radius:4px">وإلا: قل ${ov('صفر')}</div></div>`}
 function n2tests(c){c.$('mons').innerHTML='<p class="pt" style="margin-top:6px">سيناريوهات الفحص: '+[['+5','موجب'],['-5','سالب'],['0','صفر']].map(([v,r])=>`<span class="mon" style="${c.done[v]?'background:#E1F5EE;border-color:#0F6E56':''}">${v} ← ${r} ${c.done[v]?'✓':''}</span>`).join('')+'</p>'}
-const H2={tab:'٢ الجمل الشرطية المركّبة',kicker:'المهارات الرقمية · الصف التاسع · الوحدة الثانية · الدرس الثاني',title:'الجمل الشرطية المركّبة',sub:'شرط داخل شرط: اختبروا البرنامج بكل السيناريوهات',
+const H2={tab:'٢ الجمل الشرطية المركّبة',kicker:'المهارات الرقمية · الصف التاسع · الوحدة الثانية · الدرس الثاني',title:'الجمل الشرطية المركّبة',sub:'شرط داخل شرط: اختبرا البرنامج بكل السيناريوهات',
   foot:'من كتاب المهارات الرقمية للصف التاسع، الفصل الأول، الوحدة الثانية، ص ٨٣–٩٤ (مثال تحديد إشارة العدد من الكتاب).',
   html:()=>`<div class="duo"><div class="pane" id="ca"><p class="pt">منطقة البرمجة</p><div id="code"></div></div><div class="pane" id="st"><p class="pt">الرسم التخطيطي (Flowchart)</p><svg class="stage" viewBox="0 0 480 300" id="stg">${FC}</svg><div id="mons"></div></div></div>`,
-  rules:[{t:'الجملة الشرطية المركّبة: شرط داخلي بيتفحص بس إذا الشرط الخارجي ما تحقق (أو تحقق، حسب مكانه).',lit:['cx1','cx2']},{t:'الرسم التخطيطي بيوضّح مسار البرنامج: المعيّن = سؤال (شرط)، والمستطيل = نتيجة.',lit:['d1','d2']},{t:'سيناريوهات الفحص: نجرّب كل الحالات (موجب، سالب، صفر) عشان نكتشف الخطأ البرمجي.',lit:['mons']}],
+  rules:[{t:'الجملة الشرطية المركّبة: شرط داخلي يُفحص فقط إذا لم يتحقق الشرط الخارجي (أو تحقق، حسب مكانه).',lit:['cx1','cx2']},{t:'يوضّح الرسم التخطيطي مسار البرنامج: المعيّن = سؤال (شرط)، والمستطيل = نتيجة.',lit:['d1','d2']},{t:'سيناريوهات الفحص: نجرّب كل الحالات (موجب، سالب، صفر) لنكتشف الخطأ البرمجي.',lit:['mons']}],
   chart:'العدد > 0 ؟ نعم ← موجب · لا ← (العدد < 0 ؟ نعم ← سالب · لا ← صفر)',
-  quiz:{q:'لما العدد = 0، كم شرط بيفحص البرنامج قبل ما يقول «صفر»؟',o:['شرط واحد','شرطين: الخارجي ثم الداخلي','ولا شرط'],a:1,why:'0 مش أكبر من صفر (الخارجي ما تحقق)، فبيروح للداخلي: 0 مش أصغر من صفر، فبيقول «صفر».'},
-  init(c){c.v=null;c.done={};n2code(c);n2tests(c);c.lit(['d1']);c.say('برنامج بيحدد إذا العدد موجب أو سالب أو صفر. اختاروا قيمة للعدد، بعدين نفّذوا.')},
+  quiz:{q:'عندما يكون العدد = 0، كم شرطاً يفحص البرنامج قبل أن يقول «صفر»؟',o:['شرط واحد','شرطين: الخارجي ثم الداخلي','ولا شرط'],a:1,why:'0 ليس أكبر من صفر (الشرط الخارجي لم يتحقق)، فينتقل إلى الداخلي: 0 ليس أصغر من صفر، فيقول «صفر».'},
+  init(c){c.v=null;c.done={};n2code(c);n2tests(c);c.lit(['d1']);c.say('برنامج يحدد هل العدد موجب أو سالب أو صفر. اختارا قيمة للعدد، ثم نفّذا.')},
   buttons:[
-    {label:'العدد = +5',main:true,fn:async c=>{c.v='+5';n2code(c);c.lit(['ca']);c.say('العدد = 5. اضغطوا «نفّذوا» وتتبّعوا المسار.')}},
-    {label:'العدد = -5',fn:async c=>{c.v='-5';n2code(c);c.lit(['ca']);c.say('العدد = -5. اضغطوا «نفّذوا».')}},
-    {label:'العدد = 0',fn:async c=>{c.v='0';n2code(c);c.lit(['ca']);c.say('العدد = 0. اضغطوا «نفّذوا».')}},
-    {label:'▶ نفّذوا',fn:async c=>{if(c.v===null){c.no('اختاروا قيمة للعدد أول: البرنامج بحاجة مدخل ليفحصه.');return}
+    {label:'العدد = +5',main:true,fn:async c=>{c.v='+5';n2code(c);c.lit(['ca']);c.say('العدد = 5. اضغطا «نفّذا» وتتبّعا المسار.')}},
+    {label:'العدد = -5',fn:async c=>{c.v='-5';n2code(c);c.lit(['ca']);c.say('العدد = -5. اضغطا «نفّذا».')}},
+    {label:'العدد = 0',fn:async c=>{c.v='0';n2code(c);c.lit(['ca']);c.say('العدد = 0. اضغطا «نفّذا».')}},
+    {label:'▶ نفّذا',fn:async c=>{if(c.v===null){c.no('اختارا قيمة للعدد أولاً: يحتاج البرنامج إلى مدخل ليفحصه.');return}
       c.lit(['d1','cx1']);await sleep(450);
-      if(c.v==='+5'){c.lit(['o1','cx1']);c.say('5 > 0 ؟ نعم ← الشرط الخارجي تحقق، فقال «موجب» وما فحص الشرط الداخلي.')}
-      else{c.lit(['d2','cx2']);await sleep(450);if(c.v==='-5'){c.lit(['o2','cx2']);c.say('-5 > 0 ؟ لا ← انتقل للشرط الداخلي: -5 < 0 ؟ نعم ← «سالب».')}else{c.lit(['o3']);c.say('0 > 0 ؟ لا ← الشرط الداخلي: 0 < 0 ؟ لا ← «صفر». هاي حالة سهل ننساها بالفحص!')}}
+      if(c.v==='+5'){c.lit(['o1','cx1']);c.say('5 > 0 ؟ نعم ← تحقق الشرط الخارجي، فقال «موجب» ولم يفحص الشرط الداخلي.')}
+      else{c.lit(['d2','cx2']);await sleep(450);if(c.v==='-5'){c.lit(['o2','cx2']);c.say('-5 > 0 ؟ لا ← انتقل إلى الشرط الداخلي: -5 < 0 ؟ نعم ← «سالب».')}else{c.lit(['o3']);c.say('0 > 0 ؟ لا ← الشرط الداخلي: 0 < 0 ؟ لا ← «صفر». هذه حالة يسهل نسيانها عند الفحص!')}}
       c.done[c.v]=true;n2tests(c);if(Object.keys(c.done).length===3)c.quiz()}}
   ]};
 
 /* ---------- G9 L3: nested loops ---------- */
 function n3code(c){c.$('code').innerHTML=blk(`عند نقر ${FLAG}`,'events',{hat:1})+cblk(`كرّر ${ov(c.o)} مرة`,'control',
   cblk(`كرّر ${ov(c.i)} مرة`,'control',blk(`ارسم نجمة`,'my')+blk(`تحرّك ${ov('خطوة')} لليسار`,'motion'),{id:'inner'})+blk('انزل سطر','motion'),{id:'outer'})+
-  `<p class="pt" id="cnt" style="margin-top:8px">الأمر الداخلي رح يتنفّذ: ${c.o} × ${c.i} = <b>${c.o*c.i}</b> مرة</p>`}
+  `<p class="pt" id="cnt" style="margin-top:8px">سيُنفّذ الأمر الداخلي: ${c.o} × ${c.i} = <b>${c.o*c.i}</b> مرة</p>`}
 const STAR=(x,y)=>`<path transform="translate(${x},${y})" d="M0 -14l4 9 10 1 -8 7 3 10 -9 -5 -9 5 3 -10 -8 -7 10 -1z" fill="#FAC775" stroke="#854F0B" stroke-width="1.6"/>`;
-const H3={tab:'٣ الحلقات المتداخلة',kicker:'المهارات الرقمية · الصف التاسع · الوحدة الثانية · الدرس الثالث',title:'حلقات التكرار المتداخلة',sub:'حلقة داخل حلقة: غيّروا العددين وشوفوا كم نجمة بتنرسم',
+const H3={tab:'٣ الحلقات المتداخلة',kicker:'المهارات الرقمية · الصف التاسع · الوحدة الثانية · الدرس الثالث',title:'حلقات التكرار المتداخلة',sub:'حلقة داخل حلقة: غيّرا العددين ولاحظا كم نجمة تُرسم',
   foot:'من كتاب المهارات الرقمية للصف التاسع، الفصل الأول، الوحدة الثانية، ص ٩٥–١٠٥. لبنة «ارسم نجمة» توضيحية.',
   html:scr,
-  rules:[{t:'الحلقة المتداخلة: حلقة تكرار داخل حلقة تكرار ثانية.',lit:['outer','inner']},{t:'كل مرة تتكرر فيها الحلقة الخارجية، الحلقة الداخلية بتتكرر كاملة.',lit:['inner']},{t:'عدد مرات تنفيذ الأمر الداخلي = عدد الخارجية × عدد الداخلية.',lit:['cnt']}],
-  chart:'خارجية (صفوف) × داخلية (نجوم بكل صف) ← ▶ نفّذوا',
-  quiz:{q:'حلقة خارجية تتكرر 3 مرات، وداخلها حلقة تتكرر مرتين. كم مرة بيتنفّذ الأمر الداخلي؟',o:['5 مرات','6 مرات','3 مرات'],a:1,why:'3 × 2 = 6: بكل دورة من الثلاث، الداخلية بتدور مرتين.'},
-  init(c){c.o=3;c.i=2;c.runs=0;n3code(c);c.$('stg').innerHTML='';c.lit(['outer']);c.say('الحلقة الخارجية بترسم الصفوف، والداخلية بترسم النجوم بكل صف. اضغطوا «نفّذوا».')},
+  rules:[{t:'الحلقة المتداخلة: حلقة تكرار داخل حلقة تكرار أخرى.',lit:['outer','inner']},{t:'في كل مرة تتكرر فيها الحلقة الخارجية، تتكرر الحلقة الداخلية كاملة.',lit:['inner']},{t:'عدد مرات تنفيذ الأمر الداخلي = عدد الخارجية × عدد الداخلية.',lit:['cnt']}],
+  chart:'خارجية (صفوف) × داخلية (نجوم في كل صف) ← ▶ نفّذا',
+  quiz:{q:'حلقة خارجية تتكرر 3 مرات، وداخلها حلقة تتكرر مرتين. كم مرة يُنفّذ الأمر الداخلي؟',o:['5 مرات','6 مرات','3 مرات'],a:1,why:'3 × 2 = 6: في كل دورة من الثلاث، تدور الداخلية مرتين.'},
+  init(c){c.o=3;c.i=2;c.runs=0;n3code(c);c.$('stg').innerHTML='';c.lit(['outer']);c.say('الحلقة الخارجية ترسم الصفوف، والداخلية ترسم النجوم في كل صف. اضغطا «نفّذا».')},
   buttons:[
-    {label:'▶ نفّذوا',main:true,fn:async c=>{const g=c.$('stg');g.innerHTML='';let k=0;for(let r=0;r<c.o;r++){c.lit(['outer']);for(let j=0;j<c.i;j++){c.lit(['inner']);k++;g.insertAdjacentHTML('beforeend',STAR(440-j*62,40+r*52));await sleep(220)}}
-      c.lit(['cnt']);c.say(`الحلقة الخارجية تكررت (${c.o})، وبكل دورة منها تكررت الداخلية (${c.i})، فعدد النجوم المرسومة = ${k}.`);c.runs++;if(c.runs>=2)c.quiz()}},
-    {label:'الخارجية +١',fn:async c=>{if(c.o>=5){c.no('هذا أقصى عدد صفوف بالمحاكي. جرّبوا «من جديد».');return}c.o++;n3code(c);c.lit(['outer','cnt']);c.say(`الحلقة الخارجية صارت ${c.o}. توقّعوا عدد النجوم قبل ما تنفّذوا.`)}},
-    {label:'الداخلية +١',fn:async c=>{if(c.i>=7){c.no('هذا أقصى عدد نجوم بالصف. جرّبوا «من جديد».');return}c.i++;n3code(c);c.lit(['inner','cnt']);c.say(`الحلقة الداخلية صارت ${c.i}. توقّعوا عدد النجوم قبل ما تنفّذوا.`)}},
-    {label:'من جديد',fn:async c=>{c.o=1;c.i=1;n3code(c);c.$('stg').innerHTML='';c.lit(['cnt']);c.say('رجعنا لـ 1 × 1. زيدوا العددين وتوقّعوا النتيجة.')}}
+    {label:'▶ نفّذا',main:true,fn:async c=>{const g=c.$('stg');g.innerHTML='';let k=0;for(let r=0;r<c.o;r++){c.lit(['outer']);for(let j=0;j<c.i;j++){c.lit(['inner']);k++;g.insertAdjacentHTML('beforeend',STAR(440-j*62,40+r*52));await sleep(220)}}
+      c.lit(['cnt']);c.say(`الحلقة الخارجية تكررت (${c.o})، وفي كل دورة منها تكررت الداخلية (${c.i})، فعدد النجوم المرسومة = ${k}.`);c.runs++;if(c.runs>=2)c.quiz()}},
+    {label:'الخارجية +١',fn:async c=>{if(c.o>=5){c.no('هذا أقصى عدد صفوف في المحاكي. جرّبا «من جديد».');return}c.o++;n3code(c);c.lit(['outer','cnt']);c.say(`أصبحت الحلقة الخارجية ${c.o}. توقّعا عدد النجوم قبل التنفيذ.`)}},
+    {label:'الداخلية +١',fn:async c=>{if(c.i>=7){c.no('هذا أقصى عدد نجوم في الصف. جرّبا «من جديد».');return}c.i++;n3code(c);c.lit(['inner','cnt']);c.say(`أصبحت الحلقة الداخلية ${c.i}. توقّعا عدد النجوم قبل التنفيذ.`)}},
+    {label:'من جديد',fn:async c=>{c.o=1;c.i=1;n3code(c);c.$('stg').innerHTML='';c.lit(['cnt']);c.say('عدنا إلى 1 × 1. زيدا العددين وتوقّعا النتيجة.')}}
   ]};
 
 /* ---------- G9 L4: functions / My Blocks ---------- */
 function f4code(c){const m=c.m;let h='';
   if(m.def)h+=`<div id="defb">${blk(`عرّف ${ov('مربّع')}${m.par?' '+ov('الطول'):''}`,'my',{hat:1})}${cblk(`كرّر ${ov('4')} مرة`,'control',blk(`تحرّك ${ov(m.par?'الطول':'40')} خطوة`,'motion')+blk(`استدر ${ov('90')} درجة`,'motion'))}</div><hr style="border:0;border-top:1px dashed #B4B2A9">`;
-  h+=blk(`عند نقر ${FLAG}`,'events',{hat:1})+(m.calls.length?m.calls.map(n=>blk(`مربّع${m.par?' '+ov(n):''}`,'my',{id:'call'})).join(''):'<p class="pt">(لسا ما استدعيتم اللبنة)</p>');c.$('code').innerHTML=h}
+  h+=blk(`عند نقر ${FLAG}`,'events',{hat:1})+(m.calls.length?m.calls.map(n=>blk(`مربّع${m.par?' '+ov(n):''}`,'my',{id:'call'})).join(''):'<p class="pt">(لم تستدعيا اللبنة بعد)</p>');c.$('code').innerHTML=h}
 function f4draw(c){const g=c.$('stg');g.innerHTML='';let x=440;c.m.calls.forEach((n,i)=>{const s=c.m.par?n*1.3:52;g.insertAdjacentHTML('beforeend',`<rect x="${x-s}" y="${150-s/2}" width="${s}" height="${s}" fill="none" stroke="#993556" stroke-width="3" filter="url(#hand)"/>`);x-=s+18})}
-const H4={tab:'٤ الدوال',kicker:'المهارات الرقمية · الصف التاسع · الوحدة الثانية · الدرس الرابع',title:'الدوال البرمجية والروتين الفرعي',sub:'اصنعوا لبنة خاصة فيكم (My Blocks) واستدعوها أكثر من مرة',
+const H4={tab:'٤ الدوال',kicker:'المهارات الرقمية · الصف التاسع · الوحدة الثانية · الدرس الرابع',title:'الدوال البرمجية والروتين الفرعي',sub:'اصنعا لبنة خاصة بكما (My Blocks) واستدعياها أكثر من مرة',
   foot:'من كتاب المهارات الرقمية للصف التاسع، الفصل الأول، الوحدة الثانية، ص ١٠٦–١١٨.',
   html:scr,
-  rules:[{t:'الدالة: مجموعة أوامر تحت اسم واحد، بنستدعيها بأي مكان بدل ما نعيد كتابتها.',lit:['defb']},{t:'المدخلات: قيم بنعطيها للدالة عشان نخصّص عملها (مثل الطول).',lit:['defb']},{t:'لبناتي (My Blocks) بسكراتش: لإنشاء لبنة بالاسم والمدخلات اللي بنحددها (رقم أو نص أو منطقي).',lit:['ca']},{t:'تجزئة المشكلة: نقسّم الرسمة لأجزاء صغيرة، ولكل جزء دالة.',lit:['st']}],
-  chart:'عرّفوا «مربّع» ← (أضيفوا مدخل الطول) ← استدعوا بأطوال مختلفة',
-  quiz:{q:'شو الفايدة من مدخل «الطول» بلبنة «مربّع»؟',o:['بخلي اللبنة ترسم نفس الحجم دايماً','بنقدر نرسم مربعات بأحجام مختلفة بنفس اللبنة','بيحذف المربع'],a:1,why:'المدخلات بتخصّص عمل الدالة، فنفس اللبنة بترسم أحجام مختلفة حسب القيمة.'},
-  init(c){c.m={def:false,par:false,calls:[]};f4code(c);f4draw(c);c.lit(['ca']);c.say('بدنا نرسم مربعات كثير. بدل ما نكرر الأوامر، رح نعرّف لبنة اسمها «مربّع».')},
+  rules:[{t:'الدالة: مجموعة أوامر تحت اسم واحد، نستدعيها في أي مكان بدل إعادة كتابتها.',lit:['defb']},{t:'المدخلات: قيم نعطيها للدالة لنخصّص عملها (مثل الطول).',lit:['defb']},{t:'لبناتي (My Blocks) في سكراتش: لإنشاء لبنة بالاسم والمدخلات التي نحددها (رقم أو نص أو منطقي).',lit:['ca']},{t:'تجزئة المشكلة: نقسّم الرسمة لأجزاء صغيرة، ولكل جزء دالة.',lit:['st']}],
+  chart:'عرّفا «مربّع» ← (أضيفا مدخل الطول) ← استدعيا بأطوال مختلفة',
+  quiz:{q:'ما فائدة مدخل «الطول» في لبنة «مربّع»؟',o:['يجعل اللبنة ترسم الحجم نفسه دائماً','يمكننا رسم مربعات بأحجام مختلفة باللبنة نفسها','يحذف المربع'],a:1,why:'تخصّص المدخلات عمل الدالة، فاللبنة نفسها ترسم أحجاماً مختلفة حسب القيمة.'},
+  init(c){c.m={def:false,par:false,calls:[]};f4code(c);f4draw(c);c.lit(['ca']);c.say('نريد رسم مربعات كثيرة. بدل تكرار الأوامر، سنعرّف لبنة اسمها «مربّع».')},
   buttons:[
-    {label:'عرّفوا لبنة «مربّع»',main:true,fn:async c=>{if(c.m.def){c.no('اللبنة معرّفة. الدالة بتنعرّف مرة وحدة وبتنستدعى كثير.');return}c.m.def=true;f4code(c);c.lit(['defb']);c.say('من «لبناتي ← إنشاء لبنة» عرّفتم «مربّع»: تحتها أوامر رسم مربع.')}},
-    {label:'أضيفوا مدخل: الطول',fn:async c=>{if(!c.m.def){c.no('عرّفوا اللبنة أول، بعدين بنضيفلها مدخلات.');return}if(c.m.par){c.no('المدخل «الطول» موجود.');return}c.m.par=true;c.m.calls=[];f4code(c);f4draw(c);c.lit(['defb']);c.say('أضفتم مدخل رقمي «الطول»، وصار مستخدم داخل «تحرّك». جرّبوا تستدعوا بأطوال مختلفة.')}},
-    {label:'استدعوا: مربّع ٤٠',fn:async c=>{if(!c.m.def){c.no('اللبنة مش معرّفة لسا. عرّفوها أول عشان نقدر نستدعيها.');return}if(c.m.calls.length>=4){c.m.calls=[]}c.m.calls.push(40);f4code(c);f4draw(c);c.lit(['st']);c.say(c.m.par?'استدعيتم «مربّع 40»: انرسم مربع ضلعه 40.':'استدعيتم «مربّع». بدون مدخل، كل مربع بنفس الحجم.')}},
-    {label:'استدعوا: مربّع ٨٠',fn:async c=>{if(!c.m.def){c.no('اللبنة مش معرّفة لسا. عرّفوها أول.');return}if(c.m.calls.length>=4){c.m.calls=[]}c.m.calls.push(80);f4code(c);f4draw(c);c.lit(['st']);
-      c.say(c.m.par?'نفس اللبنة، مدخل مختلف: انرسم مربع أكبر. هاي قابلية إعادة الاستخدام.':'بدون مدخل، اللبنة رسمت نفس الحجم رغم إنكم بدكم أكبر. أضيفوا مدخل «الطول».');if(c.m.par&&c.m.calls.includes(40)&&c.m.calls.includes(80))c.quiz()}}
+    {label:'عرّفا لبنة «مربّع»',main:true,fn:async c=>{if(c.m.def){c.no('اللبنة معرّفة. تُعرّف الدالة مرة واحدة وتُستدعى مرات كثيرة.');return}c.m.def=true;f4code(c);c.lit(['defb']);c.say('من «لبناتي ← إنشاء لبنة» عرّفتما «مربّع»: تحتها أوامر رسم مربع.')}},
+    {label:'أضيفا مدخلاً: الطول',fn:async c=>{if(!c.m.def){c.no('عرّفا اللبنة أولاً، ثم نضيف إليها مدخلات.');return}if(c.m.par){c.no('المدخل «الطول» موجود.');return}c.m.par=true;c.m.calls=[];f4code(c);f4draw(c);c.lit(['defb']);c.say('أضفتما مدخلاً رقمياً «الطول»، وأصبح مستخدماً داخل «تحرّك». جرّبا الاستدعاء بأطوال مختلفة.')}},
+    {label:'استدعيا: مربّع ٤٠',fn:async c=>{if(!c.m.def){c.no('اللبنة غير معرّفة بعد. عرّفاها أولاً لنتمكن من استدعائها.');return}if(c.m.calls.length>=4){c.m.calls=[]}c.m.calls.push(40);f4code(c);f4draw(c);c.lit(['st']);c.say(c.m.par?'استدعيتما «مربّع 40»: رُسم مربع طول ضلعه 40.':'استدعيتما «مربّع». بلا مدخل، كل مربع بالحجم نفسه.')}},
+    {label:'استدعيا: مربّع ٨٠',fn:async c=>{if(!c.m.def){c.no('اللبنة غير معرّفة بعد. عرّفاها أولاً.');return}if(c.m.calls.length>=4){c.m.calls=[]}c.m.calls.push(80);f4code(c);f4draw(c);c.lit(['st']);
+      c.say(c.m.par?'اللبنة نفسها بمدخل مختلف: رُسم مربع أكبر. هذه قابلية إعادة الاستخدام.':'بلا مدخل، رسمت اللبنة الحجم نفسه مع أنكما تريدان أكبر. أضيفا مدخل «الطول».');if(c.m.par&&c.m.calls.includes(40)&&c.m.calls.includes(80))c.quiz()}}
   ]};
 
 const SHEETS=[H1,H2,H3,H4];

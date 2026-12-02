@@ -108,7 +108,7 @@ function dash(d,id='',extra=''){return `<path ${id?`id="${id}"`:''} d="${d}" fil
 
 /* ---------- engine ---------- */
 let cur=null, CTX=null;
-function modal(html,wire){closeModal();const o=document.createElement('div');o.className='mdl';o.id='mdl';o.innerHTML=`<div class="mb" role="dialog">${html}<button class="mclose">فهمت ✓</button></div>`;o.onclick=ev=>{if(ev.target===o)closeModal()};document.body.appendChild(o);o.querySelector('.mclose').onclick=closeModal;if(wire)wire(o.querySelector('.mb'))}
+function modal(html,wire){closeModal();const o=document.createElement('div');o.className='mdl';o.id='mdl';o.innerHTML=`<div class="mb" role="dialog">${html}<button class="mclose">فهمنا ✓</button></div>`;o.onclick=ev=>{if(ev.target===o)closeModal()};document.body.appendChild(o);o.querySelector('.mclose').onclick=closeModal;if(wire)wire(o.querySelector('.mb'))}
 function closeModal(){const o=document.getElementById('mdl');if(o)o.remove()}
 function confetti(){const cs=['#E24B4A','#FAC775','#5DCAA5','#85B7EB','#ED93B1'];for(let i=0;i<40;i++){const s=document.createElement('i');s.className='cf';s.style.left=Math.random()*100+'vw';s.style.background=cs[i%5];s.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2200)}}
 const escT=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -116,21 +116,21 @@ function mount(sh){
   closeModal();if(CTX){CTX.dead=true;if(CTX.stop)CTX.stop()}
   const el=document.getElementById('sheet');
   el.innerHTML=`<p class="kicker">${sh.kicker}</p><h1>${sh.title}</h1><p class="sub">${escT(sh.sub)}</p>
-  ${sh.html?`<div class="pic" id="pic">${sh.html()}</div>`:`<p class="swipe">↔ اسحبوا الرسمة يمين ويسار لتشوفوها كاملة</p><div class="pw"><svg class="pic" viewBox="${sh.vb||'0 0 1000 700'}" id="pic">${sh.draw()}</svg></div>`}
-  <div class="row"><p class="status" id="status"></p><div style="display:flex;flex-direction:column;gap:6px"><button class="why-btn" id="whyBtn">ليش؟</button><button class="why-btn" id="qBtn" hidden style="background:#EEEDFE">سؤال</button></div></div>
+  ${sh.html?`<div class="pic" id="pic">${sh.html()}</div>`:`<p class="swipe">↔ اسحبا الرسمة يميناً ويساراً لتشاهداها كاملة</p><div class="pw"><svg class="pic" viewBox="${sh.vb||'0 0 1000 700'}" id="pic">${sh.draw()}</svg></div>`}
+  <div class="row"><p class="status" id="status"></p><div style="display:flex;flex-direction:column;gap:6px"><button class="why-btn" id="whyBtn">لماذا؟</button><button class="why-btn" id="qBtn" hidden style="background:#EEEDFE">سؤال</button></div></div>
   <div class="btns" id="btns"></div>
 
   <p class="foot">${sh.foot}</p>`;
   const ctx=CTX={sh,busy:false,st:null,quizShown:false,timers:[],
     $:id=>(ctx.dead?null:document.getElementById(id))||document.createElementNS('http://www.w3.org/2000/svg','g'),
     say(m){if(ctx.dead)return;const s=ctx.$('status');s.classList.remove('no');s.textContent=m},
-    no(m){if(ctx.dead)return;const s=ctx.$('status');s.classList.add('no');s.textContent='مش هلأ: '+m},
+    no(m){if(ctx.dead)return;const s=ctx.$('status');s.classList.add('no');s.textContent='ليس الآن: '+m},
     lit(ids){ctx.cur=ids||[];document.querySelectorAll('#pic .lit').forEach(e=>e.classList.remove('lit'));(ids||[]).forEach(i=>{const e=ctx.$(i);if(e)e.classList.add('lit')})},
     show(id,on){if(ctx.dead)return;const e=ctx.$(id);if(e)e.setAttribute('opacity',on?1:0)},
     quiz(){if(ctx.dead||!sh.quiz)return;const first=!ctx.quizShown;ctx.quizShown=true;ctx.$('qBtn').hidden=false;if(!first&&!ctx.forceQ)return;ctx.forceQ=false;
       setTimeout(()=>{if(ctx.dead)return;modal(`<h3>سؤال سريع</h3><p class="mq">${escT(sh.quiz.q)}</p><div class="qopts">`+sh.quiz.o.map((o,i)=>`<button data-i="${i}">${escT(o)}</button>`).join('')+`</div><p class="fb" id="fb"></p>`,box=>{
         box.querySelectorAll('.qopts button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,ok=i===sh.quiz.a;box.querySelectorAll('.qopts button').forEach(x=>x.classList.remove('ok','bad'));b.classList.add(ok?'ok':'bad');
-          const fb=box.querySelector('#fb');fb.textContent=(ok?'صح! ':'مش هيك. ')+(ok?sh.quiz.why:'فكّروا مرة ثانية.');box.classList.remove('shake');void box.offsetWidth;if(ok)confetti();else box.classList.add('shake')})})},first?900:0)},
+          const fb=box.querySelector('#fb');fb.textContent=(ok?'أحسنتما! ':'ليس كذلك. ')+(ok?sh.quiz.why:'فكّرا مرة أخرى.');box.classList.remove('shake');void box.offsetWidth;if(ok)confetti();else box.classList.add('shake')})})},first?900:0)},
     move(el,pts,dur=800){return new Promise(res=>{if(ctx.dead||!el||!el.isConnected||pts.length<2){res();return}
       const L=[];let tot=0;for(let i=1;i<pts.length;i++){const d=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);L.push(d);tot+=d}
       const t0=performance.now();(function f(now){let k=Math.min((now-t0)/dur,1),want=k*tot,i=0;while(i<L.length-1&&want>L[i]){want-=L[i];i++}
@@ -143,7 +143,7 @@ function mount(sh){
   ctx.$('qBtn').onclick=()=>{ctx.forceQ=true;ctx.quiz()};
   ctx.$('whyBtn').onclick=()=>{const st=ctx.$('status'),isNo=st.classList.contains('no'),cur=ctx.cur||[];
     let rs=sh.rules.filter(r=>r.lit.some(x=>cur.includes(x)));const all=!rs.length;if(all)rs=sh.rules;
-    modal(`<p class="pt">الجملة:</p><p class="mq ${isNo?'no':''}">${escT(st.textContent)}</p><h3>ليش؟</h3><p style="margin:0 0 4px">${isNo?'لأنه حسب قواعد العملية:':'لأنه:'}</p><ul class="mr">${rs.map((r,i)=>`<li data-i="${sh.rules.indexOf(r)}">${escT(r.t)}</li>`).join('')}</ul>
+    modal(`<p class="pt">الجملة:</p><p class="mq ${isNo?'no':''}">${escT(st.textContent)}</p><h3>لماذا؟</h3><p style="margin:0 0 4px">${isNo?'لأنه حسب قواعد العملية:':'لأنه:'}</p><ul class="mr">${rs.map((r,i)=>`<li data-i="${sh.rules.indexOf(r)}">${escT(r.t)}</li>`).join('')}</ul>
       <details><summary>كل قواعد الدرس والمخطط</summary><ul class="mr">${sh.rules.map((r,i)=>`<li data-i="${i}">${escT(r.t)}</li>`).join('')}</ul><div class="chart">${escT(sh.chart||'')}</div></details>`,
       box=>box.querySelectorAll('li[data-i]').forEach(li=>li.onclick=()=>{ctx.lit(sh.rules[+li.dataset.i].lit);closeModal()}))};
 
@@ -230,19 +230,19 @@ function diff(a,b){const s=new Set();b.forEach((l,i)=>{if(a[i]!==l)s.add(i)});re
 const I10={ox:530,oy:120};
 const withIso=(o,f)=>{const k=ISO;ISO=o;const r=f();ISO=k;return r};
 const W=withIso(I10,()=>({U:ip(425,80,100),D:ip(138,74,110),S:ip(290,318,110),B:[135,585]}));
-const m1=machine({start:'s0',final:'s5',playDone:'الصفحة ظهرت خلص. اضغطوا «من جديد».',
+const m1=machine({start:'s0',final:'s5',playDone:'ظهرت الصفحة. اضغطا «من جديد».',
   states:{
-    s0:{lit:['u'],msg:'المتصفح مفتوح وفاضي. اضغطوا «اكتبوا العنوان واضغطوا Enter».'},
-    s1:{lit:['u','addr'],msg:'كتبتم عنوان الموقع (URL) في شريط العنوان. اسم المجال (www.example.com) سهل على الناس، بس الأجهزة بتتعامل بالأرقام.'},
-    s2:{lit:['dns'],msg:'نظام اسم المجال (DNS) ترجم اسم المجال لعنوان رقمي بيحدد مكان الخادم على الإنترنت.'},
-    s3:{lit:['srv'],msg:'الطلب وصل خادم الويب (Web Server) عند مضيف الويب (Webhost)، وهو المكان اللي محفوظة فيه ملفات الموقع.'},
-    s4:{lit:['srv','files'],msg:'الخادم بعت ملفات الصفحة الرئيسية، ومنها ملف HTML، للمتصفح.'},
-    s5:{lit:['b'],msg:'المتصفح قرأ الكود وعرض الصفحة الرئيسية (Homepage) فيها نصوص وصور وروابط تشعبية بتنقلكم لصفحات ثانية.'}
+    s0:{lit:['u'],msg:'المتصفح مفتوح وفارغ. اضغطا «اكتبا العنوان واضغطا Enter».'},
+    s1:{lit:['u','addr'],msg:'كتبتما عنوان الموقع (URL) في شريط العنوان. اسم المجال (www.example.com) سهل على الناس، لكن الأجهزة تتعامل بالأرقام.'},
+    s2:{lit:['dns'],msg:'ترجم نظام اسم المجال (DNS) اسم المجال إلى عنوان رقمي يحدد مكان الخادم على الإنترنت.'},
+    s3:{lit:['srv'],msg:'وصل الطلب إلى خادم الويب (Web Server) لدى مضيف الويب (Webhost)، وهو المكان الذي تُحفظ فيه ملفات الموقع.'},
+    s4:{lit:['srv','files'],msg:'أرسل الخادم ملفات الصفحة الرئيسية، ومنها ملف HTML، إلى المتصفح.'},
+    s5:{lit:['b'],msg:'قرأ المتصفح الكود وعرض الصفحة الرئيسية (Homepage) وفيها نصوص وصور وروابط تشعبية تنقلكما إلى صفحات أخرى.'}
   },
   events:[
-    {label:'اكتبوا العنوان واضغطوا Enter',main:true,to:{s0:'s1'},other:'العنوان مكتوب أصلاً.'},
-    {label:'الخطوة التالية ←',next:true,to:{s1:'s2',s2:'s3',s3:'s4',s4:'s5'},refuse:{s0:'المتصفح ما بيعرف وين يروح. اكتبوا عنوان الموقع أول.'},other:'الصفحة ظهرت. ما في خطوة بعدها.'},
-    {label:'▶ شغّلوا الكل',play:true,first:{s0:'s1'}},
+    {label:'اكتبا العنوان واضغطا Enter',main:true,to:{s0:'s1'},other:'العنوان مكتوب أصلاً.'},
+    {label:'الخطوة التالية ←',next:true,to:{s1:'s2',s2:'s3',s3:'s4',s4:'s5'},refuse:{s0:'لا يعرف المتصفح إلى أين يذهب. اكتبا عنوان الموقع أولاً.'},other:'ظهرت الصفحة. لا توجد خطوة بعدها.'},
+    {label:'▶ شغّلا الكل',play:true,first:{s0:'s1'}},
     {label:'من جديد',reset:true}
   ],
   reset:c=>{c.show('pk',0);c.show('addrT',0);c.show('pageok',0)},
@@ -253,21 +253,21 @@ const m1=machine({start:'s0',final:'s5',playDone:'الصفحة ظهرت خلص. 
     if(t==='s4'){c.$('pkc').setAttribute('fill','#FBEAF0');await c.move(p,[W.S,[W.B[0]+60,W.S[1]+20],W.B],1100)}
     if(t==='s5'){p.setAttribute('opacity',0);c.show('pageok',1)}}
 });
-const S1={vb:'0 75 1000 635',tab:'١ مقدمة المواقع',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس الأول',title:'مقدّمة إلى المواقع الإلكترونية',sub:'شو بصير من لحظة ما تكتبوا عنوان الموقع لحد ما تظهر الصفحة؟',
+const S1={vb:'0 75 1000 635',tab:'١ مقدمة المواقع',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس الأول',title:'مقدّمة إلى المواقع الإلكترونية',sub:'ماذا يحدث منذ كتابة عنوان الموقع حتى تظهر الصفحة؟',
   foot:'من كتاب المهارات الرقمية للصف العاشر، الفصل الأول، الوحدة الثانية، ص ١٠٧–١١٦. العنوان www.example.com مثال توضيحي.',
   draw:()=>withIso(I10,()=>`${floorTile(0,0,520,520,'grass',52)}<polyline points="${ipts([[470,120,.5],[200,120,.5],[200,470,.5]])}" fill="none" stroke="#E2D5B8" stroke-width="16" stroke-linecap="round"/>
   <path d="M${W.U[0]} ${W.U[1]} Q${(W.U[0]+W.D[0])/2} ${W.D[1]-80} ${W.D[0]} ${W.D[1]}" fill="none" stroke="#2C2C2A" stroke-width="2" stroke-dasharray="7 5"/><path d="M${W.D[0]} ${W.D[1]} Q${W.D[0]-40} ${(W.D[1]+W.S[1])/2} ${W.S[0]} ${W.S[1]}" fill="none" stroke="#2C2C2A" stroke-width="2" stroke-dasharray="7 5"/>
   ${treeIso(40,470)}${treeIso(480,480)}${serverIso('dns',120,60,0,'teal',90)}${houseIso('u',380,40)}
   <g id="srv">${cube(240,290,0,120,70,8,'gray')}${serverIso('',250,300,8,'purple',96)}${serverIso('',300,300,8,'purple',96)}${(()=>{const p=ip(300,325,55);return ring(p[0],p[1],95,80)})()}</g>
-  ${lbl([425,85,0],'بيتكم: المتصفح',52)}${lbl([138,74,0],'نظام اسم المجال DNS',46)}${lbl([300,330,0],'خادم الويب عند مضيف الويب',58)}
+  ${lbl([425,85,0],'بيتكما: المتصفح',52)}${lbl([138,74,0],'نظام اسم المجال DNS',46)}${lbl([300,330,0],'خادم الويب عند مضيف الويب',58)}
   <g id="addr">${(()=>{const p=ip(425,60,190);return ringRect(p[0]-112,p[1]-30,224,48)+`<rect x="${p[0]-104}" y="${p[1]-22}" width="208" height="32" rx="16" fill="#fff" stroke="#2C2C2A" stroke-width="1.4"/><g id="addrT" opacity="0">${T(p[0],p[1]+1,'www.example.com',19,'direction="ltr"')}</g>`})()}</g>
   <g id="files">${(()=>{const p=ip(375,330,40);return ringRect(p[0]-55,p[1]-40,110,78)+doc('',p[0]-20,p[1])+doc('',p[0]+22,p[1])})()}</g>
   <g id="b">${ringRect(15,470,240,230)}<rect x="22" y="478" width="226" height="214" rx="10" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="22" y="478" width="226" height="32" rx="10" fill="#E8DFCC" stroke="${INK}" stroke-width="2"/>${T(135,500,'شاشة المتصفح',18)}
    <g id="pageok" opacity="0">${T(135,540,'الصفحة الرئيسية',22)}<rect x="45" y="555" width="180" height="60" fill="#E6F1FB" stroke="#185FA5" stroke-width="1.6"/>${T(135,645,'رابط ← صفحة أخرى',19,'fill="#185FA5" text-decoration="underline"')}${T(135,675,'رابط ← موقع آخر',19,'fill="#185FA5" text-decoration="underline"')}</g></g>
   <g id="pk" opacity="0"><circle id="pkc" r="16" fill="#FAEEDA" stroke="#854F0B" stroke-width="2"/></g>`),
-  rules:[{t:'الموقع الإلكتروني: مجموعة صفحات ويب مرتبطة ببعض، أولها الصفحة الرئيسية.',lit:['b']},{t:'اسم المجال سهل الحفظ، ونظام DNS بيربطه بعنوان الخادم.',lit:['dns','addr']},{t:'ملفات الموقع مخزّنة على خادم ويب عند مضيف الويب.',lit:['srv','files']},{t:'الروابط التشعبية بتنقلكم بين الصفحات والمواقع.',lit:['b']}],
-  chart:'متصفح فاضي ← (العنوان) ← DNS ← خادم الويب ← ملفات HTML ← المتصفح يعرض الصفحة',
-  quiz:{q:'وين بتكون ملفات الموقع محفوظة لحتى يقدر أي حد يفتحه؟',o:['على جهاز كل زائر','على خادم ويب عند مضيف الويب','داخل شريط العنوان'],a:1,why:'مضيف الويب بيوفّر خادم ويب متصل بالإنترنت محفوظ عليه ملفات الموقع.'},
+  rules:[{t:'الموقع الإلكتروني: مجموعة صفحات ويب مرتبطة ببعض، أولها الصفحة الرئيسية.',lit:['b']},{t:'اسم المجال سهل الحفظ، ونظام DNS يربطه بعنوان الخادم.',lit:['dns','addr']},{t:'ملفات الموقع مخزّنة على خادم ويب عند مضيف الويب.',lit:['srv','files']},{t:'تنقلكما الروابط التشعبية بين الصفحات والمواقع.',lit:['b']}],
+  chart:'متصفح فارغ ← (العنوان) ← DNS ← خادم الويب ← ملفات HTML ← المتصفح يعرض الصفحة',
+  quiz:{q:'أين تُحفظ ملفات الموقع ليتمكن أي شخص من فتحه؟',o:['على جهاز كل زائر','على خادم ويب عند مضيف الويب','داخل شريط العنوان'],a:1,why:'يوفّر مضيف الويب خادم ويب متصلاً بالإنترنت تُحفظ عليه ملفات الموقع.'},
   ...m1};
 
 /* ---------- L2: creating pages ---------- */
@@ -278,26 +278,26 @@ const L2={
  s3:['<!DOCTYPE html>','<html lang="ar" dir="rtl">','<head>','  <title>صفحتي الأولى</title>','</head>','<body>','  <h1>وادي غوير</h1>','  <p>هذه فقرتي الأولى</p>','</body>','</html>']};
 const m2=machine({start:'s0',final:'s3',
   states:{
-    s0:{lit:['ed'],msg:'فتحتم ملف جديد بالمحرّر وحفظتوه باسم index.html. اضغطوا «أضيفوا <html>».'},
-    s1:{lit:['ed'],msg:'وسم <html> هو حاوية الصفحة كلها. السمة dir="rtl" بتخلي اتجاه النص من اليمين لليسار، وlang بتحدد لغة الصفحة.'},
-    s2:{lit:['btab'],msg:'<head> فيه معلومات عن الصفحة ما بتظهر داخلها. شوفوا: نص <title> ظهر على تبويب المتصفح، مش اسم الملف.'},
-    s3:{lit:['page'],msg:'<body> فيه كل المحتوى اللي بيظهر بالصفحة: العنوان <h1> والفقرة <p>. كل وسم بداية إله وسم نهاية فيه /.'}
+    s0:{lit:['ed'],msg:'فتحتما ملفاً جديداً في المحرّر وحفظتماه باسم index.html. اضغطا «أضيفا <html>».'},
+    s1:{lit:['ed'],msg:'وسم <html> هو حاوية الصفحة كلها. السمة dir="rtl" تجعل اتجاه النص من اليمين إلى اليسار، وlang تحدد لغة الصفحة.'},
+    s2:{lit:['btab'],msg:'<head> فيه معلومات عن الصفحة لا تظهر داخلها. لاحظا: نص <title> ظهر على تبويب المتصفح، لا اسم الملف.'},
+    s3:{lit:['page'],msg:'<body> فيه كل المحتوى الذي يظهر في الصفحة: العنوان <h1> والفقرة <p>. لكل وسم بداية وسم نهاية فيه /.'}
   },
   events:[
-    {label:'أضيفوا <html>',main:true,to:{s0:'s1'},other:'وسم <html> موجود. الصفحة الوحدة إلها وسم <html> واحد.'},
-    {label:'أضيفوا <head> و<title>',to:{s1:'s2'},refuse:{s0:'كل وسوم الصفحة لازم تكون داخل <html>. أضيفوه أول.'},other:'<head> موجود أصلاً.'},
-    {label:'أضيفوا <body> ومحتوى',to:{s2:'s3'},refuse:{s0:'كل وسوم الصفحة لازم تكون داخل <html>. أضيفوه أول.',s1:'حسب هيكل الصفحة، بييجي <head> (معلومات الصفحة) أول، وبعده <body> (المحتوى الظاهر).'},other:'<body> موجود. الصفحة الوحدة إلها <body> واحد.'},
+    {label:'أضيفا <html>',main:true,to:{s0:'s1'},other:'وسم <html> موجود. للصفحة الواحدة وسم <html> واحد.'},
+    {label:'أضيفا <head> و<title>',to:{s1:'s2'},refuse:{s0:'يجب أن تكون كل وسوم الصفحة داخل <html>. أضيفاه أولاً.'},other:'<head> موجود أصلاً.'},
+    {label:'أضيفا <body> ومحتوى',to:{s2:'s3'},refuse:{s0:'يجب أن تكون كل وسوم الصفحة داخل <html>. أضيفاه أولاً.',s1:'حسب هيكل الصفحة، يأتي <head> (معلومات الصفحة) أولاً، وبعده <body> (المحتوى الظاهر).'},other:'<body> موجود. للصفحة الواحدة <body> واحد.'},
     {label:'من جديد',reset:true}
   ],
   go:async(c,f,t)=>{renderDoc(c,L2[t],diff(L2[f]||[],L2[t]))},
   reset:c=>renderDoc(c,[],null)
 });
-const S2={tab:'٢ إنشاء الصفحات',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس الثاني',title:'إنشاء الصفحات الإلكترونية',sub:'ابنوا هيكل صفحة HTML قطعة قطعة، وشوفوا شو بيظهر بالمتصفح',
+const S2={tab:'٢ إنشاء الصفحات',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس الثاني',title:'إنشاء الصفحات الإلكترونية',sub:'ابنيا هيكل صفحة HTML قطعة قطعة، ولاحظا ما يظهر في المتصفح',
   foot:'من كتاب المهارات الرقمية للصف العاشر، الفصل الأول، الوحدة الثانية، ص ١١٧–١٢٩.',
   html:twoPanes,
-  rules:[{t:'الوسم: أمر بين < > بيحدد نوع العنصر، وأغلب الوسوم إلها وسم بداية ونهاية.',lit:['ed']},{t:'<title> بيحدد عنوان الصفحة اللي بيظهر على تبويب المتصفح، وهو غير اسم الملف.',lit:['btab','burl']},{t:'المحتوى الظاهر كله داخل <body>.',lit:['page']}],
-  chart:'ملف فاضي ← <html> ← <head><title> ← <body> + <h1> + <p>',
-  quiz:{q:'وين بيظهر النص المكتوب داخل <title>؟',o:['داخل الصفحة كعنوان كبير','على تبويب المتصفح','ما بيظهر أبداً'],a:1,why:'<title> داخل <head>، ونصّه بيظهر على تبويب المتصفح، أما العنوان الكبير داخل الصفحة فهو <h1>.'},
+  rules:[{t:'الوسم: أمر بين < > يحدد نوع العنصر، ولأغلب الوسوم وسم بداية ونهاية.',lit:['ed']},{t:'<title> يحدد عنوان الصفحة الذي يظهر على تبويب المتصفح، وهو غير اسم الملف.',lit:['btab','burl']},{t:'المحتوى الظاهر كله داخل <body>.',lit:['page']}],
+  chart:'ملف فارغ ← <html> ← <head><title> ← <body> + <h1> + <p>',
+  quiz:{q:'أين يظهر النص المكتوب داخل <title>؟',o:['داخل الصفحة كعنوان كبير','على تبويب المتصفح','لا يظهر أبداً'],a:1,why:'<title> داخل <head>، ونصّه يظهر على تبويب المتصفح، أما العنوان الكبير داخل الصفحة فهو <h1>.'},
   ...m2};
 
 /* ---------- L3: text formatting ---------- */
@@ -306,19 +306,19 @@ function l3lines(m){const hs=[COL[m.col][0]?`color:${COL[m.col][0]};`:'',BG[m.bg
   const h=`  <h${m.lv}${hs?` style="${hs}"`:''}>وادي غوير</h${m.lv}>`;const p=`  <p${SZ[m.sz]?` style="font-size:${SZ[m.sz]};"`:''}>يقع لواء الشوبك في الجزء الشمالي الغربي من محافظة معان</p>`;
   return ['<html lang="ar" dir="rtl">','<head><title>وادي غوير</title></head>','<body>',h,p,'</body>','</html>']}
 function l3(c,msg,lit){const old=c.lines||[];c.lines=l3lines(c.m);renderDoc(c,c.lines,diff(old,c.lines));c.lit(lit);
-  const ok=c.m.lv===2&&c.m.col===1&&c.m.bg===1&&c.m.sz===2;c.say(msg+(ok?' طابقتم المطلوب!':''));if(ok)c.quiz()}
+  const ok=c.m.lv===2&&c.m.col===1&&c.m.bg===1&&c.m.sz===2;c.say(msg+(ok?' طابقتما المطلوب!':''));if(ok)c.quiz()}
 const S3={tab:'٣ تنسيق النصوص',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس الثالث',title:'تنسيق النصوص',sub:'المطلوب: عنوان <h2> لونه أخضر بخلفية وردية، وفقرة حجم خطها 24px',
   foot:'من كتاب المهارات الرقمية للصف العاشر، الفصل الأول، الوحدة الثانية، ص ١٣٠–١٤٨ (مثال وادي غوير من الكتاب).',
   html:twoPanes,
-  rules:[{t:'وسوم العناوين من <h1> (الأكبر) لـ <h6> (الأصغر).',lit:['page']},{t:'السمة style بتنكتب داخل وسم البداية: style="الخاصية: القيمة;".',lit:['ed']},{t:'color للون النص، background-color للون الخلفية، font-size لحجم الخط.',lit:['ed','page']}],
-  chart:'كل زر بيغيّر قيمة وحدة: مستوى العنوان · color · background-color · font-size',
-  quiz:{q:'أي كود بيخلي لون العنوان أخضر؟',o:['<h1 color="green">','<h1 style="color:green;">','<h1 style="background-color:green;">'],a:1,why:'الخاصية color داخل السمة style بتغيّر لون النص، أما background-color فبتغيّر لون الخلفية.'},
-  init(c){c.m={lv:1,col:0,bg:0,sz:0};c.lines=null;l3(c,'هاي صفحة وادي غوير بدون تنسيق. استخدموا الأزرار لحد ما تطابقوا المطلوب فوق.',['page'])},
+  rules:[{t:'وسوم العناوين من <h1> (الأكبر) لـ <h6> (الأصغر).',lit:['page']},{t:'تُكتب السمة style داخل وسم البداية: style="الخاصية: القيمة;".',lit:['ed']},{t:'color للون النص، background-color للون الخلفية، font-size لحجم الخط.',lit:['ed','page']}],
+  chart:'كل زر يغيّر قيمة واحدة: مستوى العنوان · color · background-color · font-size',
+  quiz:{q:'أي كود يجعل لون العنوان أخضر؟',o:['<h1 color="green">','<h1 style="color:green;">','<h1 style="background-color:green;">'],a:1,why:'الخاصية color داخل السمة style تغيّر لون النص، أما background-color فتغيّر لون الخلفية.'},
+  init(c){c.m={lv:1,col:0,bg:0,sz:0};c.lines=null;l3(c,'هذه صفحة وادي غوير بلا تنسيق. استخدما الأزرار حتى تطابقا المطلوب في الأعلى.',['page'])},
   buttons:[
-    {label:'مستوى العنوان h1…h6',main:true,fn:async c=>{c.m.lv=c.m.lv%6+1;l3(c,`صار العنوان <h${c.m.lv}>. كل ما زاد الرقم صغر حجم العنوان.`,['page'])}},
-    {label:'لون العنوان color',fn:async c=>{c.m.col=(c.m.col+1)%4;l3(c,c.m.col?`أضفتم color:${COL[c.m.col][0]} داخل style، فصار لون نص العنوان ${COL[c.m.col][1]}.`:'شلتم خاصية اللون، فرجع اللون الافتراضي.',['ed'])}},
-    {label:'خلفية العنوان background-color',fn:async c=>{c.m.bg=(c.m.bg+1)%4;l3(c,c.m.bg?`background-color:${BG[c.m.bg][0]} لوّنت خلفية العنوان بـ ${BG[c.m.bg][1]}.`:'شلتم لون الخلفية.',['ed'])}},
-    {label:'حجم خط الفقرة font-size',fn:async c=>{c.m.sz=(c.m.sz+1)%4;l3(c,c.m.sz?`font-size:${SZ[c.m.sz]} غيّرت حجم خط الفقرة. px وحدة قياس بالبكسل.`:'شلتم حجم الخط، فرجع الحجم الافتراضي.',['ed'])}}
+    {label:'مستوى العنوان h1…h6',main:true,fn:async c=>{c.m.lv=c.m.lv%6+1;l3(c,`أصبح العنوان <h${c.m.lv}>. كلما زاد الرقم صغر حجم العنوان.`,['page'])}},
+    {label:'لون العنوان color',fn:async c=>{c.m.col=(c.m.col+1)%4;l3(c,c.m.col?`أضفتما color:${COL[c.m.col][0]} داخل style، فأصبح لون نص العنوان ${COL[c.m.col][1]}.`:'حذفتما خاصية اللون، فعاد اللون الافتراضي.',['ed'])}},
+    {label:'خلفية العنوان background-color',fn:async c=>{c.m.bg=(c.m.bg+1)%4;l3(c,c.m.bg?`background-color:${BG[c.m.bg][0]} لوّنت خلفية العنوان بـ ${BG[c.m.bg][1]}.`:'حذفتما لون الخلفية.',['ed'])}},
+    {label:'حجم خط الفقرة font-size',fn:async c=>{c.m.sz=(c.m.sz+1)%4;l3(c,c.m.sz?`font-size:${SZ[c.m.sz]} غيّرت حجم خط الفقرة. px وحدة قياس بالبكسل.`:'حذفتما حجم الخط، فعاد الحجم الافتراضي.',['ed'])}}
   ]};
 
 /* ---------- L4: comments and lists ---------- */
@@ -327,18 +327,18 @@ function l4(c,msg,lit){const m=c.m,old=c.lines||[];const L=['<html lang="ar" dir
   if(m.cm)L.push('  <!-- قائمة بأشهر القلاع في الأردن -->');L.push('  <h2>قلاع أردنية</h2>');
   if(m.list){L.push(`  <${m.list}>`);for(let i=0;i<m.n;i++)L.push(`    <li>${CAS[i]}</li>`);L.push(`  </${m.list}>`)}
   L.push('</body>','</html>');c.lines=L;renderDoc(c,L,diff(old,L));c.lit(lit);c.say(msg);if(m.cm&&m.n===3)c.quiz()}
-const S4={tab:'٤ التعليقات والقوائم',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس الرابع',title:'التعليقات والقوائم',sub:'ابنوا قائمة بالقلاع، وجرّبوا ملحوظة ما بتظهر بالمتصفح',
+const S4={tab:'٤ التعليقات والقوائم',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس الرابع',title:'التعليقات والقوائم',sub:'ابنيا قائمة بالقلاع، وجرّبا ملحوظة لا تظهر في المتصفح',
   foot:'من كتاب المهارات الرقمية للصف العاشر، الفصل الأول، الوحدة الثانية، ص ١٤٩–١٥٩ (مثال القلاع من الكتاب).',
   html:twoPanes,
-  rules:[{t:'<ol> قائمة مرقّمة، و<ul> قائمة نقطية (غير مرتّبة).',lit:['page']},{t:'كل عنصر بالقائمة بيكون داخل <li>، و<li> لازم يكون داخل <ol> أو <ul>.',lit:['ed']},{t:'الملحوظة <!-- --> للمبرمج: بتظهر بالكود ومش بالمتصفح.',lit:['ed','page']}],
+  rules:[{t:'<ol> قائمة مرقّمة، و<ul> قائمة نقطية (غير مرتّبة).',lit:['page']},{t:'كل عنصر في القائمة يكون داخل <li>، و<li> يجب أن يكون داخل <ol> أو <ul>.',lit:['ed']},{t:'الملحوظة <!-- --> للمبرمج: تظهر في الكود لا في المتصفح.',lit:['ed','page']}],
   chart:'<ol> أو <ul> ← <li> × ٣ · ملحوظة <!-- --> بأي وقت',
-  quiz:{q:'شو بصير للملحوظة <!-- --> لما نفتح الصفحة بالمتصفح؟',o:['بتظهر بخط صغير','ما بتظهر، بس بتضل بالكود','بتظهر كعنوان'],a:1,why:'الملحوظات بتساعد المبرمج يفهم وينظّم الكود، والمتصفح بيتجاهلها.'},
-  init(c){c.m={list:null,n:0,cm:false};c.lines=null;l4(c,'صفحة فيها عنوان بس. اختاروا نوع القائمة.',['page'])},
+  quiz:{q:'ماذا يحدث للملحوظة <!-- --> عندما نفتح الصفحة في المتصفح؟',o:['تظهر بخط صغير','لا تظهر، لكنها تبقى في الكود','تظهر عنواناً'],a:1,why:'تساعد الملحوظات المبرمج على فهم الكود وتنظيمه، والمتصفح يتجاهلها.'},
+  init(c){c.m={list:null,n:0,cm:false};c.lines=null;l4(c,'صفحة فيها عنوان فقط. اختارا نوع القائمة.',['page'])},
   buttons:[
-    {label:'قائمة مرقّمة <ol>',main:true,fn:async c=>{const was=c.m.list;c.m.list='ol';l4(c,was==='ol'?'القائمة مرقّمة أصلاً.':was?'بدّلتم <ul> بـ <ol>: نفس العناصر، بس صارت أرقام بدل النقاط.':'أضفتم <ol>. هلأ أضيفوا عناصرها بـ <li>.',['ed'])}},
-    {label:'قائمة نقطية <ul>',fn:async c=>{const was=c.m.list;c.m.list='ul';l4(c,was==='ul'?'القائمة نقطية أصلاً.':was?'بدّلتم <ol> بـ <ul>: صارت نقاط بدل الأرقام.':'أضفتم <ul>. هلأ أضيفوا عناصرها بـ <li>.',['ed'])}},
-    {label:'أضيفوا عنصر <li>',fn:async c=>{if(!c.m.list){c.no('<li> لازم يكون داخل <ol> أو <ul>. اختاروا نوع القائمة أول.');return}if(c.m.n>=3){c.no('خلصت القلاع اللي بالمثال. جرّبوا تبدّلوا نوع القائمة أو تضيفوا ملحوظة.');return}c.m.n++;l4(c,`أضفتم «${CAS[c.m.n-1]}» داخل <li>.`,['page'])}},
-    {label:'أضيفوا ملحوظة <!-- -->',fn:async c=>{if(c.m.cm){c.no('في ملحوظة أصلاً فوق العنوان.');return}c.m.cm=true;l4(c,'شوفوا: الملحوظة ظهرت بالكود (بالرمادي) بس ما ظهرت بالمتصفح.',['ed','page'])}}
+    {label:'قائمة مرقّمة <ol>',main:true,fn:async c=>{const was=c.m.list;c.m.list='ol';l4(c,was==='ol'?'القائمة مرقّمة أصلاً.':was?'بدّلتما <ul> بـ <ol>: العناصر نفسها، لكنها أصبحت أرقاماً بدل النقاط.':'أضفتما <ol>. الآن أضيفا عناصرها بـ <li>.',['ed'])}},
+    {label:'قائمة نقطية <ul>',fn:async c=>{const was=c.m.list;c.m.list='ul';l4(c,was==='ul'?'القائمة نقطية أصلاً.':was?'بدّلتما <ol> بـ <ul>: أصبحت نقاطاً بدل الأرقام.':'أضفتما <ul>. الآن أضيفا عناصرها بـ <li>.',['ed'])}},
+    {label:'أضيفا عنصراً <li>',fn:async c=>{if(!c.m.list){c.no('<li> يجب أن يكون داخل <ol> أو <ul>. اختارا نوع القائمة أولاً.');return}if(c.m.n>=3){c.no('انتهت القلاع الموجودة في المثال. جرّبا تبديل نوع القائمة أو إضافة ملحوظة.');return}c.m.n++;l4(c,`أضفتما «${CAS[c.m.n-1]}» داخل <li>.`,['page'])}},
+    {label:'أضيفا ملحوظة <!-- -->',fn:async c=>{if(c.m.cm){c.no('توجد ملحوظة أصلاً فوق العنوان.');return}c.m.cm=true;l4(c,'لاحظا: ظهرت الملحوظة في الكود (بالرمادي)، لكنها لم تظهر في المتصفح.',['ed','page'])}}
   ]};
 
 /* ---------- L5: images ---------- */
@@ -347,18 +347,18 @@ function l5(c,msg,lit){const m=c.m,old=c.lines||[];const L=['<html lang="ar" dir
   if(m.img)L.push(`  <img src="WadiGuier.${m.bad?'png':'jpg'}" alt="وادي غوير"${SIZES[m.sz]?` style="${SIZES[m.sz]}"`:''}>`);
   L.push('</body>','</html>');c.lines=L;renderDoc(c,L,diff(old,L),{after:pg=>{pg.querySelectorAll('img').forEach(i=>{if(!i.getAttribute('style'))i.style.maxWidth='100%'})}});c.lit(lit);c.say(msg);
   c.done=c.done||{};c.done.bad=c.done.bad||m.bad;c.done.bg=c.done.bg||m.bg;if(c.done.bad&&c.done.bg)c.quiz()}
-const S5={tab:'٥ الصور',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس الخامس',title:'الصور',sub:'أضيفوا صورة وادي غوير، غيّروا حجمها، وشوفوا شو بصير لو غلطتم بالامتداد',
+const S5={tab:'٥ الصور',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس الخامس',title:'الصور',sub:'أضيفا صورة وادي غوير، وغيّرا حجمها، ولاحظا ما يحدث لو أخطأتما في الامتداد',
   foot:'من كتاب المهارات الرقمية للصف العاشر، الفصل الأول، الوحدة الثانية، ص ١٦٠–١٦٨. الصورة في المحاكي رسمة توضيحية.',
   html:twoPanes,
-  rules:[{t:'<img> وسم فارغ (ما إله وسم نهاية)، وsrc فيها اسم ملف الصورة مع امتداده.',lit:['ed']},{t:'alt نص بديل بيظهر إذا الصورة ما انفتحت، وبيساعد قارئ الشاشة.',lit:['page']},{t:'width وheight (داخل style) بيحددوا عرض الصورة وارتفاعها.',lit:['ed']},{t:'background بتخلي الصورة خلفية للصفحة.',lit:['page']}],
+  rules:[{t:'<img> وسم فارغ (ليس له وسم نهاية)، وفي src اسم ملف الصورة مع امتداده.',lit:['ed']},{t:'alt نص بديل يظهر إذا لم تُفتح الصورة، ويساعد قارئ الشاشة.',lit:['page']},{t:'width وheight (داخل style) يحددان عرض الصورة وارتفاعها.',lit:['ed']},{t:'background تجعل الصورة خلفية للصفحة.',lit:['page']}],
   chart:'<img src alt> ← حجم ← امتداد غلط = alt ← خلفية الصفحة',
-  quiz:{q:'كتبتم src="WadiGuier.png" والملف الحقيقي WadiGuier.jpg. شو رح يظهر؟',o:['الصورة عادي','النص البديل alt مكان الصورة','صفحة فاضية بالكامل'],a:1,why:'المتصفح ما لقى ملف بهذا الاسم والامتداد، فعرض النص البديل.'},
-  init(c){c.m={img:false,sz:0,bad:false,bg:false};c.lines=null;c.done=null;l5(c,'صفحة فيها عنوان بس. اضغطوا «أضيفوا صورة».',['page'])},
+  quiz:{q:'كتبتما src="WadiGuier.png" والملف الحقيقي WadiGuier.jpg. ماذا سيظهر؟',o:['الصورة عادي','النص البديل alt مكان الصورة','صفحة فارغة بالكامل'],a:1,why:'لم يجد المتصفح ملفاً بهذا الاسم والامتداد، فعرض النص البديل.'},
+  init(c){c.m={img:false,sz:0,bad:false,bg:false};c.lines=null;c.done=null;l5(c,'صفحة فيها عنوان فقط. اضغطا «أضيفا صورة».',['page'])},
   buttons:[
-    {label:'أضيفوا صورة <img>',main:true,fn:async c=>{if(c.m.img){c.no('الصورة موجودة. جرّبوا تغيّروا حجمها.');return}c.m.img=true;l5(c,'أضفتم <img> فيه src (اسم الملف) وalt (نص بديل). لاحظوا إنه ما إله وسم نهاية.',['page'])}},
-    {label:'غيّروا العرض والارتفاع',fn:async c=>{if(!c.m.img){c.no('ما في صورة لسا. أضيفوا <img> أول.');return}c.m.sz=(c.m.sz+1)%3;l5(c,c.m.sz?`حددتم ${SIZES[c.m.sz]} داخل style، فتغيّر حجم الصورة.`:'شلتم الحجم، فرجعت الصورة لحجمها الأصلي.',['ed','page'])}},
-    {label:'غلّطوا امتداد الملف',fn:async c=>{if(!c.m.img){c.no('ما في صورة لسا. أضيفوا <img> أول.');return}c.m.bad=!c.m.bad;l5(c,c.m.bad?'غيّرتم الامتداد لـ .png والملف الحقيقي .jpg، فما انفتحت الصورة وظهر مكانها النص البديل alt.':'رجّعتم الامتداد الصحيح .jpg فرجعت الصورة.',['page'])}},
-    {label:'خلّوها خلفية الصفحة',fn:async c=>{c.m.bg=!c.m.bg;l5(c,c.m.bg?'الخاصية background داخل style وسم <body> خلّت الصورة خلفية للصفحة كلها.':'شلتم صورة الخلفية.',['page'])}}
+    {label:'أضيفا صورة <img>',main:true,fn:async c=>{if(c.m.img){c.no('الصورة موجودة. جرّبا تغيير حجمها.');return}c.m.img=true;l5(c,'أضفتما <img> فيه src (اسم الملف) وalt (نص بديل). لاحظا أنه ليس له وسم نهاية.',['page'])}},
+    {label:'غيّرا العرض والارتفاع',fn:async c=>{if(!c.m.img){c.no('لا توجد صورة بعد. أضيفا <img> أول.');return}c.m.sz=(c.m.sz+1)%3;l5(c,c.m.sz?`حددتما ${SIZES[c.m.sz]} داخل style، فتغيّر حجم الصورة.`:'حذفتما الحجم، فعادت الصورة إلى حجمها الأصلي.',['ed','page'])}},
+    {label:'اكتبا امتداداً خاطئاً',fn:async c=>{if(!c.m.img){c.no('لا توجد صورة بعد. أضيفا <img> أول.');return}c.m.bad=!c.m.bad;l5(c,c.m.bad?'غيّرتما الامتداد إلى .png والملف الحقيقي .jpg، فلم تُفتح الصورة وظهر مكانها النص البديل alt.':'أعدتما الامتداد الصحيح .jpg فعادت الصورة.',['page'])}},
+    {label:'اجعلاها خلفية الصفحة',fn:async c=>{c.m.bg=!c.m.bg;l5(c,c.m.bg?'الخاصية background داخل style وسم <body> جعلت الصورة خلفية للصفحة كلها.':'حذفتما صورة الخلفية.',['page'])}}
   ]};
 
 /* ---------- L6: multimedia and hyperlinks ---------- */
@@ -369,21 +369,21 @@ function l6(c,msg,lit){const m=c.m,old=c.lines||[];const L=['<html lang="ar" dir
   if(m.aud)L.push('  <audio controls>','    <source src="water.mp3" type="audio/mp3">','  </audio>');
   L.push('</body>','</html>');c.lines=L;c.$('burl').textContent='index.html';
   renderDoc(c,L,diff(old,L),{after:pg=>{pg.querySelectorAll('a').forEach(a=>{a.style.display='block';a.style.margin='6px 0';a.onclick=e=>{e.preventDefault();const h=a.getAttribute('href');
-    if(h.startsWith('http')){c.lit(['page']);c.say('هذا رابط خارجي: بيفتح موقع ثاني (alrai.com) خارج موقعكم. href فيها العنوان الكامل.')}
-    else{c.$('burl').textContent='facts.html';c.$('btab').textContent='حقائق';c.$('page').innerHTML='<h2>حقائق عن الوادي</h2><p>هذه صفحة ثانية داخل نفس الموقع.</p><a href="#" id="back">← رجوع للصفحة الرئيسية</a>';c.$('back').onclick=ev=>{ev.preventDefault();c.lines=null;l6(c,'رجعتم للصفحة الرئيسية برابط داخلي.',['page'])};c.say('هذا رابط داخلي: نقلكم لصفحة facts.html داخل نفس الموقع. href فيها اسم الملف بس.')}}})}});
+    if(h.startsWith('http')){c.lit(['page']);c.say('هذا رابط خارجي: يفتح موقعاً آخر (alrai.com) خارج موقعكما. في href العنوان الكامل.')}
+    else{c.$('burl').textContent='facts.html';c.$('btab').textContent='حقائق';c.$('page').innerHTML='<h2>حقائق عن الوادي</h2><p>هذه صفحة أخرى داخل الموقع نفسه.</p><a href="#" id="back">← رجوع للصفحة الرئيسية</a>';c.$('back').onclick=ev=>{ev.preventDefault();c.lines=null;l6(c,'رجعتما إلى الصفحة الرئيسية برابط داخلي.',['page'])};c.say('هذا رابط داخلي: نقلكما إلى صفحة facts.html داخل الموقع نفسه. في href اسم الملف فقط.')}}})}});
   c.lit(lit);c.say(msg);if(m.ext&&m.int&&m.vid&&m.aud)c.quiz()}
-const S6={tab:'٦ الوسائط والروابط',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس السادس',title:'الوسائط المتعددة والارتباطات التشعّبية',sub:'أضيفوا روابط وفيديو وصوت، وجرّبوا تضغطوا الروابط بالمتصفح',
+const S6={tab:'٦ الوسائط والروابط',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس السادس',title:'الوسائط المتعددة والارتباطات التشعّبية',sub:'أضيفا روابط وفيديو وصوتاً، وجرّبا الضغط على الروابط في المتصفح',
   foot:'من كتاب المهارات الرقمية للصف العاشر، الفصل الأول، الوحدة الثانية، ص ١٦٩–١٧٩ (الأمثلة من الكتاب). الفيديو والصوت غير موجودين فعلياً في المحاكي.',
   html:twoPanes,
-  rules:[{t:'الوسم <a> ينشئ رابطاً تشعبياً، والسمة href تحدد وجهته.',lit:['ed']},{t:'الرابط الخارجي فيه عنوان موقع كامل، والداخلي فيه اسم صفحة من نفس الموقع.',lit:['page']},{t:'<video> للفيديو و<audio> للصوت، وcontrols بتظهر أزرار التشغيل، و<source> فيه الملف وامتداده (mp4، mp3).',lit:['ed','page']}],
+  rules:[{t:'الوسم <a> ينشئ رابطاً تشعبياً، والسمة href تحدد وجهته.',lit:['ed']},{t:'في الرابط الخارجي عنوان موقع كامل، وفي الداخلي اسم صفحة من الموقع نفسه.',lit:['page']},{t:'<video> للفيديو و<audio> للصوت، وcontrols تُظهر أزرار التشغيل، و<source> فيه الملف وامتداده (mp4، mp3).',lit:['ed','page']}],
   chart:'رابط خارجي · رابط داخلي · فيديو · صوت (بأي ترتيب)',
-  quiz:{q:'أي رابط بيفتح صفحة من نفس موقعك؟',o:['<a href="https://alrai.com/...">','<a href="facts.html">','<video src="facts.html">'],a:1,why:'href فيها اسم صفحة من ملفات الموقع نفسه، فهو رابط داخلي.'},
-  init(c){c.m={ext:false,int:false,vid:false,aud:false};c.lines=null;l6(c,'صفحة فيها عنوان بس. أضيفوا رابط أو وسيط.',['page'])},
+  quiz:{q:'أي رابط يفتح صفحة من موقعكما نفسه؟',o:['<a href="https://alrai.com/...">','<a href="facts.html">','<video src="facts.html">'],a:1,why:'في href اسم صفحة من ملفات الموقع نفسه، فهو رابط داخلي.'},
+  init(c){c.m={ext:false,int:false,vid:false,aud:false};c.lines=null;l6(c,'صفحة فيها عنوان فقط. أضيفا رابطاً أو وسيطاً.',['page'])},
   buttons:[
-    {label:'رابط خارجي <a href>',main:true,fn:async c=>{if(c.m.ext){c.no('الرابط الخارجي موجود. اضغطوه بالمتصفح.');return}c.m.ext=true;l6(c,'أضفتم رابط خارجي. اضغطوا عليه بالمتصفح وشوفوا.',['ed'])}},
-    {label:'رابط داخلي لصفحة ثانية',fn:async c=>{if(c.m.int){c.no('الرابط الداخلي موجود. اضغطوه بالمتصفح.');return}c.m.int=true;l6(c,'أضفتم رابط داخلي لصفحة facts.html. اضغطوا عليه بالمتصفح.',['ed'])}},
-    {label:'أضيفوا فيديو <video>',fn:async c=>{if(c.m.vid){c.no('الفيديو موجود.');return}c.m.vid=true;l6(c,'أضفتم <video> بالعرض والارتفاع وcontrols، والملف داخل <source> بامتداد mp4.',['ed','page'])}},
-    {label:'أضيفوا صوت <audio>',fn:async c=>{if(c.m.aud){c.no('الصوت موجود.');return}c.m.aud=true;l6(c,'أضفتم <audio controls>، فظهر مشغّل صوت. الملف water.mp3 داخل <source>.',['ed','page'])}}
+    {label:'رابط خارجي <a href>',main:true,fn:async c=>{if(c.m.ext){c.no('الرابط الخارجي موجود. اضغطاه في المتصفح.');return}c.m.ext=true;l6(c,'أضفتما رابطاً خارجياً. اضغطا عليه في المتصفح ولاحظا.',['ed'])}},
+    {label:'رابط داخلي لصفحة أخرى',fn:async c=>{if(c.m.int){c.no('الرابط الداخلي موجود. اضغطاه في المتصفح.');return}c.m.int=true;l6(c,'أضفتما رابطاً داخلياً إلى صفحة facts.html. اضغطا عليه في المتصفح.',['ed'])}},
+    {label:'أضيفا فيديو <video>',fn:async c=>{if(c.m.vid){c.no('الفيديو موجود.');return}c.m.vid=true;l6(c,'أضفتما <video> بالعرض والارتفاع وcontrols، والملف داخل <source> بامتداد mp4.',['ed','page'])}},
+    {label:'أضيفا صوتاً <audio>',fn:async c=>{if(c.m.aud){c.no('الصوت موجود.');return}c.m.aud=true;l6(c,'أضفتما <audio controls>، فظهر مشغّل صوت. الملف water.mp3 داخل <source>.',['ed','page'])}}
   ]};
 
 /* ---------- L7: tables ---------- */
@@ -391,18 +391,18 @@ const GOV=[['عمّان','الوسط'],['إربد','الشمال'],['الكرك'
 function l7(c,msg,lit){const m=c.m,old=c.lines||[];const L=['<html lang="ar" dir="rtl">','<head><title>المحافظات الأردنية</title></head>','<body>'];
   if(m.t){L.push('  <table border="1">');if(m.cap)L.push('    <caption>المحافظات الأردنية</caption>');if(m.h)L.push('    <tr><th>اسم المحافظة</th><th>الموقع الجغرافي</th></tr>');for(let i=0;i<m.r;i++)L.push(`    <tr><td>${GOV[i][0]}</td><td>${GOV[i][1]}</td></tr>`);L.push('  </table>')}
   L.push('</body>','</html>');c.lines=L;renderDoc(c,L,diff(old,L),{after:pg=>pg.querySelectorAll('td,th').forEach(x=>x.style.padding='4px 10px')});c.lit(lit);c.say(msg);if(m.cap&&m.h&&m.r>=2)c.quiz()}
-const S7={tab:'٧ الجداول',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس السابع',title:'الجداول',sub:'ابنوا جدول المحافظات صف صف',
+const S7={tab:'٧ الجداول',kicker:'المهارات الرقمية · الصف العاشر · الوحدة الثانية · الدرس السابع',title:'الجداول',sub:'ابنيا جدول المحافظات صفاً صفاً',
   foot:'من كتاب المهارات الرقمية للصف العاشر، الفصل الأول، الوحدة الثانية، ص ١٨٠–١٩٨ (مثال المحافظات من الكتاب، بعمودين فقط).',
   html:twoPanes,
   rules:[{t:'<table> حاوية الجدول، و<tr> صف، و<th> خلية عنوان، و<td> خلية بيانات.',lit:['ed']},{t:'<caption> عنوان الجدول ويظهر فوقه.',lit:['page']},{t:'border يرسم حدود الجدول.',lit:['page']}],
   chart:'<table> ← <tr><th> + <tr><td> × ٣ + <caption>',
-  quiz:{q:'أي وسم بنستخدمه لخلية البيانات العادية؟',o:['<th>','<td>','<tr>'],a:1,why:'<td> خلية بيانات، و<th> خلية عنوان، و<tr> صف كامل.'},
-  init(c){c.m={t:false,cap:false,h:false,r:0};c.lines=null;l7(c,'صفحة فاضية. ابدؤوا بـ <table>.',['ed'])},
+  quiz:{q:'أي وسم نستخدمه لخلية البيانات العادية؟',o:['<th>','<td>','<tr>'],a:1,why:'<td> خلية بيانات، و<th> خلية عنوان، و<tr> صف كامل.'},
+  init(c){c.m={t:false,cap:false,h:false,r:0};c.lines=null;l7(c,'صفحة فارغة. ابدآ بـ <table>.',['ed'])},
   buttons:[
-    {label:'أضيفوا <table>',main:true,fn:async c=>{if(c.m.t){c.no('الجدول موجود. أضيفوا صفوفه.');return}c.m.t=true;l7(c,'أضفتم <table border="1">. لسا فاضي، أضيفوا صفوف.',['ed'])}},
-    {label:'صف العناوين <tr><th>',fn:async c=>{if(!c.m.t){c.no('الصفوف لازم تكون داخل <table>. أضيفوه أول.');return}if(c.m.h){c.no('صف العناوين موجود.');return}c.m.h=true;l7(c,'صف عناوين: كل <th> خلية عنوان، والمتصفح بيعرضها بخط غامق.',['page'])}},
-    {label:'صف بيانات <tr><td>',fn:async c=>{if(!c.m.t){c.no('الصفوف لازم تكون داخل <table>. أضيفوه أول.');return}if(c.m.r>=3){c.no('خلصت المحافظات بالمثال.');return}c.m.r++;l7(c,`أضفتم صف بيانات لمحافظة ${GOV[c.m.r-1][0]}: كل <td> خلية.`,['page'])}},
-    {label:'عنوان الجدول <caption>',fn:async c=>{if(!c.m.t){c.no('<caption> بينكتب داخل <table>. أضيفوه أول.');return}if(c.m.cap){c.no('العنوان موجود.');return}c.m.cap=true;l7(c,'<caption> ظهر كعنوان فوق الجدول.',['page'])}}
+    {label:'أضيفا <table>',main:true,fn:async c=>{if(c.m.t){c.no('الجدول موجود. أضيفا صفوفه.');return}c.m.t=true;l7(c,'أضفتما <table border="1">. ما زال فارغاً، أضيفا صفوفاً.',['ed'])}},
+    {label:'صف العناوين <tr><th>',fn:async c=>{if(!c.m.t){c.no('يجب أن تكون الصفوف داخل <table>. أضيفاه أولاً.');return}if(c.m.h){c.no('صف العناوين موجود.');return}c.m.h=true;l7(c,'صف عناوين: كل <th> خلية عنوان، ويعرضها المتصفح بخط غامق.',['page'])}},
+    {label:'صف بيانات <tr><td>',fn:async c=>{if(!c.m.t){c.no('يجب أن تكون الصفوف داخل <table>. أضيفاه أولاً.');return}if(c.m.r>=3){c.no('انتهت المحافظات الموجودة في المثال.');return}c.m.r++;l7(c,`أضفتما صف بيانات لمحافظة ${GOV[c.m.r-1][0]}: كل <td> خلية.`,['page'])}},
+    {label:'عنوان الجدول <caption>',fn:async c=>{if(!c.m.t){c.no('<caption> يُكتب داخل <table>. أضيفاه أولاً.');return}if(c.m.cap){c.no('العنوان موجود.');return}c.m.cap=true;l7(c,'<caption> ظهر عنواناً فوق الجدول.',['page'])}}
   ]};
 
 const SHEETS=[S1,S2,S3,S4,S5,S6,S7];
