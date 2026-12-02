@@ -92,6 +92,12 @@ svg text{font-family:'Marhey','Segoe UI',Tahoma,sans-serif;fill:#2C2C2A}
 #card .qcard b{font-size:26px}
 .qq{font-size:16px;margin:8px 0;color:#444441}
 .small{font-size:14px;color:#5F5E5A}
+.pop{transform-box:view-box;transform-origin:500px 520px;animation:pop .5s cubic-bezier(.3,1.4,.5,1) backwards}
+@keyframes pop{from{transform:scale(.15);opacity:0}}
+.grow{stroke-dasharray:1;stroke-dashoffset:1;animation:grow .45s ease-out forwards}@keyframes grow{to{stroke-dashoffset:0}}
+.leaf:hover rect{stroke-width:6}
+.mob{display:none}
+@media (max-width:600px){.mob{display:flex}h3.mob{display:block}}
 button.big{display:block;margin:6px auto;font:inherit;font-size:18px;padding:10px 26px;border-radius:10px;border:1.8px solid #2C2C2A;background:#2C2C2A;color:#F6F1E7;cursor:pointer}
 @media (max-width:600px){.chip{font-size:15px;padding:7px 11px}#card .qcard{font-size:17px}}
 </style>
@@ -110,12 +116,14 @@ const PAL=[['#E6F1FB','#185FA5'],['#E1F5EE','#0F6E56'],['#FAEEDA','#854F0B'],['#
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const N=D.lessons.length, CX=500, CY=500, R=340, NR=N>6?126:138;
 const seen=D.lessons.map(l=>l.c.map(()=>false));
-let mode='explore', cur=-1, tr=null;
+let mode='explore', cur=-1, tr=null, anim=true;
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function split2(s){const w=s.split(' ');if(w.length<2||s.length<9)return[s];let best=1,bd=1e9;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),d=Math.abs(a.length-b.length);if(d<bd){bd=d;best=i}}return[w.slice(0,best).join(' '),w.slice(best).join(' ')]}
 function pos(i){const a=-Math.PI/2+i*2*Math.PI/N;return[CX+R*Math.cos(a),CY+R*Math.sin(a)]}
 function arc(i){const t=seen[i].filter(Boolean).length/seen[i].length;if(!t)return'';const r=NR+9,[x,y]=pos(i);if(t>=1)return`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#0F6E56" stroke-width="7"/>`;const e=-Math.PI/2+t*2*Math.PI;return`<path d="M${x} ${y-r}A${r} ${r} 0 ${t>.5?1:0} 1 ${x+r*Math.cos(e)} ${y+r*Math.sin(e)}" fill="none" stroke="#0F6E56" stroke-width="7" stroke-linecap="round"/>`}
 function drawMap(){
+  if(mode==='explore'&&cur>=0)return drawLesson(cur);
+  const P=anim?'pop':'';anim=false;
   let s='';
   D.lessons.forEach((l,i)=>{const[x,y]=pos(i),[f,k]=PAL[i%7],on=cur===i;const mx=(CX+x)/2+(y-CY)*.12,my=(CY+y)/2-(x-CX)*.12;
     s+=`<path d="M${CX} ${CY}Q${mx} ${my} ${x} ${y}" fill="none" stroke="${k}" stroke-width="${on?16:9}" stroke-linecap="round" opacity="${cur<0||on?1:.3}" filter="url(#hand)"/>`});
@@ -123,7 +131,7 @@ function drawMap(){
   const ut=split2(D.unit);ut.forEach((t,j)=>s+=`<text x="${CX}" y="${CY-6+(j-(ut.length-1)/2)*50}" text-anchor="middle" dominant-baseline="middle" style="font-family:'Aref Ruqaa','Marhey',serif;font-weight:700;font-size:40px;fill:#F6F1E7">${escT(t)}</text>`);
   s+=`<text x="${CX}" y="${CY+(ut.length>1?92:58)}" text-anchor="middle" style="font-size:24px;fill:#D3D1C7">الصف ${D.grade}</text></g>`;
   D.lessons.forEach((l,i)=>{const[x,y]=pos(i),[f,k]=PAL[i%7],on=cur===i;
-    s+=`<g class="node" data-i="${i}" style="cursor:pointer" opacity="${cur<0||on||mode==='train'?1:.55}">`+arc(i)+
+    s+=`<g class="node ${P}" data-i="${i}" style="cursor:pointer;animation-delay:${i*50}ms" opacity="${cur<0||on||mode==='train'?1:.55}">`+arc(i)+
     `<circle cx="${x}" cy="${y}" r="${NR}" fill="${f}" stroke="${on?'#E24B4A':k}" stroke-width="${on?6:3}" filter="url(#hand)"/>`+
     `<text x="${x}" y="${y-NR+40}" text-anchor="middle" style="font-size:27px;fill:${k}">الدرس ${AR(i+1)}</text>`;
     const ln=split2(l.n);ln.forEach((t,j)=>s+=`<text x="${x}" y="${y+10+(j-(ln.length-1)/2)*44}" text-anchor="middle" dominant-baseline="middle" style="font-size:${l.n.length>16?33:38}px;fill:#2C2C2A">${escT(t)}</text>`);
@@ -131,13 +139,29 @@ function drawMap(){
   const svg=document.getElementById('map');svg.innerHTML=s;
   svg.querySelectorAll('.node').forEach(g=>g.onclick=()=>tapNode(+g.dataset.i));
 }
+function drawLesson(i){
+  const P=anim?'pop':'',G=anim?'grow':'';anim=false;const l=D.lessons[i],[f,k]=PAL[i%7],n=l.c.length,cx=500,cy=530,RL=340;
+  let s=`<g class="back" style="cursor:pointer"><rect x="700" y="22" width="270" height="62" rx="31" fill="#2C2C2A"/><text x="835" y="55" text-anchor="middle" dominant-baseline="middle" style="font-size:27px;fill:#F6F1E7">↩ كل الدروس</text></g>`;
+  let br='',lv='';
+  l.c.forEach((c,j)=>{const a=-Math.PI/2+j*2*Math.PI/n,x=cx+RL*Math.cos(a),y=cy+RL*Math.sin(a);
+    br+=`<path class="${G}" d="M${cx} ${cy}L${x} ${y}" fill="none" stroke="${k}" stroke-width="8" stroke-linecap="round" pathLength="1" style="animation-delay:${j*70}ms" filter="url(#hand)"/>`;
+    const ln=split2((seen[i][j]?'✓ ':'')+c[0]),ml=Math.max(...ln.map(t=>t.length)),fs=Math.min(32,Math.round(230/(.55*ml))),w=n>6?240:256,h=ln.length>1?112:84;
+    lv+=`<g class="leaf ${P}" data-j="${j}" style="cursor:pointer;animation-delay:${120+j*70}ms"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="26" fill="${seen[i][j]?'#FFFDF7':f}" stroke="${k}" stroke-width="3.5" ${seen[i][j]?'stroke-dasharray="9 6"':''} filter="url(#hand)"/>`+
+      ln.map((t,q)=>`<text x="${x}" y="${y+(q-(ln.length-1)/2)*(fs+8)}" text-anchor="middle" dominant-baseline="middle" style="font-size:${fs}px;fill:#2C2C2A">${escT(t)}</text>`).join('')+'</g>'});
+  s+=br+`<g class="center ${P}" style="cursor:pointer"><circle cx="${cx}" cy="${cy}" r="140" fill="${f}" stroke="#E24B4A" stroke-width="6" filter="url(#hand)"/><text x="${cx}" y="${cy-80}" text-anchor="middle" style="font-size:26px;fill:${k}">الدرس ${AR(i+1)}</text>`;
+  const ln=split2(l.n);ln.forEach((t,q)=>s+=`<text x="${cx}" y="${cy+(q-(ln.length-1)/2)*44}" text-anchor="middle" dominant-baseline="middle" style="font-size:${l.n.length>16?34:38}px;fill:#2C2C2A">${escT(t)}</text>`);
+  s+=`<text x="${cx}" y="${cy+100}" text-anchor="middle" style="font-size:24px;fill:#5F5E5A">شاهدتما ${AR(seen[i].filter(Boolean).length)} من ${AR(n)}</text></g>`+lv;
+  const svg=document.getElementById('map');svg.innerHTML=s;
+  svg.querySelectorAll('.leaf').forEach(g=>g.onclick=()=>openConcept(i,+g.dataset.j));
+  svg.querySelector('.back').onclick=svg.querySelector('.center').onclick=()=>{cur=-1;anim=true;drawMap();panel()};
+}
 function total(){return AR(seen.flat().filter(Boolean).length)+' من '+AR(seen.flat().length)}
 function panel(){
   const p=document.getElementById('panel');
   if(mode==='train'){p.innerHTML='';return}
-  if(cur<0){p.innerHTML=`<p class="hint">اضغطا على أي درس في الخريطة لتظهر مفاهيمه، ثم اضغطا على المفهوم لتقرأا شرحه ومثالاً عليه.</p>`;return}
+  if(cur<0){p.innerHTML=`<p class="hint">اضغطا على أي درس في الخريطة فيتّسع فرعه وتظهر مفاهيمه، ثم اضغطا على المفهوم لتقرأا شرحه ومثالاً عليه.</p>`;return}
   const l=D.lessons[cur],[f,k]=PAL[cur%7];
-  p.innerHTML=`<h3 style="color:${k}">الدرس ${AR(cur+1)}: ${escT(l.n)} <small>(ص ${l.p})</small></h3><div class="chips">`+
+  p.innerHTML=`<p class="hint">اضغطا على أي مفهوم في الخريطة. للعودة إلى كل الدروس اضغطا «↩ كل الدروس» أو الدائرة الوسطى.</p><h3 style="color:${k}">الدرس ${AR(cur+1)}: ${escT(l.n)} <small>(ص ${l.p})</small></h3><div class="chips mob">`+
    l.c.map((c,j)=>`<button class="chip${seen[cur][j]?' seen':''}" data-j="${j}" style="--f:${f};--k:${k}">${seen[cur][j]?'✓ ':''}${escT(c[0])}</button>`).join('')+'</div>';
   p.querySelectorAll('.chip').forEach(b=>b.onclick=()=>openConcept(cur,+b.dataset.j));
 }
@@ -147,7 +171,7 @@ function openConcept(i,j){const c=D.lessons[i].c[j],[f,k]=PAL[i%7];
     if(seen.flat().every(Boolean))setTimeout(()=>{confetti()},300)}}
 function say(m){document.getElementById('status').textContent=m||(mode==='explore'?`شاهدتما ${total()} مفهوماً. ${seen.flat().every(Boolean)?'أنهيتما الخريطة كلها، جرّبا التدريب الآن.':''}`:'')}
 function tapNode(i){
-  if(mode==='explore'){cur=cur===i?-1:i;drawMap();panel();return}
+  if(mode==='explore'){cur=cur===i?-1:i;anim=true;drawMap();panel();return}
   if(!tr||tr.done||tr.q.type!=='lesson'){const s=document.getElementById('status');s.classList.add('no');s.textContent='ليس الآن: في هذا السؤال اختارا من الخيارات تحت البطاقة، لا من الخريطة.';setTimeout(()=>s.classList.remove('no'),1600);return}
   answer(i===tr.q.li,i);
 }
@@ -189,7 +213,7 @@ function answer(ok,li,btn){
     document.getElementById('mdl').addEventListener('click',ev=>{if(ev.target.id==='mdl')go()});
   },ok?250:450);
 }
-function setMode(m){mode=m;cur=-1;tr=null;closeModal();
+function setMode(m){mode=m;cur=-1;tr=null;anim=true;closeModal();
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
   document.getElementById('card').innerHTML='';drawMap();panel();
   if(m==='train')startTrain();else say();
