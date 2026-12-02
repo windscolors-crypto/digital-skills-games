@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خارطة طريق الامتحان النهائي · البرمجة المتقدّمة بسكراتش · الصف التاسع</title>
+<style>
+:root{--ink:#1d2433;--mute:#5b6579;--line:#d9dee8;--bg:#f3f5f9;--card:#fff;--go:#0f6e56;--goSoft:#e3f4ee;--now:#b4530a;--nowSoft:#fff1df;--accent:#1f4fa3}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Geeza Pro",Arial,sans-serif;line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 60px}
+header{background:var(--accent);color:#fff;border-radius:16px;padding:16px 16px 14px}
+header .k{font-size:13px;opacity:.85}
+header h1{margin:2px 0 4px;font-size:22px;line-height:1.35}
+header p{margin:0;font-size:14px;opacity:.95}
+.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px}
+.bar{height:14px;background:#dfe4ee;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--go);border-radius:99px;transition:width .35s}
+.prog .t{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-top:4px}
+.prog .t b{color:var(--ink)}
+.how{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mute);margin:6px 0 4px}
+.stage{margin-top:18px}
+.stage h2{display:flex;align-items:center;gap:10px;margin:0 0 2px;font-size:18px}
+.stage h2 .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:17px}
+.stage.done h2 .n{background:var(--go)}
+.stage .d{margin:0 44px 8px 0;font-size:14px;color:var(--mute)}
+.item{position:relative;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.item .ti{font-weight:700;font-size:16px}
+.item .su{font-size:14px;color:var(--mute);margin-bottom:10px}
+.item .row{display:flex;gap:8px}
+.item a,.item button{flex:1;min-height:48px;border-radius:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.item a{background:var(--accent);color:#fff;border:2px solid var(--accent)}
+.item button{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.item.now{border-color:var(--now);background:var(--nowSoft)}
+.item.now::before{content:"👈 الخطوة التالية";position:absolute;top:-13px;right:12px;background:var(--now);color:#fff;font-size:13px;font-weight:700;padding:1px 10px;border-radius:99px;animation:bl 1.1s infinite}
+.item.opened:not(.ok) button{border-color:var(--now);color:var(--now);animation:bl 1.1s infinite}
+.item.ok{border-color:var(--go);background:var(--goSoft)}
+.item.ok .ti::before{content:"✓ ";color:var(--go)}
+.item.ok button{background:var(--go);border-color:var(--go);color:#fff}
+.item.ok a{background:#fff;color:var(--accent)}
+@keyframes bl{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.item.now::before,.item.opened:not(.ok) button{animation:none}.bar i{transition:none}}
+.finish{display:none;margin-top:20px;background:var(--go);color:#fff;border-radius:16px;padding:18px;text-align:center}
+.finish.show{display:block}
+.finish b{display:block;font-size:22px}
+footer{margin-top:22px;font-size:13px;color:var(--mute);text-align:center}
+footer button{font:inherit;font-size:13px;background:none;border:none;color:var(--mute);text-decoration:underline;cursor:pointer;padding:8px}
+a:focus-visible,button:focus-visible{outline:3px solid #f0a020;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="k">المهارات الرقمية · الصف التاسع · الوحدة الثانية</div>
+  <h1>خارطة طريق الامتحان النهائي</h1>
+  <p>البرمجة المتقدّمة بسكراتش · ثلاث محطات بالترتيب: الشرح، ثم المراجعة، ثم التدريب على الامتحان</p>
+</header>
+<div class="prog" aria-live="polite">
+  <div class="bar"><i id="fill"></i></div>
+  <div class="t"><span>تمّ <b id="cnt">٠</b> من <b id="tot">٠</b></span><span id="pct">٠٪</span></div>
+</div>
+<div class="how">الطريقة: «فتح» ينقل إلى الرابط. بعد إنهائه العودة إلى هذه الصفحة والضغط على «☐ تمّ الإنجاز»، ثم الانتقال إلى الخطوة التالية. العلامات تُحفظ على هذا الجهاز.</div>
+<main id="list"></main>
+<div class="finish" id="finish"><b>🎉 اكتملت الخارطة</b>كل المحطات منجزة. بالتوفيق في الامتحان النهائي.</div>
+<footer>
+  <div>من كتاب المهارات الرقمية، الفصل الأول، الوحدة الثانية.</div>
+  <button id="reset" type="button">البدء من جديد (مسح كل العلامات)</button>
+</footer>
+</div>
+<script>
+(function(){
+var D={"id": "g9", "base": "https://windscolors-crypto.github.io/digital-skills-games/", "grade": "التاسع", "unit": "البرمجة المتقدّمة بسكراتش", "stages": [["١", "الشرح", "شرح كل مفهوم قبل السؤال عنه، ثم تجربته عمليًا.", [["قبل البدء: مراجعة أساسيات سكراتش", "ما سبق في الصف الثامن", "g9/scratch-review.html"], ["الدرس ١: المتغيّرات البرمجية", "شرح ثم لعبة قصيرة", "g9/u2-l1.html"], ["الدروس ٢–٤ · الجزء ١", "شرح ولعبة: الجمل الشرطية المركّبة والحلقات المتداخلة", "g9/u2-l2-4.html"], ["الدروس ٢–٤ · الجزء ٢", "شرح ولعبة: الدوال البرمجية والروتين الفرعي", "g9/u2-l2-4b.html"], ["شرح عملي: البرنامج خطوة خطوة", "تتبّع الشروط وتركيب الحلقات", "g9/u2-sim.html"]]], ["٢", "المراجعة", "مراجعة سريعة لكل مفاهيم الوحدة مع أرقام صفحات الكتاب.", [["الخريطة الذهنية التفاعلية", "٤ دروس", "g9/u2-mindmap.html"]]], ["٣", "التدريب على الامتحان", "المشروع العملي ١٥ علامة من ٤٠، وهو أول ما يظهر في الامتحان. التدريب هنا على شاشة الامتحان نفسها.", [["تدريب المشروع العملي", "شاشة الامتحان نفسها: التعرّف على الأزرار ثم المهام الخمس", "exams/g9-simulator.html"], ["امتحان تجريبي كامل", "مشروع وأسئلة بشكل الامتحان · لا يُحسب", "exams/"]]]]}, KEY='roadmap-final-'+D.id, st={ok:{},op:{}};
+try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.ok)st=s;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function ar(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
+var list=document.getElementById('list'), items=[];
+D.stages.forEach(function(S,si){
+  var sec=document.createElement('section');sec.className='stage';
+  var h=document.createElement('h2');var n=document.createElement('span');n.className='n';n.textContent=S[0];
+  h.appendChild(n);h.appendChild(document.createTextNode('المحطة '+S[0]+': '+S[1]));sec.appendChild(h);
+  var d=document.createElement('p');d.className='d';d.textContent=S[2];sec.appendChild(d);
+  S[3].forEach(function(it,ii){
+    var id=si+'-'+ii, box=document.createElement('div');box.className='item';
+    var ti=document.createElement('div');ti.className='ti';ti.textContent=it[0];
+    var su=document.createElement('div');su.className='su';su.textContent=it[1];
+    var row=document.createElement('div');row.className='row';
+    var a=document.createElement('a');a.href=D.base+it[2];a.target='_blank';a.rel='noopener';a.textContent='فتح ↗';
+    var b=document.createElement('button');b.type='button';
+    a.addEventListener('click',function(){st.op[id]=1;save();render();});
+    b.addEventListener('click',function(){if(st.ok[id])delete st.ok[id];else st.ok[id]=1;save();render(true);});
+    row.appendChild(a);row.appendChild(b);box.appendChild(ti);box.appendChild(su);box.appendChild(row);sec.appendChild(box);
+    items.push({id:id,box:box,btn:b,sec:sec,title:it[0]});
+  });
+  list.appendChild(sec);
+});
+function render(scroll){
+  var done=0,next=null;
+  items.forEach(function(x){
+    var ok=!!st.ok[x.id];if(ok)done++;else if(!next)next=x;
+    x.box.classList.toggle('ok',ok);x.box.classList.toggle('opened',!!st.op[x.id]);x.box.classList.remove('now');
+    x.btn.textContent=ok?'✓ تمّ':'☐ تمّ الإنجاز';
+    x.btn.setAttribute('aria-pressed',ok?'true':'false');
+    x.btn.setAttribute('aria-label',(ok?'منجز: ':'تحديد كمنجز: ')+x.title);
+  });
+  if(next)next.box.classList.add('now');
+  [].forEach.call(document.querySelectorAll('.stage'),function(sec){
+    var its=items.filter(function(x){return x.sec===sec;});
+    sec.classList.toggle('done',its.every(function(x){return st.ok[x.id];}));
+  });
+  var p=Math.round(done*100/items.length);
+  document.getElementById('fill').style.width=p+'%';
+  document.getElementById('cnt').textContent=ar(done);
+  document.getElementById('tot').textContent=ar(items.length);
+  document.getElementById('pct').textContent=ar(p)+'٪';
+  var fin=document.getElementById('finish');fin.classList.toggle('show',!next);
+  if(scroll){var t=next?next.box:fin;try{t.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){t.scrollIntoView();}}
+}
+document.getElementById('reset').addEventListener('click',function(){
+  var b=this;if(b.dataset.sure){st={ok:{},op:{}};save();delete b.dataset.sure;b.textContent='البدء من جديد (مسح كل العلامات)';render();window.scrollTo(0,0);}
+  else{b.dataset.sure='1';b.textContent='ضغطة ثانية لتأكيد المسح';setTimeout(function(){delete b.dataset.sure;b.textContent='البدء من جديد (مسح كل العلامات)';},4000);}
+});
+render();
+})();
+</script>
+</body>
+</html>
