@@ -825,5 +825,62 @@ let armed=false;$("#reset").onclick=e=>{const b=e.currentTarget;if(!armed){armed
 refresh();
 })();
 </script>
+<!-- addon:popfb v2 -->
+<style id="addon-popfb-css">
+#apOv{position:fixed;inset:0;background:rgba(20,20,30,.45);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px;animation:apIn .2s ease-out}
+#apOv[hidden]{display:none}
+#apBox{max-width:560px;width:100%;background:#fff;border-radius:22px;padding:22px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35);border:4px solid #2e9d58;font:600 18px/1.7 Tahoma,"Segoe UI",sans-serif;color:#222;direction:rtl;text-align:right;animation:apPop .35s cubic-bezier(.2,1.6,.4,1)}
+#apBox.bad{border-color:#d9534f;animation:apShake .45s}
+#apBox .apT{font-size:22px;font-weight:800;margin-bottom:6px}
+#apBox small{display:block;font-weight:500;font-size:16.5px;margin-top:6px}
+#apBox button{margin-top:14px;width:100%;border:0;border-radius:14px;padding:12px;font:800 18px Tahoma,sans-serif;background:#2e9d58;color:#fff;cursor:pointer}
+#apBox.bad button{background:#d9534f}
+.apArrow{position:absolute;z-index:9999;pointer-events:none;background:#f39c12;color:#fff;font:800 15px Tahoma,sans-serif;padding:5px 12px;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.25);white-space:nowrap;animation:apBlink 1s infinite;direction:rtl}
+.apArrow.dn:after{bottom:auto;top:-8px;border-top:0;border-bottom:8px solid #f39c12}
+.apArrow:after{content:"";position:absolute;bottom:-8px;right:50%;transform:translateX(50%);border:8px solid transparent;border-bottom:0;border-top-color:#f39c12}
+@keyframes apIn{from{opacity:0}}@keyframes apPop{from{transform:scale(.6);opacity:0}}
+@keyframes apShake{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes apBlink{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:.35;transform:translateY(-5px)}}
+</style>
+<script>
+(function(){
+ if(window.__apOn)return;window.__apOn=1;
+ const ov=document.createElement("div");ov.id="apOv";ov.hidden=true;ov.innerHTML='<div id="apBox"><div class="apC"></div><button type="button">حسنًا ✔</button></div>';
+ document.body.appendChild(ov);const box=ov.querySelector("#apBox"),cont=ov.querySelector(".apC");
+ const close=()=>{ov.hidden=true;place();};ov.querySelector("button").onclick=close;ov.onclick=e=>{if(e.target===ov)close();};
+ document.addEventListener("keydown",e=>{if(!ov.hidden&&(e.key==="Enter"||e.key==="Escape")){e.preventDefault();close();}},true);
+ let ac;function tone(ok){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const fr=ok?[523,659,784]:[330,262];fr.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type="triangle";g.gain.setValueAtTime(.12,ac.currentTime+i*.11);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.11+.25);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+i*.11);o.stop(ac.currentTime+i*.11+.3);});}catch(e){}}
+ function pop(f){const bad=f.classList.contains("bad");box.className=bad?"bad":"";cont.innerHTML=f.innerHTML;
+   ov.hidden=false;tone(!bad);setTimeout(()=>ov.querySelector("button").focus({preventScroll:true}),50);}
+ const SEL=".fb.show,.feedback.show";
+ const vis=el=>{if(!el||el.disabled)return false;const r=el.getBoundingClientRect();if(!r.width||!r.height)return false;const cs=getComputedStyle(el);return cs.visibility!=="hidden"&&cs.display!=="none";};
+ const NEXT=/التالي|متابعة|تابع|إنهاء|نبدأ|ابدأ|ابدآ|انطلق|السؤال التالي|المحطة التالية|ادخلا|ادخل/;
+ const okBtn=b=>!b.closest("#apOv")&&!/حذف|البدء من جديد|إعادة|تبديل|الأصوات|تخفيف|السابق/.test(b.textContent);
+ function target(){
+   const fbOk=[...document.querySelectorAll(SEL)].find(f=>!f.classList.contains("bad")&&vis(f));
+   const btns=[...document.querySelectorAll("button")].filter(b=>vis(b)&&okBtn(b));
+   if(fbOk){const n=btns.find(b=>NEXT.test(b.textContent));if(n)return [n,"👇 اضغطا هنا للمتابعة"];}
+   const opt=[...document.querySelectorAll(".choice,.opt,.oitem,.tile,.chip")].find(b=>vis(b)&&!b.classList.contains("bad")&&!b.classList.contains("wrong")&&!b.classList.contains("pick")&&!b.classList.contains("right")&&!b.classList.contains("good"));
+   if(opt)return [opt,"👇 اختارا الإجابة"];
+   const fc=[...document.querySelectorAll(".fc:not(.flip)")].find(vis);if(fc)return [fc,"👇 اضغطا هنا للشرح"];
+   const cov=[...document.querySelectorAll(".dk-cov")].find(vis);if(cov)return [cov,"👇 اضغطا هنا للشرح"];
+   const opt2=x=>/2$/.test(x.id)||/الثاني|اختياري|فريق/.test((x.placeholder||"")+((x.closest("label")||{}).textContent||"")+((x.previousElementSibling||{}).textContent||""));
+   const inp=[...document.querySelectorAll("input[type=text],input:not([type]),select")].find(x=>vis(x)&&!x.value&&!x.closest("#apOv")&&!opt2(x));
+   if(inp)return [inp,"✍️ اكتبا هنا"];
+   const n=btns.find(b=>NEXT.test(b.textContent));if(n)return [n,"👇 اضغطا هنا"];
+   const lv=btns.find(b=>b.classList.contains("lvl"));if(lv)return [lv,"👇 اختارا المستوى"];
+   return null;
+ }
+ const ar=document.createElement("div");ar.className="apArrow";ar.textContent="👇 اضغطا هنا";ar.style.display="none";document.body.appendChild(ar);
+ let raf=0;function place(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const T=ov.hidden?target():null;
+   if(!T){ar.style.display="none";return;}const t=T[0];window.__apT=t;ar.textContent=T[1];const r=t.getBoundingClientRect();ar.style.display="block";
+   const w=ar.offsetWidth;const up=r.top>ar.offsetHeight+80;ar.classList.toggle("dn",!up);ar.style.top=(up?r.top+scrollY-ar.offsetHeight-10:r.bottom+scrollY+10)+"px";ar.style.left=Math.max(4,Math.min(r.left+scrollX+r.width/2-w/2,document.documentElement.clientWidth-w-4))+"px";});}
+ let acted=false;document.addEventListener("click",e=>{if(!e.target.closest("#apOv"))acted=true;},true);
+ const seen=new WeakMap();
+ new MutationObserver(()=>{document.querySelectorAll(SEL).forEach(f=>{const h=f.innerHTML;if(h&&seen.get(f)!==h){seen.set(f,h);if(acted)pop(f);}});place();})
+   .observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["class","disabled","hidden","style"]});
+ addEventListener("scroll",place,{passive:true});addEventListener("resize",place);setInterval(place,1500);place();
+})();
+</script>
 </body>
 </html>
