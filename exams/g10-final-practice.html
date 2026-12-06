@@ -268,7 +268,7 @@ mark.kw{background:#FFE58A;color:inherit;border-radius:4px;padding:0 3px;font-we
     <ul class="rules" id="rulesUl">
       <li>🎯 لكلٍّ منكما <b>٢٠ سؤالًا</b> خاصة بها، كل سؤال بـ<b>١٫٦</b> علامة = <b>٣٢</b> علامة.</li>
       <li>🛠️ يبدأ الامتحان بـ<b>مشروع عملي</b> لكلٍّ منكما بالدور داخل صفحة الامتحان (صفحة ويب في محاكي Notepad++)، من ٥ خطوات = <b>٨</b> علامات. لا حاجة لفتح أي برنامج أو صفحة أخرى.</li>
-      <li>⏸ <b>وقت المشروع لا يُحسب من مؤقت الامتحان</b>: المؤقت يتوقف ما دمتِ في المشروع. ويمكنكِ <b>تأجيل المشروع لآخر الامتحان</b>، وما عملتِه يبقى محفوظًا وترجعين لإكماله بعد الأسئلة.</li>
+      <li>⏱ <b>الوقت المقترح للمشروع ١٠ دقائق</b>. ⏸ <b>وقت المشروع لا يُحسب من مؤقت الامتحان</b>: المؤقت يتوقف ما دمتِ في المشروع. ويمكنكِ <b>تأجيل المشروع لآخر الامتحان</b>، وما عملتِه يبقى محفوظًا وترجعين لإكماله بعد الأسئلة.</li>
       <li>🏆 العلامة الكاملة لكلٍّ منكما <b>٤٠</b>، وتُقرَّب إلى أقرب نصف علامة.</li>
       <li>🔄 بعد المشروعين تأتي الأسئلة بالتناوب، واسم صاحبة السؤال يظهر في أعلاه، وتُحسب علامته لها.</li>
       <li>📘🤝 يُسمح باستخدام الكتاب والتعاون بينكما.</li>
@@ -465,7 +465,7 @@ const GC={
  "rules": [
   "🎯 لكلٍّ منكما <b>٢٠ سؤالًا</b> خاصة بها، كل سؤال بـ<b>١٫٦</b> علامة = <b>٣٢</b> علامة.",
   "🛠️ يبدأ الامتحان بـ<b>مشروع عملي</b> لكلٍّ منكما بالدور داخل صفحة الامتحان (صفحة ويب في محاكي Notepad++)، من ٥ خطوات = <b>٨</b> علامات. لا حاجة لفتح أي برنامج أو صفحة أخرى.",
-  "⏸ <b>وقت المشروع لا يُحسب من مؤقت الامتحان</b>: المؤقت يتوقف ما دمتِ في المشروع. ويمكنكِ <b>تأجيل المشروع لآخر الامتحان</b>، وما عملتِه يبقى محفوظًا وترجعين لإكماله بعد الأسئلة.",
+  "⏱ <b>الوقت المقترح للمشروع ١٠ دقائق</b>. ⏸ <b>وقت المشروع لا يُحسب من مؤقت الامتحان</b>: المؤقت يتوقف ما دمتِ في المشروع. ويمكنكِ <b>تأجيل المشروع لآخر الامتحان</b>، وما عملتِه يبقى محفوظًا وترجعين لإكماله بعد الأسئلة.",
   "🏆 العلامة الكاملة لكلٍّ منكما <b>٤٠</b>، وتُقرَّب إلى أقرب نصف علامة.",
   "🔄 بعد المشروعين تأتي الأسئلة بالتناوب، واسم صاحبة السؤال يظهر في أعلاه، وتُحسب علامته لها.",
   "📘🤝 يُسمح باستخدام الكتاب والتعاون بينكما.",
@@ -800,7 +800,7 @@ function runExam(){
 }
 
 function FAST_OK(c){const t=c.q.t,min=(t==="tf"||t==="easytf")?5000:(t==="match"||t==="order")?15000:t==="app"?10000:8000;return S.qt0&&(NOW()-S.qt0)<min;}
-const QLIM=t=>t==="sim"?720000:(t==="task"||t==="match"||t==="order")?180000:120000;
+const QLIM=t=>t==="sim"?1200000:(t==="task"||t==="match"||t==="order")?180000:120000;
 function tick(){
   if(!S||S.done)return;
   {const n=NOW();const onSim=CUR&&CUR.q&&CUR.q.t==="sim";if(onSim&&S.lastT){const d=Math.min(n-S.lastT,3000);if(d>0)S.deadline+=d;}S.lastT=n;if(onSim&&(!tick.sv||n-tick.sv>5000)){tick.sv=n;save();}}
@@ -817,6 +817,7 @@ function tick(){
     const qm=Math.floor(ql/60000),qs=Math.floor(ql%60000/1000);
     $("qTm").innerHTML="⏱ وقت هذا السؤال: "+AR(qm)+":"+AR(String(qs).padStart(2,"0"))+(CUR.it.back?'<span class="bk">↩️ سؤال مؤجَّل — آخر فرصة</span>':"");
     $("qTm").classList.toggle("low",ql<30000);
+    if(CUR.q.t==="sim"){const sh=ql-600000;if(sh>0){const a=Math.floor(sh/60000),b2=Math.floor(sh%60000/1000);$("qTm").innerHTML="⏱ الوقت المقترح للمشروع: "+AR(a)+":"+AR(String(b2).padStart(2,"0"))+(sh<180000?" — تضايل الوقت، أسرعي":"");$("qTm").classList.toggle("low",sh<180000);}else{$("qTm").innerHTML="⏰ انتهى الوقت المقترح — أنهي المشروع وسلّميه حالًا";$("qTm").classList.add("low");}}
     if(ql<=0&&!tick.busy){tick.busy=true;$("cfBox").classList.add("hide");
       if(CUR.val!==null){toast("⏱ انتهى وقت السؤال، واعتُمدت الإجابة المختارة");commitQ(false);}
       else if(!CUR.it.back){toast("⏱ انتهى وقت السؤال، وسيرجع لكِ في آخر الامتحان");deferQ();}
@@ -1030,12 +1031,13 @@ function finish(timeUp){
     const T=totals();
     S.res=T.map((t,k)=>({name:S.names[k],score:scoreStr(t.sc*QM)}));
     S.res.forEach(r=>{r.base=r.score;r.code=sig(r.name,r.score);});
+    S.res.forEach((r,k)=>{const i=S.seq.findIndex(x=>x.s===k&&x.id===SIM_ID);r.proj=i<0?0:Math.round(grade(S.seq[i],S.ans[i])*10)/10;});
     const bp=shuffle(BONUS.map(b=>b.id));
     S.bonus=GC.noBonus?[]:S.names.map((_,k)=>({id:bp[k%bp.length],st:"new",ans:[null,null],perm:[shuffle([0,1,2,3]),shuffle([0,1,2,3])]}));
     save();
     const log=CFG.practice?[]:getLog();
     S.res.forEach((r,k)=>r.logIdx=log.length+k);
-    S.res.forEach((r,k)=>log.push({date:new Date(S.end).toLocaleString("en-GB",{timeZone:"Asia/Amman"}),sec:CFG.grade+" "+S.sec,name:r.name,score:r.score,code:r.code,answered:S.seq.filter((x,i)=>x.s===k&&S.ans[i]!==undefined).length,shot:(S.shots||{})[k]||null,easy:!!(S.easy&&S.easy[k])}));
+    S.res.forEach((r,k)=>log.push({date:new Date(S.end).toLocaleString("en-GB",{timeZone:"Asia/Amman"}),sec:CFG.grade+" "+S.sec,name:r.name,score:r.score,code:r.code,answered:S.seq.filter((x,i)=>x.s===k&&S.ans[i]!==undefined).length,shot:(S.shots||{})[k]||null,easy:!!(S.easy&&S.easy[k]),proj:r.proj}));
     if(!CFG.practice)try{localStorage.setItem(LOG,JSON.stringify(log));}catch(e){for(const r of log){if(r.shot){r.shot=null;try{localStorage.setItem(LOG,JSON.stringify(log));break;}catch(e2){}}}}
   }
   renderEnd();
@@ -1046,7 +1048,8 @@ function formLink(r){
   u.searchParams.set(CFG.form.f.name,r.name);
   u.searchParams.set(CFG.form.f.cls,CFG.grade+" "+S.sec);
   const k=S.res.indexOf(r);
-  u.searchParams.set(CFG.form.f.level,CFG.examName+" · رمز "+r.code+((S.easy&&S.easy[k])?" · دعم":""));
+  if(r.proj===undefined&&S&&S.seq){const i=S.seq.findIndex(x=>x.s===k&&x.id===SIM_ID);if(i>=0)r.proj=Math.round(grade(S.seq[i],S.ans[i])*10)/10;}
+  u.searchParams.set(CFG.form.f.level,CFG.examName+" · رمز "+r.code+((S.easy&&S.easy[k])?" · دعم":"")+(r.proj!==undefined?" · مشروع "+r.proj+"/"+SIM_PTS:""));
   u.searchParams.set(CFG.form.f.score,r.score);
   return u.toString();
 }
@@ -1136,7 +1139,7 @@ $("btnTeacher").onclick=$("btnTeacher2").onclick=()=>askPin(openTeacher);
 $("btnNextPair").onclick=()=>{
   if(S&&S.res&&!CFG.practice&&sendOpen()){const un=S.res.filter(r=>!r.sent);if(un.length){toast("⚠️ لا يمكن الانتقال قبل إرسال علامة: "+un.map(r=>r.name.split(" ")[0]).join(" و"));return;}}ask("هل أرسلت كلٌّ منكما علامتها؟ بعد الانتقال لن تظهر هذه الشاشة مرة أخرى.",()=>{localStorage.removeItem(KEY);S=null;renderEnd.fired=false;["n1","n2"].forEach(i=>{$(i).innerHTML='<option value="">— اختاري الشعبة أولًا —</option>';$(i).disabled=true;});$("winInfo").textContent="";document.querySelectorAll(".secs button").forEach(x=>x.classList.remove("on"));show("scrStart");});};
 function openTeacher(){show("scrTeacher");renderLog();}
-function logLink(r){const u=new URL(CFG.form.url);u.searchParams.set(CFG.form.f.name,r.name);u.searchParams.set(CFG.form.f.cls,r.sec);u.searchParams.set(CFG.form.f.level,CFG.examName+" · رمز "+r.code+(r.easy?" · دعم":"")+" · من أداة المعلمة");u.searchParams.set(CFG.form.f.score,r.score);return u.toString();}
+function logLink(r){const u=new URL(CFG.form.url);u.searchParams.set(CFG.form.f.name,r.name);u.searchParams.set(CFG.form.f.cls,r.sec);u.searchParams.set(CFG.form.f.level,CFG.examName+" · رمز "+r.code+(r.easy?" · دعم":"")+(r.proj!==undefined?" · مشروع "+r.proj+"/"+SIM_PTS:"")+" · من أداة المعلمة");u.searchParams.set(CFG.form.f.score,r.score);return u.toString();}
 function renderLog(){
   const L=getLog();
   $("tInfo").textContent="عدد النتائج المحفوظة على هذا الجهاز: "+AR(L.length)+(S&&!S.done?" · يوجد امتحان جارٍ.":"");
