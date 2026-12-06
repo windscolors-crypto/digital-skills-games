@@ -268,6 +268,7 @@ mark.kw{background:#FFE58A;color:inherit;border-radius:4px;padding:0 3px;font-we
     <ul class="rules" id="rulesUl">
       <li>🎯 لكلٍّ منكما <b>٢٠ سؤالًا</b> خاصة بها، كل سؤال بـ<b>١٫٦</b> علامة = <b>٣٢</b> علامة.</li>
       <li>🛠️ يبدأ الامتحان بـ<b>مشروع عملي</b> لكلٍّ منكما بالدور داخل صفحة الامتحان (تصميم شبكة في أداة تصميم الشبكات)، من ٥ خطوات = <b>٨</b> علامات. لا حاجة لفتح أي برنامج أو صفحة أخرى.</li>
+      <li>⏸ <b>وقت المشروع لا يُحسب من مؤقت الامتحان</b>: المؤقت يتوقف ما دمتِ في المشروع. ويمكنكِ <b>تأجيل المشروع لآخر الامتحان</b>، وما عملتِه يبقى محفوظًا وترجعين لإكماله بعد الأسئلة.</li>
       <li>🏆 العلامة الكاملة لكلٍّ منكما <b>٤٠</b>، وتُقرَّب إلى أقرب نصف علامة.</li>
       <li>🔄 بعد المشروعين تأتي الأسئلة بالتناوب، واسم صاحبة السؤال يظهر في أعلاه، وتُحسب علامته لها.</li>
       <li>📘🤝 يُسمح باستخدام الكتاب والتعاون بينكما.</li>
@@ -470,6 +471,7 @@ const GC={
  "rules": [
   "🎯 لكلٍّ منكما <b>٢٠ سؤالًا</b> خاصة بها، كل سؤال بـ<b>١٫٦</b> علامة = <b>٣٢</b> علامة.",
   "🛠️ يبدأ الامتحان بـ<b>مشروع عملي</b> لكلٍّ منكما بالدور داخل صفحة الامتحان (تصميم شبكة في أداة تصميم الشبكات)، من ٥ خطوات = <b>٨</b> علامات. لا حاجة لفتح أي برنامج أو صفحة أخرى.",
+  "⏸ <b>وقت المشروع لا يُحسب من مؤقت الامتحان</b>: المؤقت يتوقف ما دمتِ في المشروع. ويمكنكِ <b>تأجيل المشروع لآخر الامتحان</b>، وما عملتِه يبقى محفوظًا وترجعين لإكماله بعد الأسئلة.",
   "🏆 العلامة الكاملة لكلٍّ منكما <b>٤٠</b>، وتُقرَّب إلى أقرب نصف علامة.",
   "🔄 بعد المشروعين تأتي الأسئلة بالتناوب، واسم صاحبة السؤال يظهر في أعلاه، وتُحسب علامته لها.",
   "📘🤝 يُسمح باستخدام الكتاب والتعاون بينكما.",
@@ -586,7 +588,7 @@ function renderSim(body,it,btn){
   if(!state){state=SIM.init(v);S.draft[S.idx]=state;save();}
   CUR.val=state;btn.disabled=false;
   btn.textContent="✔ تسليم المشروع وإنهاء دوري";
-  $("btnSkip").classList.add("hide");$("skipNote").classList.add("hide");
+  if(it.back){$("btnSkip").classList.add("hide");}else{$("btnSkip").classList.remove("hide");$("btnSkip").textContent="⏭ أجّلي المشروع لآخر الامتحان";}$("skipNote").classList.add("hide");
   $("qText").innerHTML=esc(SIM.title(v));
   let cur=state._step||0;
   const wrap=document.createElement("div");wrap.className="simw";body.appendChild(wrap);
@@ -813,10 +815,12 @@ function FAST_OK(c){const t=c.q.t,min=(t==="tf"||t==="easytf")?5000:(t==="match"
 const QLIM=t=>t==="sim"?720000:(t==="task"||t==="match"||t==="order")?180000:120000;
 function tick(){
   if(!S||S.done)return;
+  {const n=NOW();const onSim=CUR&&CUR.q&&CUR.q.t==="sim";if(onSim&&S.lastT){const d=Math.min(n-S.lastT,3000);if(d>0)S.deadline+=d;}S.lastT=n;if(onSim&&(!tick.sv||n-tick.sv>5000)){tick.sv=n;save();}}
   const left=Math.max(0,S.deadline-NOW());
   const m=Math.floor(left/60000), s=Math.floor(left%60000/1000);
   $("tTimer").textContent="⏳ "+AR(String(m).padStart(2,"0"))+":"+AR(String(s).padStart(2,"0"));
   $("tTimer").classList.toggle("low",left<5*60000);
+  if(CUR&&CUR.q&&CUR.q.t==="sim")$("tTimer").textContent+=" ⏸ متوقف أثناء المشروع";
   if(left<=0){finish(true);return;}
   if(!S.paceWarned&&!CFG.practice&&left<=25*60000&&CUR&&CUR.q.t!=="sim"&&S.seq.slice(S.idx).filter(x=>x.id!==SIM_ID).length>24){S.paceWarned=true;save();ask("⏳ بقي ٢٥ دقيقة فقط، وما زالت أمامكما أسئلة كثيرة. وزّعا الوقت: نحو دقيقة لكل سؤال، وأسرعا قليلًا في الأسئلة الباقية.",()=>{});}
   if(CUR&&S.qIdx===S.idx&&S.qt0&&CUR.q.t!=="sim"&&!CUR.slowWarned&&NOW()-S.qt0>75000){CUR.slowWarned=true;warnT("⏳ طال التفكير في هذا السؤال: استبعدي الخيارات البعيدة ثم اختاري، أو أجّليه وارجعي إليه لاحقًا.");}
@@ -886,7 +890,7 @@ function renderQ0(){
   CUR={it,q,val:null};
   if(S.qIdx!==S.idx||!S.qt0){S.qIdx=S.idx;S.qt0=NOW();save();}
   const body=$("qBody");body.innerHTML="";
-  const btn=$("btnNext");btn.disabled=true;btn.textContent="✔ اعتماد الإجابة والانتقال";$("btnSkip").classList.remove("hide");$("skipNote").classList.remove("hide");
+  const btn=$("btnNext");btn.disabled=true;btn.textContent="✔ اعتماد الإجابة والانتقال";$("btnSkip").classList.remove("hide");$("btnSkip").textContent="⏭ تخطّي السؤال";$("skipNote").classList.remove("hide");
   document.querySelectorAll('.qgate').forEach(x=>x.remove());$("qBody").style.display="";$("qText").style.display="";
   if(q.t==="sim"){$("tNum").textContent="🛠️ المشروع العملي";$("qTip").textContent="🧩 نفّذي الخطوات بالترتيب، ويمكنك الرجوع لأي خطوة قبل التسليم.";renderSim(body,it,btn);return;}
   if(q.t==="tf"||q.t==="easytf"){
@@ -974,17 +978,19 @@ $("btnSkip").onclick=()=>{
   if(!S||S.done||!CUR)return;
   const i0=S.idx, it0=CUR.it, ok=()=>S&&!S.done&&S.idx===i0&&CUR&&CUR.it===it0;
   if(it0.back) ask("هذا سؤال مؤجَّل وهذه آخر فرصة له. تخطّيه الآن يعني علامة صفر عليه. هل تريدين التخطّي؟",()=>{if(ok())commitQ(true);});
+  else if(CUR.q.t==="sim") ask("سيُؤجَّل المشروع لآخر الامتحان، وما عملتِه يبقى محفوظًا وترجعين لإكماله بعد الأسئلة. هل تريدين التأجيل؟",()=>{if(ok())deferQ();});
   else ask("سينتقل هذا السؤال لآخر الامتحان، ويرجع لكِ مرة واحدة إذا بقي وقت. هل تريدين التخطّي؟",()=>{if(ok())deferQ();});
 };
 function deferQ(){
   if(!S||S.done||!CUR)return;
   if(NOW()>S.deadline){finish(true);return;}
-  const it=S.seq.splice(S.idx,1)[0];
+  const i0=S.idx;const it=S.seq.splice(i0,1)[0];
   S.seq.push(Object.assign({},it,{back:true}));
+  if(S.draft){const nd={};for(const k in S.draft){const n=+k;if(n===i0)nd[S.seq.length-1]=S.draft[k];else nd[n>i0?n-1:n]=S.draft[k];}S.draft=nd;}
   S.qt0=0;S.skipRun=S.skipRun||{};S.skipRun[it.s]=(S.skipRun[it.s]||0)+1;const runN=S.skipRun[it.s];save();
   if(runN===3){const nm=S.names[it.s].split(" ")[0];setTimeout(()=>ask("⚠️ يا "+nm+": أجّلتِ ٣ أسئلة متتالية. السؤال المؤجَّل يرجع مرة واحدة فقط، وإذا لم يبقَ وقت تكون علامته صفرًا. اقرئي السؤال القادم بهدوء واستعيني بالكتاب وبزميلتك وحاولي الإجابة عليه الآن.",()=>{}),300);}
   const nx=S.seq[S.idx];
-  toast("↪️ نُقل السؤال لآخر الامتحان. السؤال التالي لـ"+S.names[nx.s].split(" ")[0]);
+  toast((it.id===SIM_ID?"↪️ أُجِّل المشروع لآخر الامتحان، وعملك محفوظ. ":"↪️ نُقل السؤال لآخر الامتحان. ")+"السؤال التالي لـ"+S.names[nx.s].split(" ")[0]);
   renderQ();
 }
 $("btnNext").onclick=()=>{
@@ -1031,7 +1037,7 @@ function finish(timeUp){
   if(!S)return;
   clearInterval(TIMER);
   if(!S.done){
-    if(S.draft&&S.draft[S.idx]&&S.ans[S.idx]===undefined&&S.seq[S.idx]&&S.seq[S.idx].id===SIM_ID)S.ans[S.idx]=S.draft[S.idx];
+    if(S.draft)for(const k in S.draft){const n=+k;if(S.ans[n]===undefined&&S.seq[n]&&S.seq[n].id===SIM_ID&&n>=S.idx)S.ans[n]=S.draft[k];}
     S.done=true;S.timeUp=!!timeUp;S.end=NOW();
     const T=totals();
     S.res=T.map((t,k)=>({name:S.names[k],score:scoreStr(t.sc*QM)}));
