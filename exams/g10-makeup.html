@@ -118,7 +118,7 @@ mark.kw{background:#FFE58A;color:inherit;border-radius:4px;padding:0 3px;font-we
 </style></head><body><div class="wrap">
 <div class="card hero"><div style="font-size:44px">🛠️</div><h1>تدرّبي على محاكي محرر Notepad++ والمتصفح</h1>
 <div class="sub">المهارات الرقمية · الصف العاشر</div>
-<div class="alert">🛠️ <b>مشروع تعويضي – الامتحان النهائي (٨ علامات) – العاشر أ</b><br>نفّذي خطوات المشروع الخمس على مهلك، بدون مؤقت. لما تخلصي اكتبي اسمك واضغطي «احسبي علامتي وأرسليها» ثم اضغطي <b>إرسال (Submit)</b> في النموذج. <b>محاولة واحدة.</b> مفتوح حتى نهاية يوم الاثنين ٧/١٢/٢٠٢٦.</div></div>
+<div class="alert">🛠️ <b>مشروع تعويضي – الامتحان النهائي (٨ علامات) – العاشر أ</b><br>معك <b>٢٠ دقيقة</b> من أول ما تفتحي الصفحة لتنفّذي خطوات المشروع الخمس. لما يخلص الوقت يتسكّر المحرر وتُحسب علامتك على اللي عملتيه، وبعدها ترسليها. لما تخلصي اكتبي اسمك واضغطي «احسبي علامتي وأرسليها» ثم اضغطي <b>إرسال (Submit)</b> في النموذج. <b>محاولة واحدة.</b> مفتوح حتى نهاية يوم الاثنين ٧/١٢/٢٠٢٦.</div></div>
 <div class="card"><h2>ما المطلوب في المشروع؟</h2><div>تكتبين كود HTML لصفحة ويب داخل محرر يشبه Notepad++، ثم تشغّلينها وترين النتيجة في متصفح داخل الصفحة.</div>
 <div class="note">مهام هذا التدريب تختلف عن مهام الامتحان، لكن المحاكي والأزرار نفسها. في الامتحان يبدأ كل شيء بالمشروع، ولكلّ بنت مشروعها بدورها.</div></div>
 <div class="card"><h2>١. تعرّفي على الأزرار</h2><div class="note">اضغطي على أي بطاقة: يظهر شرح ما يفعله الزر وأثره، ويتلوّن الزر نفسه في المحاكي بالأسفل.</div>
@@ -127,7 +127,7 @@ mark.kw{background:#FFE58A;color:inherit;border-radius:4px;padding:0 3px;font-we
 <div class="q" id="qText" style="font-weight:800;margin-bottom:6px"></div><div class="tip" id="qTip"></div>
 <div id="qBody"></div>
 <div class="row" style="margin-top:10px;align-items:center"><input id="nm" placeholder="اسمك الثلاثي" style="font:inherit;padding:8px 10px;border:1px solid #ccd;border-radius:10px;min-width:220px"><button class="btn" id="calc">📤 احسبي علامتي وأرسليها</button><button class="btn sec sm" id="reset">🔁 ابدئي من جديد</button></div>
-<div id="res"></div>
+<div id="mkT" style="position:sticky;top:0;z-index:60;background:#b71c1c;color:#fff;font-weight:800;text-align:center;border-radius:10px;padding:8px;margin:8px 0">⏳ ٢٠:٠٠</div><div id="res"></div>
 <div id="tipbar" class="hide"></div><button id="btnNext" class="hide"></button><button id="btnSkip" class="hide"></button><span id="skipNote" class="hide"></span>
 </div></div>
 <script>
@@ -298,7 +298,7 @@ CARDS.forEach((c,i)=>{const b=document.createElement("button");b.className="gc";
  g.appendChild(b);});
 const FORM="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=QoWSx2QeIUimYh4GU_yQCXkPYNJN8CJDkPMMgh2Vy6tUODg0S1M1VFZINFczWVlRTThRQUNHRFhIMy4u",FF={name:"r7ab483cd2eeb4108a9207e81115eef5d",cls:"r43e5b2ed34e345e1ba30786b608224df",level:"r637b4343d36345e19e3a438ac27566ff",score:"r97c591a829f04904ae5e01e4870c0ba0"};
 const CLOSE=Date.UTC(2026,11,7,21,0); // نهاية الاثنين ٧/١٢ بتوقيت عمّان
-function scoreNow(){const st=S.draft[0]||{};return {sc:Math.round(simScore(st,V)*8/SIM.max*100)/100,d:simDetail(st,V),F:8/SIM.max};}
+function scoreNow(){if(S.frozen)return S.frozen;const st=S.draft[0]||{};return {sc:Math.round(simScore(st,V)*8/SIM.max*100)/100,d:simDetail(st,V),F:8/SIM.max};}
 function showRes(r,note){$("res").innerHTML='<div style="font-size:20px;font-weight:800;margin-top:8px">علامة المشروع: '+AR(r.sc)+' / ٨</div><table>'+r.d.map(x=>'<tr><td>الخطوة '+AR(x.n)+'</td><td>'+AR(Math.round(x.got*r.F*100)/100)+' / '+AR(Math.round(x.of*r.F*100)/100)+'</td></tr>').join("")+'</table><div class="note">'+note+'</div>';}
 function link(nm,sc){const u=new URL(FORM);u.searchParams.set(FF.name,nm);u.searchParams.set(FF.cls,"العاشر أ");u.searchParams.set(FF.level,"تعويض مشروع النهائي");u.searchParams.set(FF.score,String(sc));return u.toString();}
 function lockSent(){$("calc").disabled=true;$("reset").disabled=true;$("nm").disabled=true;$("nm").value=S.sent.nm;const r=scoreNow();showRes({sc:S.sent.sc,d:r.d,F:r.F},'✅ أُرسلت علامتك. إذا لم تضغطي «إرسال» في النموذج: <a href="'+link(S.sent.nm,S.sent.sc)+'" target="_blank">افتحي النموذج مرة ثانية</a> واضغطي إرسال (Submit).');document.querySelectorAll(".npp textarea").forEach(t=>t.readOnly=true);}
@@ -307,7 +307,13 @@ $("calc").onclick=()=>{
  const nm=$("nm").value.trim().replace(/\s+/g," ");if(nm.split(" ").length<2){$("res").innerHTML='<div class="note">اكتبي اسمك الثلاثي أولًا.</div>';$("nm").focus();return;}
  if(!confirm("بعد الإرسال لا يمكن التعديل. هل أنهيتِ الخطوات الخمس؟"))return;
  const r=scoreNow();S.sent={nm,sc:r.sc,at:Date.now()};save();window.open(link(nm,r.sc),"_blank");lockSent();};
-$("reset").onclick=()=>{if(S.sent)return;if(confirmReset()){S={idx:0,draft:{}};save();$("res").innerHTML="";start();}};
+$("reset").onclick=()=>{if(S.sent||S.frozen)return;if(confirmReset()){S={idx:0,draft:{},t0:S.t0};save();$("res").innerHTML="";start();}};
 function confirmReset(){return window.confirm?confirm("سيُمسح عملك في المحاكي. متأكدة؟"):true;}
-start();if(S.sent)lockSent();
+const LIM=20*60000;if(!S.t0){S.t0=Date.now();save();}
+function freeze(){if(S.frozen)return;const st=S.draft[0]||{};S.frozen={sc:Math.round(simScore(st,V)*8/SIM.max*100)/100,d:simDetail(st,V),F:8/SIM.max};save();}
+function mkTick(){const left=LIM-(Date.now()-S.t0);const el=$("mkT");
+ if(S.sent){el.textContent="✅ أُرسلت علامتك";el.style.background="#2e7d32";return;}
+ if(left<=0){freeze();document.querySelectorAll(".npp textarea").forEach(t=>t.readOnly=true);$("reset").disabled=true;el.textContent="⏰ انتهى الوقت: اكتبي اسمك واضغطي «احسبي علامتي وأرسليها»";return;}
+ const m=Math.floor(left/60000),sec=Math.floor(left%60000/1000);el.textContent="⏳ الوقت المتبقي: "+AR(String(m).padStart(2,"0"))+":"+AR(String(sec).padStart(2,"0"));el.style.background=left<3*60000?"#b71c1c":"#37474f";}
+start();if(S.sent)lockSent();mkTick();setInterval(mkTick,1000);
 </script></body></html>
