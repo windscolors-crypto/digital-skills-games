@@ -118,7 +118,7 @@ mark.kw{background:#FFE58A;color:inherit;border-radius:4px;padding:0 3px;font-we
 </style></head><body><div class="wrap">
 <div class="card hero"><div style="font-size:44px">🛠️</div><h1>تدرّبي على محاكي محرر Notepad++ والمتصفح</h1>
 <div class="sub">المهارات الرقمية · الصف العاشر</div>
-<div class="alert">🛠️ <b>مشروع تعويضي – الامتحان النهائي (٨ علامات) – العاشر أ</b><br>معك <b>٢٠ دقيقة</b> من أول ما تفتحي الصفحة لتنفّذي خطوات المشروع الخمس. لما يخلص الوقت يتسكّر المحرر وتُحسب علامتك على اللي عملتيه، وبعدها ترسليها. لما تخلصي اكتبي اسمك واضغطي «احسبي علامتي وأرسليها» ثم اضغطي <b>إرسال (Submit)</b> في النموذج. <b>محاولة واحدة.</b> مفتوح حتى نهاية يوم الاثنين ٧/١٢/٢٠٢٦.</div></div>
+<div class="alert">🛠️ <b>مشروع تعويضي – الامتحان النهائي (٨ علامات) – العاشر أ</b><br>الوقت المقترح للمشروع <b>١٠ دقائق</b> من أول ما تفتحي الصفحة، فأسرعي في تنفيذ الخطوات الخمس. لما يخلص الوقت يتسكّر المحرر وتُحسب علامتك على اللي عملتيه، وبعدها ترسليها. لما تخلصي اكتبي اسمك واضغطي «احسبي علامتي وأرسليها» ثم اضغطي <b>إرسال (Submit)</b> في النموذج. <b>محاولة واحدة.</b> مفتوح حتى نهاية يوم الاثنين ٧/١٢/٢٠٢٦.</div></div>
 <div class="card"><h2>ما المطلوب في المشروع؟</h2><div>تكتبين كود HTML لصفحة ويب داخل محرر يشبه Notepad++، ثم تشغّلينها وترين النتيجة في متصفح داخل الصفحة.</div>
 <div class="note">مهام هذا التدريب تختلف عن مهام الامتحان، لكن المحاكي والأزرار نفسها. في الامتحان يبدأ كل شيء بالمشروع، ولكلّ بنت مشروعها بدورها.</div></div>
 <div class="card"><h2>١. تعرّفي على الأزرار</h2><div class="note">اضغطي على أي بطاقة: يظهر شرح ما يفعله الزر وأثره، ويتلوّن الزر نفسه في المحاكي بالأسفل.</div>
@@ -127,7 +127,7 @@ mark.kw{background:#FFE58A;color:inherit;border-radius:4px;padding:0 3px;font-we
 <div class="q" id="qText" style="font-weight:800;margin-bottom:6px"></div><div class="tip" id="qTip"></div>
 <div id="qBody"></div>
 <div class="row" style="margin-top:10px;align-items:center"><input id="nm" placeholder="اسمك الثلاثي" style="font:inherit;padding:8px 10px;border:1px solid #ccd;border-radius:10px;min-width:220px"><button class="btn" id="calc">📤 احسبي علامتي وأرسليها</button><button class="btn sec sm" id="reset">🔁 ابدئي من جديد</button></div>
-<div id="mkT" style="position:sticky;top:0;z-index:60;background:#b71c1c;color:#fff;font-weight:800;text-align:center;border-radius:10px;padding:8px;margin:8px 0">⏳ ٢٠:٠٠</div><div id="res"></div>
+<div id="mkT" style="position:sticky;top:0;z-index:60;background:#37474f;color:#fff;font-weight:800;text-align:center;border-radius:10px;padding:8px;margin:8px 0">⏳ ١٠:٠٠</div><div id="res"></div>
 <div id="tipbar" class="hide"></div><button id="btnNext" class="hide"></button><button id="btnSkip" class="hide"></button><span id="skipNote" class="hide"></span>
 </div></div>
 <script>
@@ -314,6 +314,7 @@ function freeze(){if(S.frozen)return;const st=S.draft[0]||{};S.frozen={sc:Math.r
 function mkTick(){const left=LIM-(Date.now()-S.t0);const el=$("mkT");
  if(S.sent){el.textContent="✅ أُرسلت علامتك";el.style.background="#2e7d32";return;}
  if(left<=0){freeze();document.querySelectorAll(".npp textarea").forEach(t=>t.readOnly=true);$("reset").disabled=true;el.textContent="⏰ انتهى الوقت: اكتبي اسمك واضغطي «احسبي علامتي وأرسليها»";return;}
- const m=Math.floor(left/60000),sec=Math.floor(left%60000/1000);el.textContent="⏳ الوقت المتبقي: "+AR(String(m).padStart(2,"0"))+":"+AR(String(sec).padStart(2,"0"));el.style.background=left<3*60000?"#b71c1c":"#37474f";}
+ const sh=left-10*60000;if(sh<=0){el.textContent="⏰ انتهى الوقت المقترح — أنهي المشروع وأرسليه حالًا";el.style.background="#b71c1c";return;}
+ const m=Math.floor(sh/60000),sec=Math.floor(sh%60000/1000);el.textContent="⏳ الوقت المقترح المتبقي: "+AR(String(m).padStart(2,"0"))+":"+AR(String(sec).padStart(2,"0"))+(sh<3*60000?" — تضايل الوقت، أسرعي":"");el.style.background=sh<3*60000?"#b71c1c":"#37474f";}
 start();if(S.sent)lockSent();mkTick();setInterval(mkTick,1000);
 </script></body></html>
