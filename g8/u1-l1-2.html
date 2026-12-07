@@ -169,7 +169,7 @@ button:disabled{opacity:.6;cursor:default}
   <section id="game" hidden>
     <div class="hud">
       <div class="pills" id="scorePills"></div>
-      <div class="pills"><span class="pill" id="qCount"></span></div>
+      <div class="pills"><span class="pill" id="qCount"></span><button class="ghost" id="restartBtn" type="button" style="padding:4px 12px;font-size:14px">🔄 من جديد</button></div>
     </div>
     <div class="bar"><i id="prog"></i></div>
     <div class="card" id="stage"></div>
@@ -733,4 +733,14 @@ function submitUI(total,max){
 })();
 </script>
 <script src="../ext.js"></script>
+<script>
+/* زرّ «من جديد» أثناء اللعب */
+(function(){var b=document.getElementById("restartBtn");if(!b)return;var T=b.textContent,armed=false,tm;
+b.addEventListener("click",function(){
+  if(!armed){armed=true;b.textContent="اضغطا مرة ثانية للتأكيد";tm=setTimeout(function(){armed=false;b.textContent=T},4000);return}
+  clearTimeout(tm);armed=false;b.textContent=T;
+  Object.assign(S,{i:0,turn:0,review:[],streak:0,best:0,firstTry:0,done:0,noHint:0,earned:[]});
+    S.scores=S.scores.map(()=>0);S.pstats=S.players.map(()=>({first:0,done:0}));window.__t0=Date.now();window.__counted=false;drawBadges();render();
+});})();
+</script>
 </body></html>
