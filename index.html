@@ -214,6 +214,7 @@ const EXTRAS=[
  {path:"extra/g10-puzzle-u1.html",name:"لغز إنذار من محطّة الرصد",tag:"الصف العاشر · لغز الوحدة الأولى",g:10,art:"chart"},
  {path:"g7/u2-l1.html",name:"مقدّمة إلى شبكات الحاسوب",tag:"الصف السابع · الوحدة الثانية · الدرس ١",g:7,art:"net"},
  {path:"g8/u2-l1.html",name:"مقدّمة في برمجية سكراتش",tag:"الصف الثامن · الوحدة الثانية · الدرس ١",g:8,art:"blocks"},
+ {path:"g9/scratch-review.html",name:"مراجعة أساسيات سكراتش",tag:"الصف التاسع · الوحدة الثانية · مراجعة",g:9,art:"blocks"},
  {path:"g9/u2-l1.html",name:"المتغيّرات البرمجية في سكراتش",tag:"الصف التاسع · الوحدة الثانية · الدرس ١",g:9,art:"blocks"},
  {path:"g10/u2-l1.html",name:"مقدّمة إلى المواقع الإلكترونية",tag:"الصف العاشر · الوحدة الثانية · الدرس ١",g:10,art:"web"},
  {path:"g7/u2-l2-6.html",name:"شبكات الحاسوب (١): المكوّنات ونماذج الربط",tag:"الصف السابع · الوحدة الثانية · الدروس ٢–٦",g:7,art:"net"},
@@ -331,6 +332,7 @@ function card(s){
 }
 
 function render(gi){
+  window.CURG=GRADES[gi].g;document.querySelectorAll("#extraGrid [data-g]").forEach(e=>{e.style.display=(+e.dataset.g===window.CURG)?"":"none";});
   const G=GRADES[gi], panel=document.getElementById("panel");
   panel.innerHTML=""; panel.setAttribute("aria-labelledby","tab"+G.g);
   G.units.forEach(U=>{
@@ -364,6 +366,7 @@ render(start);
     if(!(await exists(x.path))) continue;
     any=true;
     const a=document.createElement("a"); a.className="slot ready"; a.href=x.path; a.style.setProperty("--c",gColor(x.g));
+    a.dataset.g=x.g; if(x.g!==window.CURG) a.style.display="none";
     a.innerHTML=`<div class="art">${svg(x.art)}<span class="badge">${x.tag}</span></div><div class="body"><span class="name">${x.name}</span><span class="st"><i>←</i> ابدآ اللعب</span></div>`;
     grid.appendChild(a);
   }
