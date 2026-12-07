@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>الامتحان النهائي — المهارات الرقمية — الصف السابع</title>
+<title>الامتحان النهائي — المهارات الرقمية — الصف العاشر</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -575,22 +575,32 @@ function simScore(val,v){
 function simDetail(val,v){
   return SIM.steps.map((st,i)=>{let r=[];try{r=st.pts(val||{},v);}catch(e){}return {n:i+1,got:r.filter(x=>x[0]).length,of:r.length};});
 }
+function simPairOf(){
+  if(CFG.practice||!S.names||S.names.length<2)return false;
+  const a=S.seq[S.idx],b=S.seq[S.idx+1];
+  return !!(a&&b&&a.id===SIM_ID&&b.id===SIM_ID&&a.s!==b.s&&S.ans[S.idx]===undefined&&S.ans[S.idx+1]===undefined);
+}
 function renderSim(body,it,btn){
-  const v=it.v||0;
   S.draft=S.draft||{};
-  let state=S.draft[S.idx];
-  if(!state){state=SIM.init(v);S.draft[S.idx]=state;save();}
+  const pair=simPairOf();
+  if(pair){S.pair=S.pair||{t:0,k:0};CUR.pair=true;}
+  const di=pair?S.idx+S.pair.t:S.idx;
+  if(pair)it=S.seq[di];
+  const v=it.v||0;
+  let state=S.draft[di];
+  if(!state){state=SIM.init(v);S.draft[di]=state;save();}
   CUR.val=state;btn.disabled=false;
-  btn.textContent="✔ تسليم المشروع وإنهاء دوري";
+  btn.textContent=pair?"✔ أنهيتُ هذه الخطوة — الدور لزميلتي":"✔ تسليم المشروع وإنهاء دوري";
   if(it.back){$("btnSkip").classList.add("hide");}else{$("btnSkip").classList.remove("hide");$("btnSkip").textContent="⏭ أجّلي المشروع لآخر الامتحان";}$("skipNote").classList.add("hide");
   $("qText").innerHTML=esc(SIM.title(v));
-  let cur=state._step||0;
+  let cur=pair?S.pair.k:(state._step||0);
   const wrap=document.createElement("div");wrap.className="simw";body.appendChild(wrap);
   wrap.innerHTML='<div class="simintro">'+SIM.intro(v)+'</div>'+
     '<div class="simsteps" id="simSteps"></div><div class="simtask" id="simTask"></div><div class="simex" id="simEx"></div><div id="simWork"></div>'+
     '<div class="row simnav"><button class="btn sec sm" id="simPrev">→ الخطوة السابقة</button><button class="btn sm" id="simNext">الخطوة التالية ←</button></div>'+
-    (CFG.practice?'<div class="note">🧪 هذا تدريب: اضغطي «تحقّقي من هذه الخطوة» لتعرفي إن كان عملك صحيحًا.</div>':'<div class="note">🔒 لا تظهر صحّة التنفيذ في أثناء الامتحان. تستطيعين التنقّل بين الخطوات وتعديل عملك حتى تضغطي «تسليم المشروع». كل خطوة ٣ علامات.</div>');
-  const persist=()=>{S.draft[S.idx]=state;CUR.val=state;save();};
+    (CFG.practice?'<div class="note">🧪 هذا تدريب: اضغطي «تحقّقي من هذه الخطوة» لتعرفي إن كان عملك صحيحًا.</div>':(pair?'<div class="note">🔒 لا تظهر صحّة التنفيذ في أثناء الامتحان. أنهي الخطوة المطلوبة ثم اضغطي «أنهيتُ هذه الخطوة» ليبدأ دور زميلتك. لا يمكن الرجوع لخطوة بعد تسليم الدور.</div>':'<div class="note">🔒 لا تظهر صحّة التنفيذ في أثناء الامتحان. تستطيعين التنقّل بين الخطوات وتعديل عملك حتى تضغطي «تسليم المشروع».</div>'));
+  const persist=()=>{S.draft[di]=state;CUR.val=state;save();};
+  if(pair)simPairUI(wrap,it);
   const work=wrap.querySelector("#simWork");
   SIM.mount(work,state,v,persist,()=>cur);
   function draw(){
@@ -610,12 +620,73 @@ function renderSim(body,it,btn){
   }
   wrap.querySelector("#simPrev").onclick=()=>{if(cur>0){cur--;draw();wrap.scrollIntoView({behavior:"smooth"});}};
   wrap.querySelector("#simNext").onclick=()=>{if(cur<SIM.steps.length-1){cur++;draw();wrap.scrollIntoView({behavior:"smooth"});}};
+  if(pair){wrap.querySelector("#simSteps").style.display="none";wrap.querySelector(".simnav").style.display="none";}
   draw();
 }
 
 const HLW=["لا","ليس","ليست","غير","خطأ","الخطأ","خاطئة","الخاطئة","أكبر","أصغر","الأكبر","الأصغر","أول","آخر","فقط","جميع","أولًا","بعد","قبل","داخل","خارج"];
 function hlQ(el){if(!el)return;const t=el.textContent;const re=new RegExp("(^|[\\s«(،:؟])((?:و|ف|ب)?(?:"+HLW.join("|")+"))(?=[\\s»)،.:؟!]|$)","g");
  const h=esc(t).replace(re,(m,a,w)=>a+'<mark class="kw">'+w+'</mark>');if(h!==esc(t))el.innerHTML=h;}
+
+
+const fnm=k=>String(S.names[k]||"").split(" ")[0];
+function simPairUI(wrap,it){
+  const me=it.s,o=me?0:1,k=S.pair.k,n=SIM.steps.length;
+  $("tTurn").textContent="دور: "+fnm(me);$("tTurn").className="turn "+(me?"B":"A");
+  $("qCard").className="card qcard "+(me?"B":"A");
+  $("qWho").textContent="المشروع لـ: "+S.names[me];$("qWho").className="who "+(me?"B":"A");
+  $("tNum").textContent="🛠️ المشروع — الخطوة "+AR(k+1)+" من "+AR(n);
+  $("qTip").textContent="🔁 تتبادلان المشروع خطوة بخطوة: كل وحدة تعمل الخطوة على مشروعها، ثم يأتي دور زميلتها.";
+  const ban=document.createElement("div");
+  ban.style.cssText="border:4px solid #222;border-radius:18px;padding:14px;margin:0 0 14px;background:#fff7d6;font-size:22px;font-weight:800;line-height:1.7;text-align:center";
+  ban.innerHTML="👩‍💻 دور <u>"+esc(fnm(me))+"</u> — الخطوة "+AR(k+1)+" من "+AR(n)+
+    '<div style="font-size:17px;font-weight:700">هذا مشروع '+esc(fnm(me))+' الخاص. مشروع '+esc(fnm(o))+' محفوظ كما هو، ويرجع لها في دورها.</div>';
+  wrap.prepend(ban);
+  const key=S.pair.t+"_"+k;
+  if(S.pairSeen===key)return;
+  simBox("👩‍💻 دور <u>"+esc(fnm(me))+"</u> بدأ",
+    (k===0&&S.pair.t===0?"المشروع ٥ خطوات لكل وحدة منكما، وتتبادلان خطوة بخطوة: "+esc(fnm(me))+" تعمل الخطوة، ثم "+esc(fnm(o))+" تعمل نفس الخطوة على مشروعها، وهكذا.<br><br>":"")+
+    "الآن: الخطوة "+AR(k+1)+" من "+AR(n)+" على مشروع "+esc(fnm(me))+".<br>"+
+    (k>0||S.pair.t>0?"✅ مشروع "+esc(fnm(o))+" محفوظ ولم يُمسح، وترجع له في دورها.":"⏳ يا "+esc(fnm(o))+": انتظري، دورك بعد هذه الخطوة مباشرة."),
+    ()=>{S.pairSeen=key;save();});
+}
+function simBox(h,t,ok){
+  document.querySelectorAll(".simbox").forEach(x=>x.remove());
+  const ov=document.createElement("div");ov.className="simbox";
+  ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px";
+  ov.innerHTML='<div style="background:#fff;border:4px solid #222;border-radius:22px;padding:24px;max-width:560px;text-align:center;font-size:26px;font-weight:800;line-height:1.8">'+h+'<div style="font-size:19px;font-weight:700;margin:12px 0 16px">'+t+'</div><button class="btn" type="button" style="font-size:22px;padding:12px 40px">موافق</button></div>';
+  ov.querySelector("button").onclick=()=>{ov.remove();if(ok)ok();};
+  document.body.appendChild(ov);
+}
+function simPairNext(){
+  const k=S.pair.k,n=SIM.steps.length,cur=S.seq[S.idx+S.pair.t].s,o=cur?0:1;
+  ask("هل أنهيتِ الخطوة "+AR(k+1)+"؟ لن تستطيعي الرجوع إليها بعد تسليم الدور.",()=>{
+    if(S.pair.t===0){S.pair.t=1;}
+    else{S.pair.t=0;S.pair.k++;}
+    save();
+    if(S.pair.k>=n){simPairDone();return;}
+    renderQ();
+  });
+}
+function simPairDone(){
+  const i=S.idx;
+  for(const j of [i,i+1])S.ans[j]=S.draft&&S.draft[j]?S.draft[j]:{};
+  S.idx=i+2;S.qt0=0;delete S.pair;delete S.pairSeen;save();
+  document.querySelectorAll(".simbox").forEach(x=>x.remove());
+  if(S.idx>=S.seq.length){finish(false);return;}
+  const nx=S.seq[S.idx];
+  simBox("✅ انتهى المشروع","سُلِّم مشروع "+esc(fnm(0))+" ومشروع "+esc(fnm(1))+".<br>نبدأ الأسئلة: السؤال الأول لـ"+esc(fnm(nx.s))+".",null);
+  renderQ();
+}
+function simPairDefer(){
+  const i0=S.idx,a=S.seq.splice(i0,2);
+  a.forEach(x=>S.seq.push(Object.assign({},x,{back:true})));
+  const L=S.seq.length;
+  if(S.draft){const nd={};for(const k in S.draft){const n=+k;if(n===i0)nd[L-2]=S.draft[k];else if(n===i0+1)nd[L-1]=S.draft[k];else nd[n>i0+1?n-2:n]=S.draft[k];}S.draft=nd;}
+  S.qt0=0;delete S.pairSeen;save();
+  toast("↪️ أُجِّل المشروع لآخر الامتحان، وعملكما محفوظ. السؤال التالي لـ"+fnm(S.seq[S.idx].s));
+  renderQ();
+}
 
 
 /* ===== مشروع العاشر: صفحة ويب في محاكي Notepad++ ===== */
@@ -811,13 +882,14 @@ function tick(){
   if(!S.paceWarned&&!CFG.practice&&left<=25*60000&&CUR&&CUR.q.t!=="sim"&&S.seq.slice(S.idx).filter(x=>x.id!==SIM_ID).length>24){S.paceWarned=true;save();ask("⏳ بقي ٢٥ دقيقة فقط، وما زالت أمامكما أسئلة كثيرة. وزّعا الوقت: نحو دقيقة لكل سؤال، وأسرعا قليلًا في الأسئلة الباقية.",()=>{});}
   if(CUR&&S.qIdx===S.idx&&S.qt0&&CUR.q.t!=="sim"&&!CUR.slowWarned&&NOW()-S.qt0>75000){CUR.slowWarned=true;warnT("⏳ طال التفكير في هذا السؤال: استبعدي الخيارات البعيدة ثم اختاري، أو أجّليه وارجعي إليه لاحقًا.");}
   if(CUR&&S.qIdx===S.idx&&S.qt0){
-    const ql=Math.max(0,QLIM(CUR.q.t)-(NOW()-S.qt0));
+    const ql=Math.max(0,(CUR.pair?2*QLIM("sim"):QLIM(CUR.q.t))-(NOW()-S.qt0));
     const qm=Math.floor(ql/60000),qs=Math.floor(ql%60000/1000);
     $("qTm").innerHTML="⏱ وقت هذا السؤال: "+AR(qm)+":"+AR(String(qs).padStart(2,"0"))+(CUR.it.back?'<span class="bk">↩️ سؤال مؤجَّل — آخر فرصة</span>':"");
     $("qTm").classList.toggle("low",ql<30000);
-    if(CUR.q.t==="sim"){const sh=ql-600000;if(sh>0){const a=Math.floor(sh/60000),b2=Math.floor(sh%60000/1000);$("qTm").innerHTML="⏱ الوقت المقترح للمشروع: "+AR(a)+":"+AR(String(b2).padStart(2,"0"))+(sh<180000?" — تضايل الوقت، أسرعي":"");$("qTm").classList.toggle("low",sh<180000);}else{$("qTm").innerHTML="⏰ انتهى الوقت المقترح — أنهي المشروع وسلّميه حالًا";$("qTm").classList.add("low");}}
+    if(CUR.q.t==="sim"){const sh=ql-(CUR.pair?1200000:600000);if(sh>0){const a=Math.floor(sh/60000),b2=Math.floor(sh%60000/1000);$("qTm").innerHTML="⏱ الوقت المقترح للمشروع: "+AR(a)+":"+AR(String(b2).padStart(2,"0"))+(sh<180000?" — تضايل الوقت، أسرعي":"");$("qTm").classList.toggle("low",sh<180000);}else{$("qTm").innerHTML="⏰ انتهى الوقت المقترح — أنهي المشروع وسلّميه حالًا";$("qTm").classList.add("low");}}
     if(ql<=0&&!tick.busy){tick.busy=true;$("cfBox").classList.add("hide");
-      if(CUR.val!==null){toast("⏱ انتهى وقت السؤال، واعتُمدت الإجابة المختارة");commitQ(false);}
+      if(CUR.pair){toast("⏱ انتهى وقت المشروع، وحُفظ عمل الطالبتين");simPairDone();}
+      else if(CUR.val!==null){toast("⏱ انتهى وقت السؤال، واعتُمدت الإجابة المختارة");commitQ(false);}
       else if(!CUR.it.back){toast("⏱ انتهى وقت السؤال، وسيرجع لكِ في آخر الامتحان");deferQ();}
       else{toast("⏱ انتهى وقت السؤال المؤجَّل");commitQ(true);}
       tick.busy=false;}
@@ -965,7 +1037,7 @@ $("btnSkip").onclick=()=>{
   if(!S||S.done||!CUR)return;
   const i0=S.idx, it0=CUR.it, ok=()=>S&&!S.done&&S.idx===i0&&CUR&&CUR.it===it0;
   if(it0.back) ask("هذا سؤال مؤجَّل وهذه آخر فرصة له. تخطّيه الآن يعني علامة صفر عليه. هل تريدين التخطّي؟",()=>{if(ok())commitQ(true);});
-  else if(CUR.q.t==="sim") ask("سيُؤجَّل المشروع لآخر الامتحان، وما عملتِه يبقى محفوظًا وترجعين لإكماله بعد الأسئلة. هل تريدين التأجيل؟",()=>{if(ok())deferQ();});
+  else if(CUR.q.t==="sim") ask("سيُؤجَّل المشروع لآخر الامتحان، وما عملتِه يبقى محفوظًا وترجعين لإكماله بعد الأسئلة. هل تريدين التأجيل؟",()=>{if(ok()){if(CUR.pair)simPairDefer();else deferQ();}});
   else ask("سينتقل هذا السؤال لآخر الامتحان، ويرجع لكِ مرة واحدة إذا بقي وقت. هل تريدين التخطّي؟",()=>{if(ok())deferQ();});
 };
 function deferQ(){
@@ -982,7 +1054,7 @@ function deferQ(){
 }
 $("btnNext").onclick=()=>{
   if(!S||S.done||!CUR||CUR.val===null)return;
-  if(CUR.q.t==="sim"){ask("هل أنهيتِ خطوات المشروع الخمس؟ بعد التسليم لا يمكن التعديل.",()=>commitQ(false));return;}
+  if(CUR.q.t==="sim"){if(CUR.pair){simPairNext();return;}ask("هل أنهيتِ خطوات المشروع الخمس؟ بعد التسليم لا يمكن التعديل.",()=>commitQ(false));return;}
   if(!CUR.slowOK&&FAST_OK(CUR)){CUR.slowOK=true;ask("⏱️ أجبتِ بسرعة كبيرة! اقرئي السؤال وكل الخيارات مرة ثانية بهدوء، ولا تخمّني. هل قرأتِه جيدًا وتريدين اعتماد إجابتك؟",()=>commitQ(false));return;}
   commitQ(false);
 };
