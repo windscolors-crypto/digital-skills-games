@@ -30,12 +30,12 @@
     var old=document.getElementById("dsg-out");if(old)old.remove();
     var o=get();if(!o)return;
     var b=document.createElement("div");b.id="dsg-out";b.dir="rtl";
-    b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#1B6CA8;color:#fff;border-radius:12px;padding:8px 12px;font:600 14px/1.5 Tahoma,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 4px 14px rgba(0,0,0,.25)";
+    b.style.cssText="position:relative;z-index:5;margin:0;background:#1B6CA8;color:#fff;border-radius:0;padding:6px 12px;font:600 14px/1.5 Tahoma,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:none";
     var t=document.createElement("span");t.textContent="📵 من خارج تيمز: تُرسل نتائجك باسم "+(o.n||"")+" ("+o.id+")";
     var x=document.createElement("button");x.textContent="إلغاء";
     x.style.cssText="background:#fff;color:#1B6CA8;border:0;border-radius:8px;padding:4px 10px;font:700 13px Tahoma,sans-serif;cursor:pointer";
     x.onclick=function(){if(x.dataset.a){set(null);banner();return;}x.dataset.a=1;x.textContent="اضغطي مرة ثانية للتأكيد";};
-    b.append(t,x);document.body.append(b);
+    b.append(t,x);document.body.prepend(b);
   }
   window.DSG_OUTSIDE={get:get,set:function(o){set(o);banner();},wrap:wrap};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",banner);else banner();
