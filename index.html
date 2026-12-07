@@ -91,6 +91,7 @@ body{background:var(--ground);color:var(--ink);font-family:var(--body);font-size
 .extras p{color:var(--muted);margin:0 0 12px;font-size:15px}
 .foot{margin-top:40px;color:var(--muted);font-size:14px;text-align:center}
 @media (prefers-reduced-motion:reduce){.slot.ready,.tab{transition:none}.slot.ready:hover{transform:none}}
+.slot.starblink{outline:4px solid #e0a100;outline-offset:2px;animation:starbl 1s infinite}@keyframes starbl{50%{outline-color:transparent;box-shadow:0 0 14px 2px #e0a10099}}
 </style>
 </head>
 <body>
@@ -203,7 +204,7 @@ const GRADES=[
  ]},
  {g:10,label:"العاشر",place:"الجليل",units:[
    {u:1,art:"chart",name:"تحليل البيانات",en:"Data Analysis",lessons:["البيانات والمعلومات","أنواع البيانات وطرائق تنظيمها","التمثيل المرئي للبيانات","تحليل البيانات"]},
-   {u:2,art:"web",name:"الخوارزميات والبرمجة",en:"Algorithms & Programming",slots:[{a:1,n:1,label:"الدرس ١",path:"g10/u2-l1.html"},{a:2,n:2,label:"اللعبة ١ · الدرسان ٢ و٣",path:"g10/u2-l2-7.html"},{a:4,n:4,label:"اللعبة ٢ · الدروس ٤–٧",path:"g10/u2-l2-7b.html"}],lessons:["مقدمة إلى المواقع الإلكترونية","إنشاء الصفحات الإلكترونية","تنسيق النصوص","التعليقات والقوائم","الصور","الوسائط المتعددة والارتباطات التشعبية","الجداول"]}
+   {u:2,art:"web",name:"الخوارزميات والبرمجة",en:"Algorithms & Programming",slots:[{a:1,n:1,label:"الدرس ١",path:"g10/u2-l1.html"},{a:2,n:2,label:"اللعبة ١ · الدرسان ٢ و٣",path:"g10/u2-l2-7.html"},{a:4,n:4,label:"اللعبة ٢ · الدروس ٤–٧",path:"g10/u2-l2-7b.html"},{review:true,star:true,label:"⭐ لتعديل علامة النهائي",names:["لعبة تزيد علامتك في الامتحان النهائي","أسئلة من دروس الوحدة الثانية"],path:"g10/final-boost.html"}],lessons:["مقدمة إلى المواقع الإلكترونية","إنشاء الصفحات الإلكترونية","تنسيق النصوص","التعليقات والقوائم","الصور","الوسائط المتعددة والارتباطات التشعبية","الجداول"]}
  ]}
 ];
 const EXTRAS=[
@@ -315,7 +316,7 @@ function card(s){
   exists(s.path).then(ok=>{
     if(!ok) return;
     const a=document.createElement("a");
-    a.className="slot ready"; a.href=s.path; a.style.setProperty("--c",gColor(s.g)); a.innerHTML=el.innerHTML;
+    a.className="slot ready"+(s.star?" starblink":""); a.href=s.path; a.style.setProperty("--c",gColor(s.g)); a.innerHTML=el.innerHTML;
     a.querySelector(".st").innerHTML=`<i>←</i> ابدآ اللعب`;
     el.replaceWith(a);
   });
