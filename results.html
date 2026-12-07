@@ -37,23 +37,24 @@ var G={7:[["ميناء يافا (مراجعة الوحدة 1)",4,["g7/u1-review.
 10:[["مختبر بيانات الجليل (مراجعة الوحدة 1)",3,["g10/u1-review.html"]],["لعبة الدرسين 1–2",3,["g10/u1-l1-2.html"]],["لعبة الدرسين 3–4",3,["g10/u1-l3-4.html"]],["الوحدة 2 – الدرس 1",1,["g10/u2-l1.html"]],["أساسيات HTML – الدروس 2–7",2,["g10/u2-l2-7.html","g10/u2-l2-7b.html"],P2]]};
 var D={};document.getElementById("d").textContent.trim().split(/\s+/).forEach(function(t){var m=t.match(/^(\d{7})(\d{1,2})([أبج])([0-9A-Za-z]+)(?:-([\d.]+))?~([^~]+)(?:~(.+))?$/);if(m)D[m[1]]={g:+m[2],s:m[2]+m[3],v:m[4],l:+(m[5]||0),n:m[6].replace(/_/g," "),p:m[7]?m[7].replace(/_/g," ").split(","):[]};});
 var LN=["المستوى الأول","المستوى الثاني","المستوى الثالث","المستوى الرابع"];
+var BL={7:[[2],[2],[1,2],[],[]],8:[[1,2],[1],[2],[],[]],9:[[2],[2],[1,2],[],[],[]],10:[[1],[2],[1,2],[],[]]};var BM={7:[[2],[2],[2],[],[]],8:[[2],[1],[2],[],[]],9:[[2],[2],[2],[],[],[]],10:[[1],[2],[2],[],[]]};
 function show(){var id=(document.getElementById("id").value||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/\D/g,"");var o=document.getElementById("out");var s=D[id];
 var tw=T[id]?'<div class="bad">❌ <b>أرسلتِ نتيجة معدَّلة:</b> '+T[id]+'. هذه النتيجة لم تُحسب. أعيدي اللعب وأرسلي الرمز كما يظهر في اللعبة دون أي تغيير.</div>':'';
 if(!s){o.innerHTML=tw+'<div class="warn">هذا الرقم غير موجود في قائمة طالبات المهارات الرقمية. تأكدي من الرقم، أو راجعي المعلمة.</div>';return;}
-var body='',pos=0,tot=0,rem=[],pl=0,all=0,own=0,par=0;
-G[s.g].forEach(function(x){var n=x[0],L=x[1],U=x[2],LB=x[3]||LN,lv=[],sum=0;for(var k=0;k<L;k++){var c=AL.indexOf(s.v[pos+k]),isP=c>=26,p=Math.min(100,(isP?c-26:c)*4);lv.push([p,isP]);sum+=p;}pos+=L;tot+=sum/L;
+var body='',pos=0,tot=0,totD=0,bonD=0,totM=0,rem=[],pl=0,all=0,own=0,par=0;
+G[s.g].forEach(function(x){var n=x[0],L=x[1],U=x[2],LB=x[3]||LN,lv=[],sum=0;for(var k=0;k<L;k++){var c=AL.indexOf(s.v[pos+k]),isP=c>=26,p=Math.min(100,(isP?c-26:c)*4);lv.push([p,isP]);sum+=p;}pos+=L;tot+=sum/L;var gi=G[s.g].indexOf(x),bd=BL[s.g][gi],bm=BM[s.g][gi],cd=lv.filter(function(q,k){return bd.indexOf(k)<0}),cm=lv.filter(function(q,k){return bm.indexOf(k)<0});totD+=cd.reduce(function(a,q){return a+q[0]},0)/cd.length;bonD+=lv.reduce(function(a,q,k){return a+(bd.indexOf(k)>=0?q[0]/100:0)},0);totM+=cm.reduce(function(a,q){return a+q[0]},0)/cm.length+lv.reduce(function(a,q,k){return a+(bm.indexOf(k)>=0?q[0]:0)},0)/L;
 var done=lv.filter(function(q){return q[0]>0}).length;pl+=done;all+=L;
-body+='<div class="g"><b>'+n+' — لعبتِ '+done+' من '+L+'</b>';lv.forEach(function(q,k){if(q[0]>0){if(q[1])par++;else own++;}body+='<span class="lv '+(q[0]>0?(q[1]?"pt":"ok"):"no")+'">'+(q[0]>0?(q[1]?"👭 ":"✔ ")+LB[k]:LB[k]+": لم تلعبيه")+'</span>';});
+body+='<div class="g"><b>'+n+' — لعبتِ '+done+' من '+L+'</b>';lv.forEach(function(q,k){if(q[0]>0){if(q[1])par++;else own++;}body+='<span class="lv '+(q[0]>0?(q[1]?"pt":"ok"):"no")+'">'+(q[0]>0?(q[1]?"👭 ":"✔ ")+LB[k]:LB[k]+": لم تلعبيه")+(BL[s.g][G[s.g].indexOf(x)].indexOf(k)>=0?" ⭐ بونس":"")+'</span>';});
 body+='<div>'+U.map(function(u,k){return '<a class="play" href="'+B+u+'" target="_blank">▶ العبي'+(U.length>1?' '+P2[k]:'')+'</a>'}).join('')+'</div></div>';
-if(done<L){if(done==0)rem.push(n+" (لم تلعبيها)");else rem.push(n+" – "+lv.map(function(q,k){return q[0]>0?null:LB[k]}).filter(Boolean).join("، "));}});
-var gm=Math.round(300*tot/(G[s.g].length*100))/10;var f=Math.min(30,Math.floor(gm+s.l+0.5));
+var bb=BL[s.g][G[s.g].indexOf(x)];if(done<L){if(done==0)rem.push(n+" (لم تلعبيها)");else rem.push(n+" – "+lv.map(function(q,k){return q[0]>0?null:LB[k]+(bb.indexOf(k)>=0?" ⭐":"")}).filter(Boolean).join("، "));}});
+var ng=G[s.g].length,f0=Math.min(30,Math.floor(30*tot/(ng*100)+s.l+0.5)),fM=Math.min(30,Math.floor(30*totM/(ng*100)+s.l+0.5)),fD=Math.min(30,Math.floor(30*totD/(ng*100)+bonD+s.l+0.5));var allL=pl==all&&all>0;var best=Math.max(f0,fM,fD);var f=Math.min(30,best+(allL?2:0));var gm=Math.min(30,Math.round(10*Math.max(30*tot/(ng*100),30*totM/(ng*100),30*totD/(ng*100)+bonD))/10);
 var h='<div class="who">👤 <b>'+s.n+'</b><br>الشعبة: <b>'+s.s+'</b><br><span style="font-size:14px;color:#666">إذا لم يكن هذا اسمك، راجعي المعلمة.</span></div>';
 h+=(tw||'<div class="good">✅ لا توجد نتائج معدَّلة أو مكتوبة باليد.</div>');
 h+='<div class="big">لعبتِ <b>'+pl+'</b> من <b>'+all+'</b> مستوى</div>';
 if(pl>0)h+='<div class="key"><span class="lv ok">✔ من حسابك: '+own+'</span> <span class="lv pt">👭 مع زميلتك: '+par+'</span>'+(s.p.length?'<br>لعبتِ مع: <b>'+s.p.join("، ")+'</b>':'')+'</div>';
 h+=body;
-h+='<div class="big">علامة الألعاب: <b>'+gm+'</b> من 30</div>';if(s.l)h+='<div class="big">يُضاف من التقرير واللغز: <b>'+s.l+'</b></div>';
-h+='<div class="big">العلامة المبدئية: <b>'+f+'</b> من 30</div>';
+h+='<div class="big">علامة الألعاب مع البونس: <b>'+gm+'</b> من 30</div>';if(allL)h+='<div class="big">🏅 لعبتِ كل المستويات: بونس <b>2</b></div>';if(s.l)h+='<div class="big">يُضاف من التقرير واللغز: <b>'+s.l+'</b></div>';
+h+='<div class="big">العلامة المبدئية: <b>'+f+'</b> من 30</div>';h+='<div class="key">⭐ المستويات الصعبة «بونس»: تزيد علامتك ولا تنقصها. ومن تلعب كل المستويات تأخذ بونس علامتين.</div>';
 h+=rem.length?'<div class="big">باقي عليكِ:</div><ul class="rem">'+rem.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ul>':'<div class="big">✅ لعبتِ كل الألعاب! يمكنكِ إعادة اللعب لرفع علامتك.</div>';o.innerHTML=h;}
 document.getElementById("id").addEventListener("keydown",function(e){if(e.key==="Enter")show();});
 </script></body></html>
