@@ -139,6 +139,37 @@ body{background:var(--ground);color:var(--ink);font-family:var(--body);font-size
       <circle cx="70" cy="136" r="5" fill="#3B3F2A"/><circle cx="96" cy="118" r="5" fill="#3B3F2A"/>
     </svg>
   </header>
+  <div id="outbox" style="margin:14px 0;text-align:center">
+    <button id="outbtn" type="button" style="background:#1B6CA8;color:#fff;border:0;border-radius:14px;padding:12px 20px;font:700 17px var(--body);cursor:pointer">📵 أنا من خارج تيمز</button>
+    <div style="font-size:14px;color:var(--muted);margin-top:4px">إذا لم يفتح معكِ تيمز: اضغطي هنا واكتبي رقمك، ثم العبي وأرسلي النتيجة بدون تسجيل دخول.</div>
+  </div>
+  <div id="outov" hidden style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px">
+    <div style="background:var(--surface);color:var(--ink);border-radius:18px;padding:20px;max-width:420px;width:100%;text-align:center">
+      <h2 style="margin:0 0 8px;font-family:var(--display)">أنا من خارج تيمز</h2>
+      <p style="margin:0 0 10px">اكتبي رقمك (الرقم المكتوب قبل @ في بريد تيمز):</p>
+      <input id="outid" inputmode="numeric" maxlength="7" placeholder="مثال: 8612345" style="width:100%;font:700 22px var(--body);text-align:center;padding:10px;border:2px solid var(--line);border-radius:12px;direction:ltr">
+      <div id="outmsg" style="min-height:48px;margin:10px 0;font-weight:700"></div>
+      <button id="outok" type="button" disabled style="background:#3F6B3A;color:#fff;border:0;border-radius:12px;padding:10px 18px;font:700 16px var(--body);opacity:.5">نعم، هذا اسمي ✔</button>
+      <button id="outno" type="button" style="background:transparent;color:var(--muted);border:0;padding:10px;font:600 15px var(--body);cursor:pointer">إغلاق</button>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var D=null,pick=null,$=function(i){return document.getElementById(i);};
+    function load(){if(D)return Promise.resolve(D);return fetch("results.html",{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
+      D={};var m=t.match(/<[^>]*id="d"[^>]*>([\s\S]*?)<\//);if(m)m[1].trim().split(/\s+/).forEach(function(x){var q=x.match(/^(\d{7})(\d{1,2})([أبج])[0-9A-Za-z]+(?:-[\d.]+)?~([^~]+)/);if(q)D[q[1]]={n:q[4].replace(/_/g," "),s:q[2]+q[3]};});return D;});}
+    $("outbtn").onclick=function(){$("outov").hidden=false;$("outov").style.display="flex";$("outid").focus();load();};
+    $("outno").onclick=function(){$("outov").hidden=true;$("outov").style.display="none";};
+    $("outov").style.display="none";
+    $("outid").oninput=function(){var v=this.value.replace(/\D/g,"");this.value=v;pick=null;$("outok").disabled=true;$("outok").style.opacity=.5;
+      if(v.length<7){$("outmsg").textContent="";return;}
+      load().then(function(D){var r=D[v];if(!r){$("outmsg").innerHTML='<span style="color:#B23A2E">هذا الرقم غير موجود. تأكّدي منه أو راجعي المعلمة.</span>';return;}
+        pick={id:v,n:r.n,s:r.s};$("outmsg").innerHTML='هل أنتِ: <span style="color:#1B6CA8">'+r.n.replace(/[<>&]/g,"")+'</span> — الصف '+r.s+'؟';$("outok").disabled=false;$("outok").style.opacity=1;});};
+    $("outok").onclick=function(){if(!pick)return;window.DSG_OUTSIDE.set(pick);$("outmsg").innerHTML='<span style="color:#3F6B3A">✔ تم. العبي الآن، وفي آخر كل لعبة اضغطي «إرسال» ثم «Submit».</span>';
+      setTimeout(function(){$("outov").hidden=true;$("outov").style.display="none";},1800);};
+  })();
+  </script>
+
 
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="panel" role="tabpanel"></div>
@@ -195,7 +226,7 @@ const EXTRAS=[
  {path:"g8/u2-sim.html",name:"تدريب ولعبة الأداء: محاكي سكراتش",tag:"الصف الثامن · الوحدة الثانية · محاكي",g:8,art:"blocks"},
  {path:"g9/u2-sim.html",name:"تدريب ولعبة الأداء: سكراتش المتقدّم",tag:"الصف التاسع · الوحدة الثانية · محاكي",g:9,art:"blocks"},
  {path:"g10/u2-sim-web.html",name:"تدريب ولعبة الأداء: رحلة موقع الويب",tag:"الصف العاشر · الوحدة الثانية · الدرس ١ · محاكي",g:10,art:"web"},
- {path:"g10/u2-sim-npp.html",name:"تدريب ولعبة الأداء: Notepad++ والمتصفّح",tag:"الصف العاشر · الوحدة الثانية · الدروس ٢–٧ · محاكي",g:10,art:"web"}
+ {path:"g10/u2-sim-npp.html",name:"تدريب ولعبة الأداء: Notepad++ والمتصفّح",tag:"الصف العاشر · الوحدة الثانية · الدروس ٢–٧ · محاكي",g:10,art:"web"},
  {path:"g7/u2-sims.html",name:"محاكيات الوحدة: شبكات الحاسوب (٦ دروس)",tag:"الصف السابع · الوحدة الثانية · شرح تفاعلي لكل درس",g:7,art:"net"},
  {path:"g8/u2-sims.html",name:"محاكيات الوحدة: سكراتش (٥ دروس)",tag:"الصف الثامن · الوحدة الثانية · شرح تفاعلي لكل درس",g:8,art:"blocks"},
  {path:"g9/u2-sims.html",name:"محاكيات الوحدة: سكراتش المتقدّم (٤ دروس)",tag:"الصف التاسع · الوحدة الثانية · شرح تفاعلي لكل درس",g:9,art:"blocks"},
@@ -335,5 +366,6 @@ render(start);
   document.getElementById("extras").hidden=!any;
 })();
 </script>
+<script src="ext.js"></script>
 </body>
 </html>

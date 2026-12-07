@@ -302,4 +302,5 @@ const tabs=document.getElementById('tabs');
 SHEETS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.tab;b.onclick=()=>{tabs.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');mount(s)};tabs.appendChild(b)});
 tabs.firstChild.click();
 </script>
+<script src="../ext.js"></script>
 </body></html>
