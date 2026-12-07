@@ -59,6 +59,8 @@ input,select{font:inherit;width:100%;padding:10px;border:1px solid #ccc;border-r
 #sendnow{font-size:14px;font-weight:700;background:#ffe08a;color:#5a3c00;border-radius:20px;padding:3px 10px;text-decoration:none;white-space:nowrap}
 #sendnow[hidden]{display:none}
 #tagsbtn{font:inherit;font-size:14px;font-weight:700;background:#fff;color:var(--c);border:0;border-radius:20px;padding:3px 10px;cursor:pointer}
+#rstbtn{font:inherit;font-size:17px;font-weight:700;line-height:1.2;background:#fff;color:var(--c);border:0;border-radius:20px;padding:2px 7px;cursor:pointer}
+header h1{min-width:0}
 #ov{position:fixed;inset:0;background:#0007;z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow:auto}
 #ov[hidden]{display:none}
 .ovb{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:12px}
@@ -214,7 +216,7 @@ input[type=range]{padding:0;border:0}
 </style>
 </head>
 <body>
-<header><h1>الشروط والحلقات · التاسع</h1><button id="tagsbtn">📘 المصطلحات</button><a id="sendnow" target="_blank" rel="noopener" hidden>📤 أرسلا الآن</a><span id="score">0</span></header>
+<header><h1>الشروط والحلقات · التاسع</h1><button id="tagsbtn">📘 المصطلحات</button><button id="rstbtn" type="button" title="البدء من جديد" aria-label="البدء من جديد">↺</button><a id="sendnow" target="_blank" rel="noopener" hidden>📤 أرسلا الآن</a><span id="score">0</span></header>
 <div id="ov" hidden><div class="ovb"><div class="ovh"><b>📘 أهم المصطلحات</b><button id="ovx">✕ إغلاق</button></div><div id="ovc"></div></div></div>
 <div id="bar"><i></i></div>
 <main id="main"></main>
@@ -840,5 +842,18 @@ document.addEventListener("input",()=>setTimeout(hintify,40),true);
 render();
 </script>
 <script src="../ext.js"></script>
+<script>
+/* زرّ «من جديد» أثناء اللعب */
+(function(){var b=document.getElementById("rstbtn");if(!b)return;var armed=false,tm,tip;
+function hide(){armed=false;b.style.background="";b.style.color="";if(tip){tip.remove();tip=null}}
+b.addEventListener("click",function(){
+  if(!armed){armed=true;b.style.background="#c62828";b.style.color="#fff";
+    tip=document.createElement("div");tip.textContent="اضغطا ↺ مرة ثانية للبدء من جديد — ستُمسح النقاط";
+    tip.style.cssText="position:fixed;top:54px;left:8px;right:8px;z-index:30;background:#c62828;color:#fff;border-radius:12px;padding:10px 12px;font-weight:700;text-align:center;box-shadow:0 4px 14px #0004";
+    document.body.appendChild(tip);tm=setTimeout(hide,4000);return}
+  clearTimeout(tm);hide();
+  var keep={n1:st.n1,n2:st.n2,cls:st.cls};st={v:6,i:1,pts:{},done:{},hint:{},code:{},seen:{},...keep,start:Date.now(),end:null,counted:0};save();render();
+});})();
+</script>
 </body>
 </html>

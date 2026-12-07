@@ -236,6 +236,7 @@ details.fcbook summary{cursor:pointer;font-weight:700}
       <p class="small" id="sendnote" style="text-align:center">اكتبا الاسمين واختارا الشعبة أولًا، ثم اضغطا «إرسال النتيجة»، وفي النموذج اضغطا «إرسال» / Submit فقط.</p>
       <div class="proj note"><b>المهمة القادمة (المشروع ص ٨٠):</b> تصميم لعبة تعليمية تفاعلية باستخدام سكراتش — مرحلة التخطيط والتحليل، ثم مرحلة التصميم وإنشاء المتغيّرات لتتبّع النقاط.</div>
       <p class="small">صوّرا البطاقة: على الحاسوب <b dir="ltr">Win + Shift + S</b>، وعلى الهاتف لقطة شاشة عادية.</p>
+      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn ghost" id="again2" type="button">↺ اللعب من جديد</button></div>
     </div>
   </section>
 </main>
@@ -801,6 +802,10 @@ function esc(s){return String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt
 ["n1","n2","cls"].forEach(id=>{const e=document.getElementById(id);e.value=st[id]||"";e.addEventListener("input",()=>{st[id]=e.value;save();drawCert();});e.addEventListener("change",()=>{st[id]=e.value;save();drawCert();});});
 $("#calm").onclick=()=>document.body.classList.toggle("calm");
 let armed=false;$("#reset").onclick=e=>{const b=e.currentTarget;if(!armed){armed=true;b.textContent="اضغطا مرة ثانية للتأكيد — ستُمسح النقاط";setTimeout(()=>{armed=false;b.textContent="البدء من جديد";},4000);return;}try{localStorage.removeItem(L.key);}catch(e){}location.reload();};
+/* زرّ «اللعب من جديد» في بطاقة الإنجاز: يمسح النقاط ويُبقي الاسمين والشعبة */
+(function(){const b=document.getElementById("again2");if(!b)return;const T=b.textContent;let arm=false,tm;
+b.onclick=()=>{if(!arm){arm=true;b.textContent="اضغطا مرة ثانية للتأكيد — ستُمسح النقاط";tm=setTimeout(()=>{arm=false;b.textContent=T;},4000);return;}
+ clearTimeout(tm);try{localStorage.setItem(L.key,JSON.stringify({pts:{},n1:st.n1,n2:st.n2,cls:st.cls}));localStorage.removeItem(L.key+":scr");}catch(e){}location.reload();};})();
 
 /* ---------- وضع العرض التقديمي ---------- */
 (function(){
