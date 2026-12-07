@@ -287,7 +287,9 @@ function slotsOf(G,unit){
     out.push({a,b,names:unit.lessons.slice(i,i+2),art:unit.art,g:G.g,
       path:`g${G.g}/u${unit.u}-l${a}${b?"-"+b:""}.html`});
   }
-  out.push({review:true,names:["مراجعة الوحدة وغلقها","أسئلة الوحدة","التقويم الذاتي"],art:unit.art,g:G.g,
+  const SKIP=["g7/u1-l5.html","g9/u1-l5.html"];
+  const L5=out.length&&SKIP.includes(out[out.length-1].path)?out.pop():null;
+  out.push({review:true,names:(L5?["الدرس ٥: "+L5.names[0]]:[]).concat(["مراجعة الوحدة وغلقها","أسئلة الوحدة","التقويم الذاتي"]),art:unit.art,g:G.g,
     path:`g${G.g}/u${unit.u}-review.html`});
   return out;
 }
