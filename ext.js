@@ -20,11 +20,27 @@
       return C.url+"&"+C.f+"="+encodeURIComponent(code);
     }catch(e){return href;}
   }
-  function fix(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;var n=wrap(a.href);if(n!==a.href)a.href=n;}
+  /* سجلّ الإرسال على هذا الجهاز — تقرؤه صفحة النتائج */
+  var LOG="dsg:sentlog",last=0;
+  function logSend(href){
+    try{
+      var u=new URL(href,location.href);
+      if(!/(^|\.)forms\.(cloud\.microsoft|office\.com)$/.test(u.hostname))return;
+      var k=KNOWN[u.searchParams.get("id")];if(!k||Date.now()-last<1500)return;last=Date.now();
+      var p=u.searchParams,e={t:Date.now(),g:document.title.slice(0,70),k:k};
+      if(k==="A"){e.l=p.get("r637b4343d36345e19e3a438ac27566ff")||"";e.s=p.get("r97c591a829f04904ae5e01e4870c0ba0")||"";e.n=(p.get("r7ab483cd2eeb4108a9207e81115eef5d")||"").slice(0,60);}
+      else if(k==="B"){var c=(p.get("r5fcb6c37d72c494ea4afd2dda3eabe41")||"").split("|");e.l=c[1]?"المستوى "+c[1]:"";e.s=c[2]&&c[3]?c[2]+" / "+c[3]:"";e.n=(c[6]||"").slice(0,60);}
+      else e.l="اللغز";
+      var o=get();if(o)e.o=o.id;
+      var a=[];try{a=JSON.parse(localStorage.getItem(LOG)||"[]")}catch(x){}
+      a.unshift(e);localStorage.setItem(LOG,JSON.stringify(a.slice(0,40)));
+    }catch(x){}
+  }
+  function fix(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a)return;if(e.type==="click"||e.type==="auxclick")logSend(a.href);var n=wrap(a.href);if(n!==a.href)a.href=n;}
   document.addEventListener("click",fix,true);
   document.addEventListener("auxclick",fix,true);
   document.addEventListener("contextmenu",fix,true);
-  var wo=window.open;window.open=function(u){var a=[].slice.call(arguments);a[0]=wrap(u);return wo.apply(window,a);};
+  var wo=window.open;window.open=function(u){var a=[].slice.call(arguments);logSend(u);a[0]=wrap(u);return wo.apply(window,a);};
 
   function banner(){
     var old=document.getElementById("dsg-out");if(old)old.remove();
