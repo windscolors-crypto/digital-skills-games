@@ -118,7 +118,7 @@ mark.kw{background:#FFE58A;color:inherit;border-radius:4px;padding:0 3px;font-we
 </style></head><body><div class="wrap">
 <div class="card hero"><div style="font-size:44px">🛠️</div><h1>تدرّبي على محاكي محرر Notepad++ والمتصفح</h1>
 <div class="sub">المهارات الرقمية · الصف العاشر</div>
-<div class="alert">🛠️ <b>مشروع تعويضي – الامتحان النهائي (٨ علامات) – العاشر أ</b><br>الوقت المقترح للمشروع <b>١٠ دقائق</b> من أول ما تفتحي الصفحة، فأسرعي في تنفيذ الخطوات الخمس. لما يخلص الوقت يتسكّر المحرر وتُحسب علامتك على اللي عملتيه، وبعدها ترسليها. لما تخلصي اكتبي اسمك واضغطي «احسبي علامتي وأرسليها» ثم اضغطي <b>إرسال (Submit)</b> في النموذج. <b>محاولة واحدة.</b> مفتوح حتى نهاية يوم الاثنين ٧/١٢/٢٠٢٦.</div></div>
+<div class="alert">🛠️ <b>مشروع تعويضي – الامتحان النهائي (٨ علامات) – العاشر أ</b><br>الوقت المقترح للمشروع <b>١٠ دقائق</b> من أول ما تفتحي الصفحة، فأسرعي في تنفيذ الخطوات الخمس. لما يخلص الوقت يتسكّر المحرر وتُحسب علامتك على اللي عملتيه، وبعدها ترسليها. لما تخلصي اكتبي اسمك واضغطي «احسبي علامتي وأرسليها» ثم اضغطي <b>إرسال (Submit)</b> في النموذج. <b>محاولة واحدة.</b> مفتوح حتى نهاية يوم الثلاثاء ٨/١٢/٢٠٢٦.</div></div>
 <div class="card"><h2>ما المطلوب في المشروع؟</h2><div>تكتبين كود HTML لصفحة ويب داخل محرر يشبه Notepad++، ثم تشغّلينها وترين النتيجة في متصفح داخل الصفحة.</div>
 <div class="note">مهام هذا التدريب تختلف عن مهام الامتحان، لكن المحاكي والأزرار نفسها. في الامتحان يبدأ كل شيء بالمشروع، ولكلّ بنت مشروعها بدورها.</div></div>
 <div class="card"><h2>١. تعرّفي على الأزرار</h2><div class="note">اضغطي على أي بطاقة: يظهر شرح ما يفعله الزر وأثره، ويتلوّن الزر نفسه في المحاكي بالأسفل.</div>
@@ -297,7 +297,7 @@ CARDS.forEach((c,i)=>{const b=document.createElement("button");b.className="gc";
   setTimeout(()=>{const el=document.querySelector(c[4]);if(!el)return;el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.remove("flash");void el.offsetWidth;el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),3600);},c[5]?220:20);};
  g.appendChild(b);});
 const FORM="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=QoWSx2QeIUimYh4GU_yQCXkPYNJN8CJDkPMMgh2Vy6tUODg0S1M1VFZINFczWVlRTThRQUNHRFhIMy4u",FF={name:"r7ab483cd2eeb4108a9207e81115eef5d",cls:"r43e5b2ed34e345e1ba30786b608224df",level:"r637b4343d36345e19e3a438ac27566ff",score:"r97c591a829f04904ae5e01e4870c0ba0"};
-const CLOSE=Date.UTC(2026,11,7,21,0); // نهاية الاثنين ٧/١٢ بتوقيت عمّان
+const CLOSE=Date.UTC(2026,11,8,21,0); // نهاية الثلاثاء ٨/١٢ بتوقيت عمّان
 function scoreNow(){if(S.frozen)return S.frozen;const st=S.draft[0]||{};return {sc:Math.round(simScore(st,V)*8/SIM.max*100)/100,d:simDetail(st,V),F:8/SIM.max};}
 function showRes(r,note){$("res").innerHTML='<div style="font-size:20px;font-weight:800;margin-top:8px">علامة المشروع: '+AR(r.sc)+' / ٨</div><table>'+r.d.map(x=>'<tr><td>الخطوة '+AR(x.n)+'</td><td>'+AR(Math.round(x.got*r.F*100)/100)+' / '+AR(Math.round(x.of*r.F*100)/100)+'</td></tr>').join("")+'</table><div class="note">'+note+'</div>';}
 function link(nm,sc){const u=new URL(FORM);u.searchParams.set(FF.name,nm);u.searchParams.set(FF.cls,"العاشر أ");u.searchParams.set(FF.level,"تعويض مشروع النهائي");u.searchParams.set(FF.score,String(sc));return u.toString();}
