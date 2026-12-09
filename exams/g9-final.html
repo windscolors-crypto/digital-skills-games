@@ -596,8 +596,8 @@ function renderSim(body,it,btn){
   $("qText").innerHTML=esc(SIM.title(v));
   let cur=pair?S.pair.k:(state._step||0);
   const wrap=document.createElement("div");wrap.className="simw";body.appendChild(wrap);
-  wrap.innerHTML='<div class="simintro">'+SIM.intro(v)+'</div>'+
-    '<div class="simsteps" id="simSteps"></div><div class="simtask" id="simTask"></div><div class="simex" id="simEx"></div><div id="simWork"></div>'+
+  wrap.innerHTML='<div class="simtask" id="simTask"></div><div class="simex" id="simEx"></div><div class="simintro">'+SIM.intro(v)+'</div>'+
+    '<div class="simsteps" id="simSteps"></div><div id="simWork"></div>'+
     '<div class="row simnav"><button class="btn sec sm" id="simPrev">→ الخطوة السابقة</button><button class="btn sm" id="simNext">الخطوة التالية ←</button></div>'+
     (CFG.practice?'<div class="note">🧪 هذا تدريب: اضغطي «تحقّقي من هذه الخطوة» لتعرفي إن كان عملك صحيحًا.</div>':(pair?'<div class="note">🔒 لا تظهر صحّة التنفيذ في أثناء الامتحان. أنهي الخطوة المطلوبة ثم اضغطي «أنهيتُ هذه الخطوة» ليبدأ دور زميلتك. لا يمكن الرجوع لخطوة بعد تسليم الدور.</div>':'<div class="note">🔒 لا تظهر صحّة التنفيذ في أثناء الامتحان. تستطيعين التنقّل بين الخطوات وتعديل عملك حتى تضغطي «تسليم المشروع».</div>'));
   const persist=()=>{S.draft[di]=state;CUR.val=state;save();};
@@ -648,6 +648,7 @@ function simPairUI(wrap,it){
   simBox("👩‍💻 دور <u>"+esc(fnm(me))+"</u> بدأ",
     (k===0&&S.pair.t===0?"المشروع ٥ خطوات لكل وحدة منكما، وتتبادلان خطوة بخطوة: "+esc(fnm(me))+" تعمل الخطوة، ثم "+esc(fnm(o))+" تعمل نفس الخطوة على مشروعها، وهكذا.<br><br>":"")+
     "الآن: الخطوة "+AR(k+1)+" من "+AR(n)+" على مشروع "+esc(fnm(me))+".<br>"+
+    '<div style="text-align:right;border:3px dashed #E07A5F;border-radius:14px;padding:10px 12px;margin:10px 0;font-size:17px;font-weight:600;background:#FFF8F3"><b>📌 المطلوب في هذه الخطوة:</b><br>'+SIM.steps[k].t(it.v||0)+'</div>'+
     (k>0||S.pair.t>0?"✅ مشروع "+esc(fnm(o))+" محفوظ ولم يُمسح، وترجع له في دورها.":"⏳ يا "+esc(fnm(o))+": انتظري، دورك بعد هذه الخطوة مباشرة."),
     ()=>{S.pairSeen=key;save();});
 }
@@ -1346,7 +1347,7 @@ function askPin(cb){afterPin=cb;$("pinIn").value="";$("pinErr").textContent="";$
 async function pinOK(p){const P=CFG.pinHash;const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:b64(P.s),iterations:P.n,hash:"SHA-256"},km,256);return btoa(String.fromCharCode(...new Uint8Array(bits)))===P.h;}
 $("pinOk").onclick=async()=>{$("pinErr").textContent="…";let ok=false;try{ok=await pinOK($("pinIn").value.trim());}catch(e){}if(ok){$("pinErr").textContent="";$("pinBox").classList.add("hide");afterPin&&afterPin();}else $("pinErr").textContent="الرمز غير صحيح.";};
 $("pinNo").onclick=()=>$("pinBox").classList.add("hide");
-$("btnTeacher").onclick=$("btnTeacher2").onclick=()=>openTeacher();
+$("btnTeacher").onclick=$("btnTeacher2").onclick=()=>askPin(openTeacher);
 $("btnNextPair").onclick=()=>{
   if(S&&S.res&&!CFG.practice&&sendOpen()){const un=S.res.filter(r=>!r.sent);if(un.length){toast("⚠️ لا يمكن الانتقال قبل إرسال علامة: "+un.map(r=>r.name.split(" ")[0]).join(" و"));return;}}ask("هل أرسلت كلٌّ منكما علامتها؟ بعد الانتقال لن تظهر هذه الشاشة مرة أخرى.",()=>{localStorage.removeItem(KEY);S=null;renderEnd.fired=false;["n1","n2"].forEach(i=>{$(i).innerHTML='<option value="">— اختاري الشعبة أولًا —</option>';$(i).disabled=true;});$("winInfo").textContent="";document.querySelectorAll(".secs button").forEach(x=>x.classList.remove("on"));show("scrStart");});};
 function openTeacher(){show("scrTeacher");renderLog();}

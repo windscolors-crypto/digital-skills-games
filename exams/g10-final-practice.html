@@ -665,8 +665,8 @@ function renderSim(body,it,btn){
   $("qText").innerHTML=esc(SIM.title(v));
   let cur=pair?S.pair.k:(state._step||0);
   const wrap=document.createElement("div");wrap.className="simw";body.appendChild(wrap);
-  wrap.innerHTML='<div class="simintro">'+SIM.intro(v)+'</div>'+
-    '<div class="simsteps" id="simSteps"></div><div class="simtask" id="simTask"></div><div class="simex" id="simEx"></div><div id="simWork"></div>'+
+  wrap.innerHTML='<div class="simtask" id="simTask"></div><div class="simex" id="simEx"></div><div class="simintro">'+SIM.intro(v)+'</div>'+
+    '<div class="simsteps" id="simSteps"></div><div id="simWork"></div>'+
     '<div class="row simnav"><button class="btn sec sm" id="simPrev">→ الخطوة السابقة</button><button class="btn sm" id="simNext">الخطوة التالية ←</button></div>'+
     (CFG.practice?'<div class="note">🧪 هذا تدريب: اضغطي «تحقّقي من هذه الخطوة» لتعرفي إن كان عملك صحيحًا.</div>':(pair?'<div class="note">🔒 لا تظهر صحّة التنفيذ في أثناء الامتحان. أنهي الخطوة المطلوبة ثم اضغطي «أنهيتُ هذه الخطوة» ليبدأ دور زميلتك. لا يمكن الرجوع لخطوة بعد تسليم الدور.</div>':'<div class="note">🔒 لا تظهر صحّة التنفيذ في أثناء الامتحان. تستطيعين التنقّل بين الخطوات وتعديل عملك حتى تضغطي «تسليم المشروع».</div>'));
   const persist=()=>{S.draft[di]=state;CUR.val=state;save();};
@@ -717,6 +717,7 @@ function simPairUI(wrap,it){
   simBox("👩‍💻 دور <u>"+esc(fnm(me))+"</u> بدأ",
     (k===0&&S.pair.t===0?"المشروع ٥ خطوات لكل وحدة منكما، وتتبادلان خطوة بخطوة: "+esc(fnm(me))+" تعمل الخطوة، ثم "+esc(fnm(o))+" تعمل نفس الخطوة على مشروعها، وهكذا.<br><br>":"")+
     "الآن: الخطوة "+AR(k+1)+" من "+AR(n)+" على مشروع "+esc(fnm(me))+".<br>"+
+    '<div style="text-align:right;border:3px dashed #E07A5F;border-radius:14px;padding:10px 12px;margin:10px 0;font-size:17px;font-weight:600;background:#FFF8F3"><b>📌 المطلوب في هذه الخطوة:</b><br>'+SIM.steps[k].t(it.v||0)+'</div>'+
     (k>0||S.pair.t>0?"✅ مشروع "+esc(fnm(o))+" محفوظ ولم يُمسح، وترجع له في دورها.":"⏳ يا "+esc(fnm(o))+": انتظري، دورك بعد هذه الخطوة مباشرة."),
     ()=>{S.pairSeen=key;save();});
 }
@@ -1189,7 +1190,7 @@ function formLink(r){
   u.searchParams.set(CFG.form.f.cls,CFG.grade+" "+S.sec);
   const k=S.res.indexOf(r);
   if(r.proj===undefined&&S&&S.seq){const i=S.seq.findIndex(x=>x.s===k&&x.id===SIM_ID);if(i>=0)r.proj=Math.round(grade(S.seq[i],S.ans[i])*10)/10;}
-  u.searchParams.set(CFG.form.f.level,CFG.examName+" · رمز "+r.code+((S.easy&&S.easy[k])?" · دعم":"")+(r.proj!==undefined?" · مشروع "+r.proj+"/"+SIM_PTS:""));
+  u.searchParams.set(CFG.form.f.level,CFG.examName+" · رمز "+r.code+((S.easy&&S.easy[k])?" · دعم":"")+(r.proj!==undefined?" · مشروع "+r.proj+"/"+SIM_PTS:"")+(r.extra?" · تحدي +"+r.extra+(r.base!==undefined?" (قبله "+r.base+")":""):""));
   u.searchParams.set(CFG.form.f.score,r.score);
   return u.toString();
 }
@@ -1279,7 +1280,7 @@ $("btnTeacher").onclick=$("btnTeacher2").onclick=()=>askPin(openTeacher);
 $("btnNextPair").onclick=()=>{
   if(S&&S.res&&!CFG.practice&&sendOpen()){const un=S.res.filter(r=>!r.sent);if(un.length){toast("⚠️ لا يمكن الانتقال قبل إرسال علامة: "+un.map(r=>r.name.split(" ")[0]).join(" و"));return;}}ask("هل أرسلت كلٌّ منكما علامتها؟ بعد الانتقال لن تظهر هذه الشاشة مرة أخرى.",()=>{localStorage.removeItem(KEY);S=null;renderEnd.fired=false;["n1","n2"].forEach(i=>{$(i).innerHTML='<option value="">— اختاري الشعبة أولًا —</option>';$(i).disabled=true;});$("winInfo").textContent="";document.querySelectorAll(".secs button").forEach(x=>x.classList.remove("on"));show("scrStart");});};
 function openTeacher(){show("scrTeacher");renderLog();}
-function logLink(r){const u=new URL(CFG.form.url);u.searchParams.set(CFG.form.f.name,r.name);u.searchParams.set(CFG.form.f.cls,r.sec);u.searchParams.set(CFG.form.f.level,CFG.examName+" · رمز "+r.code+(r.easy?" · دعم":"")+(r.proj!==undefined?" · مشروع "+r.proj+"/"+SIM_PTS:"")+" · من أداة المعلمة");u.searchParams.set(CFG.form.f.score,r.score);return u.toString();}
+function logLink(r){const u=new URL(CFG.form.url);u.searchParams.set(CFG.form.f.name,r.name);u.searchParams.set(CFG.form.f.cls,r.sec);u.searchParams.set(CFG.form.f.level,CFG.examName+" · رمز "+r.code+(r.easy?" · دعم":"")+(r.proj!==undefined?" · مشروع "+r.proj+"/"+SIM_PTS:"")+(r.extra?" · تحدي +"+r.extra+(r.base!==undefined?" (قبله "+r.base+")":""):"")+" · من أداة المعلمة");u.searchParams.set(CFG.form.f.score,r.score);return u.toString();}
 function renderLog(){
   const L=getLog();
   $("tInfo").textContent="عدد النتائج المحفوظة على هذا الجهاز: "+AR(L.length)+(S&&!S.done?" · يوجد امتحان جارٍ.":"");
