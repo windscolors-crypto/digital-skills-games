@@ -756,7 +756,10 @@ async function scExec(list,ctx,depth){for(const b of list||[]){if(ctx.stop||ctx.
  if(b.op!=="flag"&&!SC_BLK[b.op].cb){ctx.draw();await scSleep(110);}}}
 function scStageSVG(ctx,opt){const X=x=>240+x,Y=y=>180-y;
  let h='<svg viewBox="0 0 480 360" class="scsvg"><rect width="480" height="360" fill="#fff"/>';
- if(ctx.bg)h+='<text x="470" y="350" font-size="16" text-anchor="end" fill="#90a4ae">🖼️ '+esc(ctx.bg)+'</text>';
+ if(ctx.bg){const B=/Forest|غابة/.test(ctx.bg)?["#d8f3dc","🌳"]:/Under|ماء|Ocean/.test(ctx.bg)?["#cfe8ff","🫧"]:/Desert|صحراء/.test(ctx.bg)?["#fde9c7","🌵"]:/Space|فضاء/.test(ctx.bg)?["#d9d6f5","⭐"]:/Beach|شاطئ/.test(ctx.bg)?["#fff1c9","🏖️"]:/City|مدينة/.test(ctx.bg)?["#e6e9ef","🏙️"]:["#eef3f7","🖼️"];
+  h+='<rect width="480" height="360" fill="'+B[0]+'"/>';for(const [px,py] of [[60,70],[420,80],[90,300],[400,300],[240,40]])h+='<text x="'+px+'" y="'+py+'" font-size="34" text-anchor="middle" opacity=".55">'+B[1]+'</text>';
+  h+='<rect x="280" y="328" width="196" height="28" rx="8" fill="#fff" opacity=".9"/><text x="378" y="347" font-size="15" text-anchor="middle" fill="#37474f" font-weight="700">🖼️ '+esc(ctx.bg)+'</text>';}
+ if(ctx.sn&&ctx.sn.length){let sy=8;for(const n of ctx.sn){const w=Math.min(250,n.length*8+44);h+='<rect x="'+(474-w)+'" y="'+sy+'" width="'+w+'" height="26" rx="13" fill="#CF63CF"/><text x="'+(474-w/2)+'" y="'+(sy+18)+'" font-size="14" text-anchor="middle" fill="#fff" font-weight="700">🔊 '+esc(n)+'</text>';sy+=32;}}
  for(const t of ctx.trail)h+='<line x1="'+X(t[0])+'" y1="'+Y(t[1])+'" x2="'+X(t[2])+'" y2="'+Y(t[3])+'" stroke="#855CD6" stroke-width="3" stroke-linecap="round"/>';
  for(const t of ctx.targets)h+='<text x="'+X(t.x)+'" y="'+(Y(t.y)+14)+'" font-size="40" text-anchor="middle">'+t.e+'</text><text x="'+X(t.x)+'" y="'+(Y(t.y)+34)+'" font-size="13" text-anchor="middle" fill="#555">'+esc(t.n)+'</text>';
  if(!ctx.hidden){h+='<g transform="translate('+X(ctx.x)+','+Y(ctx.y)+') rotate('+(ctx.dir-90)+')"><text y="16" font-size="46" text-anchor="middle">'+(ctx.costume&&(!ctx.actor||ctx.actor==="🐱")?"😺":(ctx.actor||"🐱"))+'</text>'+(ctx.actorName?'<text y="40" font-size="13" text-anchor="middle" fill="#555">'+esc(ctx.actorName)+'</text>':'')+'</g>';
@@ -774,13 +777,13 @@ function scMount(box,state,persist,opt){
  const body=box.querySelector(".scbody"),stage=box.querySelector(".scstage");
  box.querySelectorAll(".sctabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;state._tab=tab;persist();draw();});
  box.querySelector(".scflag").onclick=async()=>{if(RUN)RUN.stop=true;const k=KEYF();const scr=state.scripts[k]||[];
-  const ctx={x:0,y:0,dir:90,vars:{},trail:[],say:null,costume:0,hidden:false,n:0,stop:false,actor:opt.actor?opt.actor(k)[0]:"🐱",actorName:opt.actor?opt.actor(k)[1]:"",targets:(opt.targets?opt.targets(k):[]),bg:state.backdrops&&state.backdrops[state.backdrops.length-1]};
+  const ctx={x:0,y:0,dir:90,vars:{},trail:[],say:null,costume:0,hidden:false,n:0,stop:false,actor:opt.actor?opt.actor(k)[0]:"🐱",actorName:opt.actor?opt.actor(k)[1]:"",targets:(opt.targets?opt.targets(k):[]),bg:state.backdrops&&state.backdrops[state.backdrops.length-1],sn:(state.sounds||[]).map(x=>(x.n||x)+(x.fx&&x.fx.length?' ('+x.fx.join('، ')+')':''))};
   for(const v of VARS())ctx.vars[v]=0;RUN=ctx;stage.classList.add("run");ctx.draw=()=>{if(RUN===ctx)stage.innerHTML=scStageSVG(ctx,opt)+'<div class="scrunst">▶ يعمل…</div>';};ctx.draw();
   if(!scr.length||scr[0].op!=="flag"){stage.innerHTML=scStageSVG(ctx,opt)+'<div class="scrunst">⚠️ ابدئي المقطع بلبنة «عند نقر العلم الأخضر» ليعمل.</div>';stage.classList.remove("run");return;}
   await scExec(scr,ctx,0);if(RUN===ctx){stage.innerHTML=scStageSVG(ctx,opt)+'<div class="scrunst">⏹ انتهى التنفيذ. هذه النتيجة على المنصة.</div>';stage.classList.remove("run");}};
  box.querySelector(".scstop").onclick=()=>{if(RUN)RUN.stop=true;drawStage(false);};
  function drawStage(run){
-  if(opt.run!==false){RUN=null;const k=KEYF();const ctx={x:0,y:0,dir:90,vars:{},trail:[],say:null,costume:0,hidden:false,actor:opt.actor?opt.actor(k)[0]:"🐱",actorName:opt.actor?opt.actor(k)[1]:"",targets:(opt.targets?opt.targets(k):[]),bg:state.backdrops&&state.backdrops[state.backdrops.length-1]};for(const v of VARS())ctx.vars[v]=0;
+  if(opt.run!==false){RUN=null;const k=KEYF();const ctx={x:0,y:0,dir:90,vars:{},trail:[],say:null,costume:0,hidden:false,actor:opt.actor?opt.actor(k)[0]:"🐱",actorName:opt.actor?opt.actor(k)[1]:"",targets:(opt.targets?opt.targets(k):[]),bg:state.backdrops&&state.backdrops[state.backdrops.length-1],sn:(state.sounds||[]).map(x=>(x.n||x)+(x.fx&&x.fx.length?' ('+x.fx.join('، ')+')':''))};for(const v of VARS())ctx.vars[v]=0;
    stage.innerHTML=scStageSVG(ctx,opt)+'<div class="scrunst">اضغطي 🏁 في الشريط البنفسجي أعلى النافذة لتشغيل المقطع ورؤية النتيجة هنا.</div>';return;}
   const scr=scScript(state,state.cur),say=run?scAll(scr).find(b=>b.op==="sayfor"||b.op==="say"):null;
   stage.innerHTML='<div class="scst"><div class="scbd">'+(state.backdrops.length?"🖼️ "+esc(state.backdrops[state.backdrops.length-1]):"خلفية بيضاء")+'</div><div class="scsps">'+
