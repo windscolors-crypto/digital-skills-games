@@ -96,4 +96,32 @@ else h+='</table><div style="background:#fff7ed;border-radius:10px;padding:8px;m
 h+='<div style="font-size:14px;color:#555;margin-top:8px">العلامات مبدئية وتُعدَّل في آخر الفصل: كل لعبة ترسلينها ترفع الأدائي، ولعبة تعديل النهائي ترفع النهائي عند الحساب الأخير. إذا رأيتِ علامة غير صحيحة راجعي المعلمة.</div></div>';
 (pb?pb.parentElement:w).insertAdjacentHTML("afterend",h);}catch(e){}return r;};})();
 </script>
+<script>
+/* وضع «الزميلة الداعمة»: results.html?support=1 */
+(function(){
+if(new URLSearchParams(location.search).get("support")!=="1")return;
+var h=document.querySelector("h1");if(h)h.textContent="🤝 الزميلة الداعمة — العبي مع زميلتك";
+var hint=document.createElement("div");hint.className="hint";hint.style.cssText="font-weight:700;font-size:16px;margin:6px 0";
+hint.textContent="١) اكتبي رقم الطالبة التي ستلعب (من البطاقة) واضغطي «اعرضي نتيجتي». ٢) اختاري اسم الزميلة الداعمة. ٣) اضغطي «العبي» — الطالبة تلعب وتجيب وحدها، والداعمة تشرح.";
+var inp=document.getElementById("id");if(inp&&inp.parentNode)inp.parentNode.insertBefore(hint,inp);
+function apply(){
+  var o=document.getElementById("out");if(!o||!o.querySelector(".who"))return;
+  var sid=(document.getElementById("id").value||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/\D/g,"");
+  var me=D[sid];if(!me)return;
+  var old=document.getElementById("supbox");if(old)old.remove();
+  var box=document.createElement("div");box.id="supbox";box.style.cssText="margin:12px 0;padding:12px;border:3px solid #2E7D32;border-radius:14px;background:#eef7ee;font-size:17px";
+  var mates=Object.keys(D).filter(function(k){return k!==sid&&D[k].s===me.s}).sort(function(a,b){return D[a].n.localeCompare(D[b].n,"ar")});
+  box.innerHTML='<b>🤝 اختاري اسم الزميلة الداعمة:</b><br><select id="supsel" style="font-size:17px;padding:6px;margin-top:6px;max-width:100%"><option value="">— اختاري —</option>'+mates.map(function(k){return '<option value="'+k+'">'+D[k].n.replace(/[<&]/g,"")+'</option>'}).join("")+'</select><div id="supmsg" class="hint" style="margin-top:6px">أزرار «العبي» تعمل بعد اختيار الزميلة.</div>';
+  var who=o.querySelector(".who");who.parentNode.insertBefore(box,who.nextSibling);
+  var plays=[].slice.call(o.querySelectorAll("a.play"));
+  plays.forEach(function(a){a.dataset.base=a.dataset.base||a.getAttribute("href");a.removeAttribute("href");a.style.opacity=".45";});
+  document.getElementById("supsel").onchange=function(){
+    var k=this.value,m=document.getElementById("supmsg");
+    plays.forEach(function(a){if(k){a.href=a.dataset.base+(a.dataset.base.indexOf("?")<0?"?":"&")+"sup="+k+"&supn="+encodeURIComponent(D[k].n);a.style.opacity="1";}else{a.removeAttribute("href");a.style.opacity=".45";}});
+    m.textContent=k?"✔ الزميلة الداعمة: "+D[k].n+" — اضغطي «العبي» تحت اللعبة المطلوبة.":"أزرار «العبي» تعمل بعد اختيار الزميلة.";
+  };
+}
+var _s=window.show;window.show=function(){var r=_s.apply(this,arguments);try{apply()}catch(e){}return r;};
+})();
+</script>
 </body></html>

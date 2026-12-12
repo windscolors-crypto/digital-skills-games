@@ -16,8 +16,10 @@ const BMAP={G7L12:[7,1],G7L34:[7,2],G7U2L1:[7,3],G7U2L26:[7,4],G8L12:[8,2],G8U2L
 const PRE=[["مختبر بيانات الجليل: التقرير الختامي",10,0],["مختبر بيانات الجليل",10,2],["حصن الكرمل: الجولة الختامية",9,0],["حصن الكرمل الرقمي",9,2],["ميناء يافا",7,0],["دار البرمجيات في عكّا",7,2],["ورشة الزيتونة الختامية",8,1],["ورشة الإصلاح",8,0]];
 const L12A={7:1,8:2,9:1,10:1};
 const LVW=[["الرابع",3],["الثالث",2],["التحدي",2],["الثاني",1],["الأول",0]];
+const SUPRE=/\[داعمة\s*(\d{7})\]/;const SUP={};const supOf=t=>{const m=String(t||'').match(SUPRE);return m?m[1]:null};const unsup=t=>String(t||'').replace(/\[داعمة\s*\d{7}\]/g,' ');
 const out={};let st={A:0,B:0,C:0,bad:0,skip:0,rec:0};
-function credit(g,gi,li,pct,owner,names){pct=Math.max(0,Math.min(100,pct));if(!(pct>0))return;st.rec++;
+function credit(g,gi,li,pct,owner,names,sup){pct=Math.max(0,Math.min(100,pct));if(!(pct>0))return;st.rec++;
+ if(sup&&owner&&sup!==owner){const k=sup+':'+owner+':'+g+':'+gi+':'+li;if(!SUP[k]||pct>SUP[k])SUP[k]=Math.round(pct);}
  const got=new Set();if(owner&&R[owner]&&R[owner].g===g){put(owner,gi,li,pct,1);got.add(owner);}
  names.forEach(n=>{const id=match(n,g);if(id&&!got.has(id)){put(id,gi,li,pct,0);got.add(id);}});}
 function put(id,gi,li,pct,o){const k=id+":"+gi+":"+li,c=out[k];if(!c||pct>c[0]||(pct===c[0]&&o>c[1]))out[k]=[pct,o];}
@@ -27,12 +29,12 @@ function doA(a,owner){let lv=(a.lvl||"").trim();if(/امتحان|تعويض|ال
  const head=lv.split("—")[0];let li=-1;for(const [w,i] of LVW){if(head.indexOf(w)>=0){li=i;break;}}
  if(li<0){st.skip++;return;}
  const m=AR(a.sc).match(/([\d.]+)\s*\/\s*([\d.]+)/);if(!m){st.skip++;return;}
- credit(g,gi,li,100*parseFloat(m[1])/parseFloat(m[2]),owner,splitNames(a.nm));}
+ credit(g,gi,li,100*parseFloat(m[1])/parseFloat(m[2]),owner,splitNames(unsup(a.nm)),supOf(a.nm));}
 function doB(code,owner){const f=String(code||"").split("|");if(f.length<10){st.skip++;return;}
  const [game,lvn,best,max,secs,tries,names,cls,names2,chk]=f;const map=BMAP[game];if(!map){st.skip++;return;}
  const gnum=+(game.replace(/\D/g,""));const c=((+best)*7919+(+secs)*104+(+tries)*31+(+max)*17+(+lvn)*101+gnum*1009+52813)%99991;
  if(c!==+chk){st.bad++;return;}
- const nm=splitNames(names).concat(splitNames(names2));credit(map[0],map[1],(+lvn)-1,100*(+best)/(+max),owner,nm);}
+ const nm=splitNames(unsup(names)).concat(splitNames(unsup(names2)));credit(map[0],map[1],(+lvn)-1,100*(+best)/(+max),owner,nm,supOf(names)||supOf(names2));}
 async function all(id){let r=[],skip=0;while(true){const j=await (await fetch(`/formapi/api/forms('${id}')/responses?$top=500&$skip=${skip}`,{headers:{accept:"application/json"}})).json();const v=j.value||[];r=r.concat(v);if(v.length<500)break;skip+=500;}return r.filter(x=>(x.submitDate||"")>=CUTOFF);}
 const ans=x=>{const a={};JSON.parse(x.answers||"[]").forEach(q=>a[q.questionId]=String(q.answer1||"").replace(/\+/g," "));return a;};
 const own=x=>{const m=String(x.responder||"").match(/^(\d{7})@/);return m?m[1]:null;};
@@ -42,5 +44,6 @@ for(const x of await all(FC)){st.C++;const a=ans(x);const t=String(a[Q.out]||"")
  const p={};t.slice(1).forEach(l=>{const i=l.indexOf("=");if(i>0)p[l.slice(0,i)]=l.slice(i+1);});
  if(h[2]==="B")doB(p[Q.code],h[1]);else if(h[2]==="A")doA({sec:p[Q.sec],lvl:p[Q.lvl],sc:p[Q.sc],nm:p[Q.nm]},h[1]);}
 window.__UPD=Object.entries(out).map(([k,v])=>k+":"+Math.round(v[0])+":"+v[1]).join(";");
+window.__SUP=Object.entries(SUP).map(([k,v])=>k+':'+v).join(';');
 window.__STAT=JSON.stringify(st)+" updates="+Object.keys(out).length+" len="+window.__UPD.length;
 })();
