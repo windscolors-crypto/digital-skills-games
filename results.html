@@ -110,8 +110,9 @@ function apply(){
   var me=D[sid];if(!me)return;
   var old=document.getElementById("supbox");if(old)old.remove();
   var box=document.createElement("div");box.id="supbox";box.style.cssText="margin:12px 0;padding:12px;border:3px solid #2E7D32;border-radius:14px;background:#eef7ee;font-size:17px";
-  var mates=Object.keys(D).filter(function(k){return k!==sid&&D[k].s===me.s}).sort(function(a,b){return D[a].n.localeCompare(D[b].n,"ar")});
-  box.innerHTML='<b>🤝 اختاري اسم الزميلة الداعمة:</b><br><select id="supsel" style="font-size:17px;padding:6px;margin-top:6px;max-width:100%"><option value="">— اختاري —</option>'+mates.map(function(k){return '<option value="'+k+'">'+D[k].n.replace(/[<&]/g,"")+'</option>'}).join("")+'</select><div id="supmsg" class="hint" style="margin-top:6px">أزرار «العبي» تعمل بعد اختيار الزميلة.</div>';
+  var mates=Object.keys(D).filter(function(k){return k!==sid&&D[k].g===me.g}).sort(function(a,b){var x=(D[a].s===me.s?0:1)-(D[b].s===me.s?0:1);return x||D[a].s.localeCompare(D[b].s,"ar")||D[a].n.localeCompare(D[b].n,"ar")});
+  var grp={};mates.forEach(function(k){(grp[D[k].s]=grp[D[k].s]||[]).push(k)});
+  box.innerHTML='<b>🤝 اختاري اسم الزميلة الداعمة:</b><br><select id="supsel" style="font-size:17px;padding:6px;margin-top:6px;max-width:100%"><option value="">— اختاري —</option>'+Object.keys(grp).map(function(s){return '<optgroup label="الشعبة '+s.replace(/\d+/,"")+'">'+grp[s].map(function(k){return '<option value="'+k+'">'+D[k].n.replace(/[<&]/g,"")+'</option>'}).join("")+'</optgroup>'}).join("")+'</select><div id="supmsg" class="hint" style="margin-top:6px">أزرار «العبي» تعمل بعد اختيار الزميلة.</div>';
   var who=o.querySelector(".who");who.parentNode.insertBefore(box,who.nextSibling);
   var plays=[].slice.call(o.querySelectorAll("a.play"));
   plays.forEach(function(a){a.dataset.base=a.dataset.base||a.getAttribute("href");a.removeAttribute("href");a.style.opacity=".45";});
