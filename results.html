@@ -104,15 +104,19 @@ var h=document.querySelector("h1");if(h)h.textContent="🤝 الزميلة ال�
 var hint=document.createElement("div");hint.className="hint";hint.style.cssText="font-weight:700;font-size:16px;margin:6px 0";
 hint.textContent="١) اكتبي رقم الطالبة التي ستلعب (من البطاقة) واضغطي «اعرضي نتيجتي». ٢) اختاري اسم الزميلة الداعمة. ٣) اضغطي «العبي» — الطالبة تلعب وتجيب وحدها، والداعمة تشرح.";
 var inp=document.getElementById("id");if(inp&&inp.parentNode)inp.parentNode.insertBefore(hint,inp);
+var PF={};
 function apply(){
   var o=document.getElementById("out");if(!o||!o.querySelector(".who"))return;
   var sid=(document.getElementById("id").value||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/\D/g,"");
   var me=D[sid];if(!me)return;
   var old=document.getElementById("supbox");if(old)old.remove();
+  var inpEl=document.getElementById("id"),keep=inpEl.value;
+  Object.keys(D).forEach(function(k){if(k===sid||D[k].g!==me.g||k in PF)return;inpEl.value=k;try{_s()}catch(e){}var b=document.querySelector('#out b[style*="font-size:30px"]');PF[k]=b?+b.textContent:0;});
+  inpEl.value=keep;_s();o=document.getElementById("out");if(!o.querySelector(".who"))return;
   var box=document.createElement("div");box.id="supbox";box.style.cssText="margin:12px 0;padding:12px;border:3px solid #2E7D32;border-radius:14px;background:#eef7ee;font-size:17px";
-  var mates=Object.keys(D).filter(function(k){return k!==sid&&D[k].g===me.g}).sort(function(a,b){var x=(D[a].s===me.s?0:1)-(D[b].s===me.s?0:1);return x||D[a].s.localeCompare(D[b].s,"ar")||D[a].n.localeCompare(D[b].n,"ar")});
+  var mates=Object.keys(D).filter(function(k){return k!==sid&&D[k].g===me.g&&PF[k]>=20}).sort(function(a,b){var x=(D[a].s===me.s?0:1)-(D[b].s===me.s?0:1);return x||D[a].s.localeCompare(D[b].s,"ar")||D[a].n.localeCompare(D[b].n,"ar")});
   var grp={};mates.forEach(function(k){(grp[D[k].s]=grp[D[k].s]||[]).push(k)});
-  box.innerHTML='<b>🤝 اختاري اسم الزميلة الداعمة:</b><br><select id="supsel" style="font-size:17px;padding:6px;margin-top:6px;max-width:100%"><option value="">— اختاري —</option>'+Object.keys(grp).map(function(s){return '<optgroup label="الشعبة '+s.replace(/\d+/,"")+'">'+grp[s].map(function(k){return '<option value="'+k+'">'+D[k].n.replace(/[<&]/g,"")+'</option>'}).join("")+'</optgroup>'}).join("")+'</select><div id="supmsg" class="hint" style="margin-top:6px">أزرار «العبي» تعمل بعد اختيار الزميلة.</div>';
+  box.innerHTML='<b>🤝 اختاري اسم الزميلة الداعمة:</b><br><select id="supsel" style="font-size:17px;padding:6px;margin-top:6px;max-width:100%"><option value="">— اختاري —</option>'+Object.keys(grp).map(function(s){return '<optgroup label="الشعبة '+s.replace(/\d+/,"")+'">'+grp[s].map(function(k){return '<option value="'+k+'">'+D[k].n.replace(/[<&]/g,"")+'</option>'}).join("")+'</optgroup>'}).join("")+'</select><div id="supmsg" class="hint" style="margin-top:6px">أزرار «العبي» تعمل بعد اختيار الزميلة.</div><div class="hint" style="margin-top:4px">تظهر هنا الداعمات اللواتي علامتهن في الأدائي 20 من 30 أو أكثر.</div>';
   var who=o.querySelector(".who");who.parentNode.insertBefore(box,who.nextSibling);
   var plays=[].slice.call(o.querySelectorAll("a.play"));
   plays.forEach(function(a){a.dataset.base=a.dataset.base||a.getAttribute("href");a.removeAttribute("href");a.style.opacity=".45";});
