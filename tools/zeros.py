@@ -1,4 +1,4 @@
-"""عدّ الطالبات اللواتي علامة أدائيهن 0 في results.html، حسب الصف.
+"""عدّان حسب الصف: «لم تصل نتيجة» (لا أي مستوى = رقم صفحة المعلمة) و«أدائي 0» (يشمل من أرسلت نتيجة ضعيفة جداً).
 الاستعمال: python3 tools/zeros.py results.html   (نفس حساب الصفحة: أعلى طرق الحساب الثلاث + بونس كل المستويات + SNAP بحد 28)"""
 import re,sys,json,math
 from collections import Counter
@@ -25,8 +25,10 @@ def perf(i,g,v,l):
     if i in SNAP: f=max(SNAP[i],min(28,f))
     return f
 toks=re.search(r'id="d"[^>]*>(.*?)</',s,re.S).group(1).split()
-z=Counter()
+z=Counter();nr=Counter()
 for t in toks:
     m=re.match(r'^(\d{7})(\d{1,2})([أبج])([0-9A-Za-z]+)(?:-([\d.]+))?~',t)
+    if m and set(m[4][:sum(L[int(m[2])])])=={'0'}: nr[int(m[2])]+=1
     if m and perf(m[1],int(m[2]),m[4],float(m[5] or 0))==0: z[int(m[2])]+=1
-print(json.dumps({str(k):z[k] for k in sorted(z)}),'المجموع',sum(z.values()))
+print('لم تصل نتيجة:',json.dumps({str(k):nr[k] for k in sorted(nr)}),'المجموع',sum(nr.values()))
+print('أدائي 0   :',json.dumps({str(k):z[k] for k in sorted(z)}),'المجموع',sum(z.values()))
