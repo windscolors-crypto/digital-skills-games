@@ -169,7 +169,7 @@ button:disabled{opacity:.6;cursor:default}
   <section id="game" hidden>
     <div class="hud">
       <div class="pills" id="scorePills"></div>
-      <div class="pills"><span class="pill" id="qCount"></span><button class="ghost" id="restartBtn" type="button" style="padding:4px 12px;font-size:14px">🔄 من جديد</button></div>
+      <div class="pills"><span class="pill" id="qCount"></span><button class="ghost" id="restartBtn" type="button" style="padding:4px 12px;font-size:14px">🔄 من جديد</button><button class="ghost" id="midSend" type="button" style="padding:4px 12px;font-size:14px">📤 إرسال</button></div>
     </div>
     <div class="bar"><i id="prog"></i></div>
     <div class="card" id="stage"></div>
@@ -742,5 +742,19 @@ b.addEventListener("click",function(){
   Object.assign(S,{i:0,turn:0,review:[],streak:0,best:0,firstTry:0,done:0,noHint:0,earned:[]});
     S.scores=S.scores.map(()=>0);S.pstats=S.players.map(()=>({first:0,done:0}));window.__t0=Date.now();window.__counted=false;drawBadges();render();
 });})();
+</script>
+<script>
+/* زرّ «إرسال نتيجة مبدئية» أثناء اللعب */
+function dsgMid(html){var o=document.getElementById("dsgMid");
+ if(!o){o=document.createElement("div");o.id="dsgMid";o.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(20,20,30,.5);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl";
+  o.innerHTML='<div style="background:#fff;border-radius:18px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:18px;text-align:center;font:600 17px/1.7 Tahoma,sans-serif;color:#222;border:4px solid #f39c12"><div id="dsgMidC"></div><button type="button" id="dsgMidX" style="margin-top:12px;width:100%;border:0;border-radius:12px;padding:10px;font:800 17px Tahoma,sans-serif;background:#eee;color:#333;cursor:pointer">↩ رجوع إلى اللعبة</button></div>';
+  document.body.appendChild(o);o.querySelector("#dsgMidX").onclick=function(){o.style.display="none"};}
+ o.querySelector("#dsgMidC").innerHTML=html;o.style.display="flex";return o;}
+function dsgMidHead(done,n,pts,max){return '<div style="font-size:20px;font-weight:800;color:#b36b00">📤 نتيجة مبدئية</div><div>أنجزتما <b>'+done+'</b> من <b>'+n+'</b> · النقاط حتى الآن <b>'+pts+'</b> من <b>'+max+'</b></div><div style="font-weight:500;font-size:15.5px;margin:6px 0 10px">أرسلاها الآن حتى لا تخرجا بلا نتيجة. وإذا أكملتما اللعبة أو أعدتماها لاحقًا أرسلا مرة ثانية، وتُحسب النتيجة الأعلى.</div>';}
+(function(){var b=document.getElementById("midSend");if(!b)return;
+b.addEventListener("click",function(){try{
+  var total=S.scores.reduce(function(a,x){return a+x},0),max=BANK.reduce((a,q)=>a+(q.t==="mcq"?10:q.t==="order"?14:q.pairs.length*4),0);
+  dsgMid(dsgMidHead(S.i,BANK.length,total,max)+submitUI(total,max));
+}catch(e){dsgMid("تعذّر تجهيز الإرسال الآن. أكملا اللعبة ثم أرسلا من بطاقة النتيجة.")}});})();
 </script>
 </body></html>
