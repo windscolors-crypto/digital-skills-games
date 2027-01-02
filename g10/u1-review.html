@@ -277,6 +277,7 @@ section{animation:fin .4s ease-out}
       <span class="sp"></span>
       <button class="btn sec sm" id="btnBack">↩ المستويات</button>
       <button class="btn sec sm" id="btnRestart">🔄 من جديد</button>
+      <button class="btn sec sm" id="btnMidSend">📤 إرسال النتيجة</button>
     </div>
   </div>
 
@@ -1006,6 +1007,20 @@ b.addEventListener("click",function(){
   clearTimeout(tm);armed=false;b.textContent=T;
   clearInterval(TIMER);var db=load();if(db.run){delete db.run[LEVELS[S.lv].id];store(db)}startLevel(S.lv);
 });})();
+</script>
+<script>
+/* زرّ «إرسال نتيجة مبدئية» أثناء اللعب */
+function dsgMid(html){var o=document.getElementById("dsgMid");
+ if(!o){o=document.createElement("div");o.id="dsgMid";o.style.cssText="position:fixed;inset:0;z-index:100000;background:rgba(20,20,30,.5);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl";
+  o.innerHTML='<div style="background:#fff;border-radius:18px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:18px;text-align:center;font:600 17px/1.7 Tahoma,sans-serif;color:#222;border:4px solid #f39c12"><div id="dsgMidC"></div><button type="button" id="dsgMidX" style="margin-top:12px;width:100%;border:0;border-radius:12px;padding:10px;font:800 17px Tahoma,sans-serif;background:#eee;color:#333;cursor:pointer">↩ رجوع إلى اللعبة</button></div>';
+  document.body.appendChild(o);o.querySelector("#dsgMidX").onclick=function(){o.style.display="none"};}
+ o.querySelector("#dsgMidC").innerHTML=html;o.style.display="flex";return o;}
+function dsgMidHead(done,n,pts,max){return '<div style="font-size:20px;font-weight:800;color:#b36b00">📤 نتيجة مبدئية</div><div>أنجزتما <b>'+done+'</b> من <b>'+n+'</b> · النقاط حتى الآن <b>'+pts+'</b> من <b>'+max+'</b></div><div style="font-weight:500;font-size:15.5px;margin:6px 0 10px">أرسلاها الآن حتى لا تخرجا بلا نتيجة. وإذا أكملتما اللعبة أو أعدتماها لاحقًا أرسلا مرة ثانية، وتُحسب النتيجة الأعلى.</div>';}
+(function(){var b=document.getElementById("btnMidSend");if(!b)return;
+b.addEventListener("click",function(){try{
+  var L=LEVELS[S.lv],d0=S.done;S.done=elapsed();var h=sendLinks();S.done=d0;
+  dsgMid(dsgMidHead(AR(S.i),AR(L.bank.length),AR(S.pts),AR(S.max))+'<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">'+h+'</div>');
+}catch(e){dsgMid("تعذّر تجهيز الإرسال الآن. أكملا المستوى ثم أرسلا من شاشة النتيجة.")}});})();
 </script>
 </body>
 </html>
