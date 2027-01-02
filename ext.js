@@ -1,3 +1,55 @@
+/* تأكيد الإرسال: زرّ «إرسال النتيجة» في اللعبة يفتح النموذج فقط، والنتيجة لا تصل إلا بضغط «إرسال / Submit» داخله.
+   قبل الفتح نعرض أين يُضغط، وبعد العودة نسأل: هل ظهرت رسالة «تم إرسال ردّك»؟ */
+(function(){
+  var RX=/(^|\.)forms\.(cloud\.microsoft|office\.com)$/,pending=null,box=null;
+  function isForm(h){try{return RX.test(new URL(h,location.href).hostname)}catch(e){return false}}
+  function finalHref(h){try{if(window.DSG_SUP)h=window.DSG_SUP.add(h);if(window.DSG_OUTSIDE)h=window.DSG_OUTSIDE.wrap(h);}catch(e){}return h;}
+  function css(){
+    if(document.getElementById("dsgGuardCss"))return;var s=document.createElement("style");s.id="dsgGuardCss";
+    s.textContent="#dsgGuard{position:fixed;inset:0;z-index:100001;background:rgba(20,20,30,.6);display:flex;align-items:center;justify-content:center;padding:12px;direction:rtl}"+
+    "#dsgGuard .gb{background:#fff;border-radius:18px;max-width:480px;width:100%;max-height:94vh;overflow:auto;padding:16px;text-align:center;font:700 17px/1.6 Tahoma,'Segoe UI',sans-serif;color:#222;border:4px solid #1B6CA8}"+
+    "#dsgGuard .gt{font-size:21px;font-weight:800;margin-bottom:8px}"+
+    "#dsgGuard .mock{border:2px solid #d0d7e2;border-radius:12px;background:#f5f7fb;padding:12px;margin:8px 0 12px;position:relative}"+
+    "#dsgGuard .fld{background:#fff;border:1px solid #c9d2df;border-radius:6px;padding:7px;color:#888;font-weight:500;font-size:14px;margin-bottom:12px}"+
+    "#dsgGuard .sub{display:inline-block;background:#0f6cbd;color:#fff;border-radius:6px;padding:8px 22px;font-weight:800;box-shadow:0 0 0 0 #f39c12;animation:dsgPulse 1s infinite}"+
+    "#dsgGuard .arr{display:inline-block;margin-inline-start:10px;background:#f39c12;color:#fff;border-radius:14px;padding:4px 12px;font-size:15px;animation:dsgBlink 1s infinite}"+
+    "#dsgGuard .ok{display:flex;align-items:center;justify-content:center;gap:8px;color:#1e7e45;font-size:18px}"+
+    "#dsgGuard .ok i{display:inline-flex;width:34px;height:34px;border-radius:50%;background:#1e7e45;color:#fff;align-items:center;justify-content:center;font-style:normal;font-size:20px}"+
+    "#dsgGuard a.go,#dsgGuard button{display:block;width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:12px;margin-top:8px;font:800 18px Tahoma,sans-serif;cursor:pointer;text-decoration:none}"+
+    "#dsgGuard a.go{background:#1B6CA8;color:#fff}#dsgGuard .yes{background:#1e7e45;color:#fff}#dsgGuard .no{background:#fdecea;color:#b3261e}#dsgGuard .x{background:#eee;color:#444;font-size:15px;padding:8px}"+
+    "@keyframes dsgPulse{0%{box-shadow:0 0 0 0 rgba(243,156,18,.9)}100%{box-shadow:0 0 0 14px rgba(243,156,18,0)}}@keyframes dsgBlink{50%{opacity:.35}}";
+    document.head.appendChild(s);
+  }
+  function open(html){css();close();box=document.createElement("div");box.id="dsgGuard";box.innerHTML='<div class="gb">'+html+'</div>';document.body.appendChild(box);return box;}
+  function close(){if(box){box.remove();box=null;}}
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+  function guide(href,again){
+    var b=open('<div class="gt">'+(again?"النتيجة لم تُرسل بعد ⚠️":"خطوتان حتى تصل النتيجة")+'</div>'+
+      '<div>① افتحا النموذج &nbsp; ② اضغطا الزرّ الأزرق في آخره</div>'+
+      '<div class="mock"><div class="fld">النتيجة مكتوبة تلقائيًا — لا تغيّرا شيئًا</div><span class="sub">إرسال &nbsp;·&nbsp; Submit</span><span class="arr">👈 اضغطا هنا</span></div>'+
+      '<div style="font-weight:500;font-size:15px">من غير هذا الزرّ لا تصل النتيجة إلى المعلّمة.</div>'+
+      '<a class="go" data-dsg-go="1" target="_blank" rel="noopener" href="'+esc(href)+'">① افتحا النموذج الآن ←</a>'+
+      '<button type="button" class="x">↩ رجوع إلى اللعبة</button>');
+    b.querySelector(".go").addEventListener("click",function(){pending={href:href,t:Date.now()};});
+    b.querySelector(".x").onclick=close;
+  }
+  function ask(){
+    if(!pending||Date.now()-pending.t<1200)return;var href=pending.href;pending=null;
+    var b=open('<div class="gt">هل ظهرت لكما هذه الرسالة؟</div>'+
+      '<div class="mock"><div class="ok"><i>✓</i><span>تم إرسال ردّك<br><span dir="ltr" style="font-size:14px;font-weight:500">Your response was submitted</span></span></div></div>'+
+      '<button type="button" class="yes">✅ نعم، ظهرت — النتيجة وصلت</button>'+
+      '<button type="button" class="no">❌ لا، لم نضغط «إرسال / Submit»</button>');
+    b.querySelector(".yes").onclick=function(){open('<div class="gt" style="color:#1e7e45">✔ ممتاز، النتيجة وصلت</div><button type="button" class="x">↩ رجوع إلى اللعبة</button>').querySelector(".x").onclick=close;};
+    b.querySelector(".no").onclick=function(){guide(href,true);};
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a||!isForm(a.href))return;
+    if(a.hasAttribute("data-dsg-go"))return;           /* زرّ الفتح داخل نافذة الشرح: يمرّ كما هو */
+    e.preventDefault();e.stopImmediatePropagation();guide(finalHref(a.href),false);
+  },true);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(ask,300);});
+  window.addEventListener("focus",function(){setTimeout(ask,300);});
+})();
 /* وضع «الزميلة الداعمة»: يصل من رابط ?sup=رقم&supn=اسم، ويضيف [داعمة رقم] إلى الأسماء في الإرسال */
 (function(){
   var SK="dsg:sup";
